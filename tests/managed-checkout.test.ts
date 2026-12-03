@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   isManagedPlanId,
@@ -8,6 +9,7 @@ import {
 import {
   MANAGED_CHECKOUT_INTEGRATION_ID,
   checkoutLineItems,
+  managedCheckoutLineItems,
   monthlyPriceDefaults,
   monthlyPriceId,
   setupPriceDefaults,
@@ -71,6 +73,38 @@ test("checkout line items are the monthly price then the setup price", () => {
     { price: "price_s", quantity: 1 },
   ]);
   assert.match(MANAGED_CHECKOUT_INTEGRATION_ID, /[a-z]{8}$/);
+});
+
+test("every managed checkout includes the regular setup price", () => {
+  for (const plan of managedPlans) {
+    assert.deepEqual(managedCheckoutLineItems(plan.id, {}), [
+      { price: monthlyPriceDefaults[plan.id], quantity: 1 },
+      { price: setupPriceDefaults[plan.id], quantity: 1 },
+    ]);
+  }
+  assert.deepEqual(managedCheckoutLineItems("managed-750", {
+    STRIPE_PRICE_MANAGED_750: "price_monthly_override",
+    STRIPE_PRICE_MANAGED_750_SETUP: "price_setup_override",
+  }), [
+    { price: "price_monthly_override", quantity: 1 },
+    { price: "price_setup_override", quantity: 1 },
+  ]);
+});
+
+test("managed pricing surfaces show setup fees without the retired promotion", () => {
+  for (const path of [
+    "../components/home/PlanCards.tsx",
+    "../components/offers/ManagedComparison.tsx",
+    "../components/offers/EditionLevels.tsx",
+    "../components/sections/TexasLanding.tsx",
+    "../app/(marketing)/contact/ConsultationForm.tsx",
+  ]) {
+    const source = readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.match(source, /plan\.setupLine/);
+    assert.doesNotMatch(source, /black[ -]?friday|setupWaiver|setup fee waived/i);
+  }
+  const start = readFileSync(new URL("../lib/managedCheckoutStart.ts", import.meta.url), "utf8");
+  assert.match(start, /managedCheckoutLineItems\(plan\)/);
 });
 
 test("plan ids are guarded and resolve to a name across catalogs", () => {
