@@ -21,7 +21,8 @@ const LEAD_URL =
 
 /** Every field is trimmed; the free-text message is capped before it is sent. */
 const TIMEOUT_MS = 4000;
-const MESSAGE_CAP = 600;
+// Raised from 600 so assessment answers reach the Genesis speed-to-lead alert and Larry feed.
+const MESSAGE_CAP = 4000;
 
 const clean = (value: string | undefined, max?: number) => {
   const trimmed = (value ?? "").trim();

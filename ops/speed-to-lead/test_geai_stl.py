@@ -11,7 +11,7 @@ class MailBuild(unittest.TestCase):
         self.assertTrue(body.startswith("Hi Holly, thanks for reaching out to Genesis AI. I've got your request."))
         self.assertIn(g.BOOKING, body)
         self.assertIn("Or reply with a good number and time, and we'll call you. Larry, Genesis AI", body)
-        self.assertIn('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148. Reply "remove" to opt out.', body)
+        self.assertIn('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\nGenesis is software. We do not lend, place or arrange funding.\nReply "remove" to opt out.', body)
         self.assertEqual(m["To"], "h@acme.com")
 
     def test_first_name_fallback(self):
@@ -120,3 +120,33 @@ class Worker(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FollowUpFixes(unittest.TestCase):
+    def test_bracket_tag_stripped_before_first_name(self):
+        self.assertEqual(g.first_name("[TEST] Larry Speed Check"), "Larry")
+        self.assertEqual(g.first_name("[test] holly dean"), "Holly")
+        self.assertEqual(g.first_name("[TEST]"), "there")
+        self.assertEqual(g.build_autoreply("[TEST] Larry Speed Check", "a@b.co", "info@geai.us")["Subject"],
+                         "Got your request, Larry")
+
+    def test_footer_disclaimer(self):
+        body = g.build_autoreply("Jane", "j@acme.com", "info@geai.us").get_content()
+        i = body.index("508 Pat Booker Rd, Universal City, TX 78148.")
+        j = body.index("Genesis is software. We do not lend, place or arrange funding.")
+        k = body.index('Reply "remove" to opt out.')
+        self.assertTrue(i < j < k)
+
+    def test_test_alert_tag_present(self):
+        lead = {"name": "[TEST] Jane", "company": "Acme", "email": "j@acme.com", "phone": "",
+                "message": "", "form": "assessment", "submitted_ct": "x"}
+        self.assertEqual(g.build_alert(lead, "info@geai.us", [], "x")["Subject"],
+                         "[TEST] New Genesis lead: [TEST] Jane (Acme)")
+        self.assertEqual(g.junk_reasons("[TEST] Jane", "j@acme.com", "", ""), [], "test leads still get the auto reply")
+
+    def test_assessment_answers_extracted(self):
+        msg = "Assessment completed.\nResults: Follow-Up Dependency\nWhich best describes your business: Brokerage"
+        self.assertEqual(g.answer_lines(msg), ["Which best describes your business: Brokerage"])
+
+    def test_feed_is_our_own_file(self):
+        self.assertTrue(g.FEED.endswith("geai_form_leads.jsonl"))

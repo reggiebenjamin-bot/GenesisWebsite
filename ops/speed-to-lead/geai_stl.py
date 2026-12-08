@@ -26,7 +26,13 @@ from email.utils import formataddr, make_msgid
 
 DB = os.environ.get("LEADSCOUT_DB", "/var/lib/leadscout/leads.db")
 STATE = os.environ.get("GEAI_STL_STATE", "/var/lib/leadscout/geai_stl_state.json")
-FEED = os.environ.get("GEAI_STL_FEED", "/home/grokbot/feeds/genesis_replies.jsonl")
+# Our own file. Larry's replies feed (genesis_replies.jsonl) is rebuilt and atomically
+# replaced by /opt/stl/genesis_replies_feed.py after every IMAP poll, which wipes
+# appended lines, so geai.us form leads go here instead.
+FEED = os.environ.get("GEAI_STL_FEED", "/home/grokbot/feeds/geai_form_leads.jsonl")
+# geai.us leads appended to Larry's replies feed before that file was rebuilt (kept as a backup copy).
+BACKFILL = os.environ.get("GEAI_STL_BACKFILL", "/home/grokbot/feeds/geai_form_leads_backfill.jsonl")
+ASSESSMENTS = os.environ.get("GEAI_STL_ASSESSMENTS", "/var/lib/genesis-intake/assessments.jsonl")
 ENV_FILE = os.environ.get("LEADSCOUT_ENV_FILE", "/opt/leadscout/.env")
 ALERT_TO = os.environ.get("GEAI_STL_ALERT_TO", "rb@powerlandgroup.com")
 CT = zoneinfo.ZoneInfo("America/Chicago")
@@ -34,8 +40,9 @@ WRL_NUMBER = "3614541110"
 WRL_WORDS = ("windriver", "wind river", "wrl", "wrlfunding")
 BOOKING = ("https://bookings.cloud.microsoft/bookwithme/user/9aad5fd73bf342e9a8b09822b37992b7"
            "@powerlandgroup.com/meetingtype/cvb9rpVoQk-7DmTJ8bwGTQ2?anonymous&ismsaljsauthenabled&ep=mcard")
-FOOTER = ('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148. '
-          'Reply "remove" to opt out.')
+DISCLAIMER = "Genesis is software. We do not lend, place or arrange funding."
+FOOTER = ("Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\n"
+          + DISCLAIMER + '\nReply "remove" to opt out.')
 SMS_TEXT = ("Hi {first_name}, it's Larry with Genesis AI. Got your request. Grab a time with Reggie here: "
             "{booking}, or reply with a good time to call. Reply STOP to opt out.")
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$")
@@ -81,7 +88,8 @@ def is_wrl_row(src, message=""):
 
 
 def first_name(name):
-    parts = str(name or "").strip().split()
+    cleaned = re.sub(r"^(\s*\[[^\]]*\])+", "", str(name or ""))
+    parts = cleaned.strip().split()
     if not parts:
         return "there"
     first = re.sub(r"[^A-Za-z'\-]", "", parts[0])
@@ -124,6 +132,7 @@ def junk_reasons(name, email, phone, message):
         reasons.append("link in name")
     if not str(name or "").strip():
         reasons.append("no name")
+
     return reasons
 
 
@@ -214,6 +223,85 @@ def opted_out(db, email):
         return True  # fail closed
 
 
+_Q_LABELS = None
+
+
+def assessment_question_labels():
+    """Question id -> label, read from the website's assessment question list when staged."""
+    global _Q_LABELS
+    if _Q_LABELS is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assessment_questions.json")
+        try:
+            with open(path) as fh:
+                _Q_LABELS = json.load(fh)
+        except Exception:
+            _Q_LABELS = {}
+    return _Q_LABELS
+
+
+def _utc(ts):
+    try:
+        return dt.datetime.strptime(str(ts)[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc)
+    except Exception:
+        return None
+
+
+def assessment_record(ts, email):
+    """The full assessment submission the Genesis intake saved, matched by email within 10 minutes."""
+    want = _utc(ts)
+    email = str(email or "").strip().lower()
+    if not want or not email:
+        return None
+    best = None
+    try:
+        with open(ASSESSMENTS) as fh:
+            for raw in fh:
+                try:
+                    rec = json.loads(raw)
+                except Exception:
+                    continue
+                if str(rec.get("email") or "").strip().lower() != email:
+                    continue
+                got = _utc(rec.get("received_at") or rec.get("submitted_at"))
+                if not got or abs((got - want).total_seconds()) > 600:
+                    continue
+                best = rec
+    except OSError:
+        return None
+    return best
+
+
+def with_assessment_answers(ts, email, message):
+    labels = assessment_question_labels()
+    rec = assessment_record(ts, email)
+    if not rec or not labels:
+        return message
+    have = str(message or "")
+    extra = []
+    for qid, label in labels.items():
+        value = rec.get(qid)
+        if isinstance(value, list):
+            value = ", ".join(str(v) for v in value)
+        value = str(value or "").strip()
+        if not value:
+            continue
+        line = "%s: %s" % (label, value)
+        if line not in have:
+            extra.append(line)
+    return "\n".join([have.rstrip()] + extra) if extra else message
+
+
+def answer_lines(message):
+    """Assessment answer lines look like "<question>: <answer>"."""
+    out = []
+    for raw in str(message or "").splitlines():
+        line = raw.strip()
+        if not line or line in ("Assessment completed.", "Asked for a consultation.") or line.startswith("Results:"):
+            continue
+        out.append(line)
+    return out
+
+
 def to_ct(ts):
     try:
         t = dt.datetime.strptime(ts, "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc)
@@ -225,9 +313,13 @@ def to_ct(ts):
 def load_state():
     try:
         with open(STATE) as fh:
-            return json.load(fh)
+            state = json.load(fh)
     except Exception:
-        return {}
+        state = {}
+    if state.get("last_id") == -1:
+        # Explicit test reset only: reprocess from the start of web_leads.
+        state["last_id"] = 0
+    return state
 
 
 def save_state(state):
@@ -235,6 +327,44 @@ def save_state(state):
     with open(tmp, "w") as fh:
         json.dump(state, fh)
     os.replace(tmp, STATE)
+
+
+def read_lines(path):
+    try:
+        with open(path) as fh:
+            return [l for l in fh.read().splitlines() if l.strip()]
+    except OSError:
+        return []
+
+
+def key_of(line):
+    try:
+        d = json.loads(line)
+    except Exception:
+        return None
+    return (d.get("source"), d.get("web_lead_id"), str(d.get("name") or "").lower())
+
+
+def reconcile_feeds():
+    """Keep our lines in Larry's replies feed. That file is rebuilt from the database and
+    atomically replaced after each IMAP poll, so lines appended to it disappear. We keep a
+    durable copy in FEED and re-append any of our lines that went missing."""
+    larry = os.environ.get("LARRY_FEED", "/home/grokbot/feeds/genesis_replies.jsonl")
+    ours = read_lines(FEED) + read_lines(BACKFILL)
+    if not ours:
+        return 0
+    present = {key_of(l) for l in read_lines(larry)}
+    missing, seen = [], set()
+    for l in ours:
+        k = key_of(l)
+        if k and k not in present and k not in seen:
+            missing.append(l)
+            seen.add(k)
+    if missing and os.path.exists(larry):
+        with open(larry, "a") as fh:
+            for l in missing:
+                fh.write(l + "\n")
+    return len(missing)
 
 
 def main(argv):
@@ -259,6 +389,8 @@ def main(argv):
     for rid, ts, src, name, phone, email, message in rows:
         key = str(rid)
         rec = done.setdefault(key, {})
+        if (src or "").split(":", 1)[-1] == "assessment":
+            message = with_assessment_answers(ts, email, message)
         company, text = split_message(message)
         when = to_ct(ts)
         lead = {"name": (name or "").strip(), "company": company, "email": (email or "").strip(),
@@ -307,9 +439,16 @@ def main(argv):
                     "submitted_at": when.isoformat(), "web_lead_id": rid,
                     "auto_reply_sent": rec["autoreply"] == "sent", "auto_reply_status": rec["autoreply"],
                     "alert_sent": rec.get("alert") == "sent", "junk": junk, "sms": "not sent, no text consent on form"}
+            answers = answer_lines(text) if lead["form"] == "assessment" else []
+            if answers:
+                line["answers"] = answers
             with open(FEED, "a") as fh:
                 fh.write(json.dumps(line) + "\n")
             rec["feed"] = True
+            larry = os.environ.get("LARRY_FEED", "/home/grokbot/feeds/genesis_replies.jsonl")
+            if os.path.exists(larry):
+                with open(larry, "a") as fh:
+                    fh.write(json.dumps(line) + "\n")
         finished = rec.get("feed") and (rec.get("alert") or rec.get("tries", 0) >= 10)
         summary.append({"id": rid, "alert": rec.get("alert", "retry"), "autoreply": rec["autoreply"]})
         if finished or dry:
@@ -319,7 +458,8 @@ def main(argv):
             break  # retry this row next run, keep order
     if not dry:
         save_state(state)
-    print(json.dumps({"ok": True, "rows": summary, "autoreply_switch": autoreply_on()}))
+    restored = 0 if dry else reconcile_feeds()
+    print(json.dumps({"ok": True, "rows": summary, "autoreply_switch": autoreply_on(), "larry_feed_restored": restored}))
     return 0
 
 

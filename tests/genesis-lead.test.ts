@@ -13,9 +13,9 @@ test("company leads the message so the speed-to-lead alert can show it", () => {
 });
 
 test("message is capped and unknown keys never ride along", () => {
-  const lead = { name: "A", message: "x".repeat(900), website: "bot" } as never;
+  const lead = { name: "A", message: "x".repeat(4500), website: "bot" } as never;
   const payload = buildGenesisPayload(lead, "geai.us:assessment") as Record<string, unknown>;
-  assert.equal((payload.message as string).length, 600);
+  assert.equal((payload.message as string).length, 4000);
   assert.equal("website" in payload, false);
   assert.deepEqual(Object.keys(payload).sort(), ["email", "message", "name", "phone", "property", "src", "want"]);
 });

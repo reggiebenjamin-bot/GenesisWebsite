@@ -439,3 +439,17 @@ export const assessmentCopy = {
     ctaPrimary: "Book My Infrastructure Review",
   },
 } as const;
+
+/**
+ * The person's assessment answers as readable lines, in form order:
+ * "<question label>: <answer>". Unanswered questions are left out.
+ */
+export function assessmentAnswerLines(answers: Record<string, string | undefined>): string[] {
+  const lines: string[] = [];
+  for (const question of assessmentQuestions) {
+    const answer = (answers[question.id] ?? "").trim();
+    if (!answer) continue;
+    lines.push(`${question.label.replace(/[:?\s]+$/, "")}: ${answer}`);
+  }
+  return lines;
+}

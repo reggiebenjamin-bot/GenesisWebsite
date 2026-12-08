@@ -1,0 +1,16 @@
+{
+ "persona": "Which best describes your business",
+ "team_size": "How many people actively work inside the operation",
+ "lead_sources": "Where do new leads or opportunities come from",
+ "lead_response": "When a new lead or opportunity arrives, how consistently does the next action happen automatically or through a defined process",
+ "systems_used": "Which systems are part of your current operation",
+ "crm": "What CRM do you use today",
+ "manual_transfer_frequency": "How often does someone manually move information between these systems",
+ "follow_up_process": "How is follow-up handled today",
+ "communication_channels": "Where does important communication happen",
+ "document_storage": "Where are deal or client documents primarily stored",
+ "handoff_quality": "When a deal changes hands, does the next person usually have the context they need",
+ "operational_pain_points": "Which problems are you experiencing",
+ "growth_breakpoint": "If volume increased significantly next month, what would break first",
+ "desired_outcomes": "Choose as many as apply."
+}

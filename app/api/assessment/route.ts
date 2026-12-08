@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { assessmentQuestions } from "@/lib/assessment";
+import { assessmentAnswerLines, assessmentQuestions } from "@/lib/assessment";
 import { NEEDS_GHL_TAG, crmAnswer, crmChoice, needsGhl } from "@/lib/crm";
 import { mirrorToGenesis } from "@/lib/genesis-lead";
 
@@ -104,6 +104,7 @@ export async function POST(request: Request) {
               ? `Results: ${asString(data.assessment_result_categories)}`
               : "",
             data.consultation_requested ? "Asked for a consultation." : "",
+            ...assessmentAnswerLines(answers),
           ]
             .filter(Boolean)
             .join("\n"),
