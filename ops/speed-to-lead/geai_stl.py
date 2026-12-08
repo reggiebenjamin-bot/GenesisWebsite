@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""geai.us speed to lead (runs on the Genesis VPS every 30 seconds).
+
+Every geai.us form already mirrors into web_leads through /api/web_lead.
+For each new geai.us row this worker:
+  1. emails Reginald an alert (always, junk tagged),
+  2. emails the lead the auto reply when SPEED_TO_LEAD_AUTOREPLY=on
+     (skipped for junk, invalid email, opted out, Wind River rows),
+  3. appends one JSON line to Larry's feed.
+SMS is not sent: the geai.us forms do not capture text consent yet.
+Never sends from the Wind River number. Reads leads.db read only.
+First run seeds the cursor, so old leads are never auto replied.
+Rollback: systemctl disable --now geai-stl.timer
+"""
+import datetime as dt
+import json
+import os
+import re
+import smtplib
+import sqlite3
+import ssl
+import sys
+import zoneinfo
+from email.message import EmailMessage
+from email.utils import formataddr, make_msgid
+
+DB = os.environ.get("LEADSCOUT_DB", "/var/lib/leadscout/leads.db")
+STATE = os.environ.get("GEAI_STL_STATE", "/var/lib/leadscout/geai_stl_state.json")
+FEED = os.environ.get("GEAI_STL_FEED", "/home/grokbot/feeds/genesis_replies.jsonl")
+ENV_FILE = os.environ.get("LEADSCOUT_ENV_FILE", "/opt/leadscout/.env")
+ALERT_TO = os.environ.get("GEAI_STL_ALERT_TO", "rb@powerlandgroup.com")
+CT = zoneinfo.ZoneInfo("America/Chicago")
+WRL_NUMBER = "3614541110"
+WRL_WORDS = ("windriver", "wind river", "wrl", "wrlfunding")
+BOOKING = ("https://bookings.cloud.microsoft/bookwithme/user/9aad5fd73bf342e9a8b09822b37992b7"
+           "@powerlandgroup.com/meetingtype/cvb9rpVoQk-7DmTJ8bwGTQ2?anonymous&ismsaljsauthenabled&ep=mcard")
+FOOTER = ('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148. '
+          'Reply "remove" to opt out.')
+SMS_TEXT = ("Hi {first_name}, it's Larry with Genesis AI. Got your request. Grab a time with Reggie here: "
+            "{booking}, or reply with a good time to call. Reply STOP to opt out.")
+EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$")
+DISPOSABLE = {"mailinator.com", "guerrillamail.com", "10minutemail.com", "tempmail.com", "temp-mail.org",
+              "yopmail.com", "trashmail.com", "sharklasers.com", "getnada.com", "dispostable.com",
+              "maildrop.cc", "fakeinbox.com", "throwawaymail.com", "mailnesia.com", "emailondeck.com"}
+TEST_RE = re.compile(r"\[test\]", re.I)
+
+
+def env(key, default=""):
+    if os.environ.get(key):
+        return os.environ[key]
+    try:
+        with open(ENV_FILE, encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip().startswith(key + "="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return default
+
+
+def autoreply_on():
+    return os.environ.get("SPEED_TO_LEAD_AUTOREPLY", "").strip().lower() in ("on", "1", "true", "yes")
+
+
+def digits(value):
+    return "".join(ch for ch in str(value or "") if ch.isdigit())
+
+
+def is_wrl_number(value):
+    d = digits(value)
+    return len(d) >= 10 and d[-10:] == WRL_NUMBER
+
+
+def sms_from_allowed(number):
+    """WRL guard: a Genesis text may never leave from the Wind River line."""
+    return bool(digits(number)) and not is_wrl_number(number)
+
+
+def is_wrl_row(src, message=""):
+    return any(word in (src or "").lower() for word in WRL_WORDS)
+
+
+def first_name(name):
+    parts = str(name or "").strip().split()
+    if not parts:
+        return "there"
+    first = re.sub(r"[^A-Za-z'\-]", "", parts[0])
+    if not first or first.lower() in ("test", "na", "n/a", "none", "x"):
+        return "there"
+    return first[:1].upper() + first[1:].lower() if first.isupper() or first.islower() else first
+
+
+def split_message(message):
+    """The site puts 'Company: X' on the first line; return (company, rest)."""
+    lines = str(message or "").splitlines()
+    if lines and lines[0].lower().startswith("company:"):
+        return lines[0].split(":", 1)[1].strip(), "\n".join(lines[1:]).strip()
+    return "", str(message or "").strip()
+
+
+def fake_phone(phone):
+    d = digits(phone)
+    if not d:
+        return False
+    if d.startswith("44") and d[2:5] == "444":
+        return True
+    core = d[-10:]
+    if len(set(core)) <= 2:
+        return True
+    if core in ("1234567890", "0123456789", "9876543210") or core[3:6] == "555" and core[6:8] == "01":
+        return True
+    return False
+
+
+def junk_reasons(name, email, phone, message):
+    reasons = []
+    email = str(email or "").strip()
+    domain = email.rsplit("@", 1)[-1].lower() if "@" in email else ""
+    if fake_phone(phone):
+        reasons.append("fake phone")
+    if domain in DISPOSABLE and not str(message or "").strip():
+        reasons.append("disposable email, empty message")
+    if re.search(r"https?://|www\.", str(name or ""), re.I):
+        reasons.append("link in name")
+    if not str(name or "").strip():
+        reasons.append("no name")
+    return reasons
+
+
+def email_ok(email):
+    email = str(email or "").strip()
+    if not EMAIL_RE.match(email):
+        return False
+    return not re.search(r"@(example\.(com|org|net)|[^@]*\.invalid)$", email, re.I)
+
+
+def build_autoreply(name, email, sender):
+    fn = first_name(name)
+    msg = EmailMessage()
+    msg["Subject"] = "Got your request, %s" % fn
+    msg["From"] = formataddr(("Genesis AI", sender))
+    msg["To"] = email
+    msg["Reply-To"] = sender
+    msg["Message-ID"] = make_msgid(domain=sender.split("@")[-1] if "@" in sender else "geai.us")
+    msg.set_content(
+        "Hi %s, thanks for reaching out to Genesis AI. I've got your request. The fastest way to get time "
+        "with Reggie is to pick a slot here: %s. Or reply with a good number and time, and we'll call you. "
+        "Larry, Genesis AI\n\n%s\n" % (fn, BOOKING, FOOTER))
+    return msg
+
+
+def build_sms(name):
+    return SMS_TEXT.format(first_name=first_name(name), booking=BOOKING)
+
+
+def build_alert(lead, sender, junk, autoreply_status):
+    test = bool(TEST_RE.search(lead["name"] or "") or TEST_RE.search(lead["message"] or ""))
+    company = lead["company"] or "no company"
+    subject = "New Genesis lead: %s (%s)" % (lead["name"] or "no name", company)
+    if junk:
+        subject = "[JUNK] " + subject
+    if test:
+        subject = "[TEST] " + subject
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = formataddr(("Genesis speed to lead", sender))
+    msg["To"] = ALERT_TO
+    if lead["email"] and email_ok(lead["email"]):
+        msg["Reply-To"] = lead["email"]
+    body = [
+        "New lead from geai.us. Reach out now.",
+        "",
+        "Name: %s" % (lead["name"] or ""),
+        "Company: %s" % (lead["company"] or ""),
+        "Email: %s" % (lead["email"] or ""),
+        "Phone: %s" % (lead["phone"] or ""),
+        "Form: %s" % lead["form"],
+        "Submitted: %s" % lead["submitted_ct"],
+        "",
+        "Message:",
+        lead["message"] or "(none)",
+        "",
+        "Auto reply: %s" % autoreply_status,
+        "Text: not sent (geai.us forms do not capture text consent yet)",
+    ]
+    if junk:
+        body += ["", "Tagged junk: %s" % ", ".join(junk)]
+    msg.set_content("\n".join(body) + "\n")
+    return msg
+
+
+def smtp_send(msg, cfg):
+    host, port, user, password = cfg
+    ctx = ssl.create_default_context()
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, context=ctx, timeout=20) as s:
+            s.login(user, password)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=20) as s:
+            s.starttls(context=ctx)
+            s.login(user, password)
+            s.send_message(msg)
+
+
+def opted_out(db, email):
+    try:
+        root = os.environ.get("LEADSCOUT_ROOT", "/opt/leadscout/current")
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        import optout
+        return bool(optout.blocked(db, email=email, where="geai_stl"))
+    except Exception:
+        return True  # fail closed
+
+
+def to_ct(ts):
+    try:
+        t = dt.datetime.strptime(ts, "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc)
+        return t.astimezone(CT)
+    except Exception:
+        return dt.datetime.now(CT)
+
+
+def load_state():
+    try:
+        with open(STATE) as fh:
+            return json.load(fh)
+    except Exception:
+        return {}
+
+
+def save_state(state):
+    tmp = STATE + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(state, fh)
+    os.replace(tmp, STATE)
+
+
+def main(argv):
+    dry = "--dry" in argv
+    db = sqlite3.connect("file:%s?mode=ro" % DB, uri=True, timeout=30)
+    state = load_state()
+    top = db.execute("select coalesce(max(id),0) from web_leads").fetchone()[0]
+    if "last_id" not in state:
+        state = {"last_id": top, "done": {}}
+        if not dry:
+            save_state(state)
+        print(json.dumps({"ok": True, "seeded": top}))
+        return 0
+    sender = env("GEAI_SMTP_USER") or "info@geai.us"
+    cfg = (env("GEAI_SMTP_HOST", "smtp.hostinger.com"), int(env("GEAI_SMTP_PORT", "465") or 465),
+           env("GEAI_SMTP_USER"), env("GEAI_SMTP_PASS"))
+    rows = db.execute(
+        "select id,ts,src,name,phone,email,message from web_leads where id>? and src like 'geai.us%' "
+        "order by id limit 25", (state["last_id"],)).fetchall()
+    done = state.setdefault("done", {})
+    summary = []
+    for rid, ts, src, name, phone, email, message in rows:
+        key = str(rid)
+        rec = done.setdefault(key, {})
+        company, text = split_message(message)
+        when = to_ct(ts)
+        lead = {"name": (name or "").strip(), "company": company, "email": (email or "").strip(),
+                "phone": (phone or "").strip(), "message": text, "form": (src or "").split(":", 1)[-1] or "site",
+                "submitted_ct": when.strftime("%b %d, %Y %I:%M %p CT")}
+        junk = junk_reasons(lead["name"], lead["email"], lead["phone"], lead["message"])
+        wrl = is_wrl_row(src)
+        # 1. auto reply decision
+        if "autoreply" not in rec:
+            if not autoreply_on():
+                status = "off (switch not on)"
+            elif wrl:
+                status = "skipped (Wind River row)"
+            elif junk:
+                status = "skipped (junk)"
+            elif not email_ok(lead["email"]):
+                status = "skipped (no valid email)"
+            elif lead["form"] == "ai-employees-intake":
+                status = "skipped (paying customer onboarding)"
+            elif opted_out(db, lead["email"]):
+                status = "skipped (opted out)"
+            elif dry:
+                status = "dry run"
+            else:
+                try:
+                    smtp_send(build_autoreply(lead["name"], lead["email"], sender), cfg)
+                    status = "sent"
+                except Exception as exc:
+                    status = "failed (%s)" % type(exc).__name__
+            rec["autoreply"] = status
+        # 2. alert Reginald (always)
+        if not rec.get("alert"):
+            if dry:
+                rec["alert"] = "dry"
+            else:
+                try:
+                    smtp_send(build_alert(lead, sender, junk, rec["autoreply"]), cfg)
+                    rec["alert"] = "sent"
+                except Exception as exc:
+                    rec["alert_error"] = type(exc).__name__
+                    rec["tries"] = rec.get("tries", 0) + 1
+        # 3. Larry's feed
+        if not rec.get("feed") and not dry:
+            line = {"source": "geai.us", "form": lead["form"], "name": lead["name"], "company": company,
+                    "email": lead["email"], "phone": lead["phone"], "message": text,
+                    "submitted_at": when.isoformat(), "web_lead_id": rid,
+                    "auto_reply_sent": rec["autoreply"] == "sent", "auto_reply_status": rec["autoreply"],
+                    "alert_sent": rec.get("alert") == "sent", "junk": junk, "sms": "not sent, no text consent on form"}
+            with open(FEED, "a") as fh:
+                fh.write(json.dumps(line) + "\n")
+            rec["feed"] = True
+        finished = rec.get("feed") and (rec.get("alert") or rec.get("tries", 0) >= 10)
+        summary.append({"id": rid, "alert": rec.get("alert", "retry"), "autoreply": rec["autoreply"]})
+        if finished or dry:
+            state["last_id"] = rid
+            done.pop(key, None)
+        else:
+            break  # retry this row next run, keep order
+    if not dry:
+        save_state(state)
+    print(json.dumps({"ok": True, "rows": summary, "autoreply_switch": autoreply_on()}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

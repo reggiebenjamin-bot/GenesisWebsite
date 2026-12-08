@@ -97,6 +97,16 @@ export async function POST(request: Request) {
           name: `${firstName} ${lastName}`,
           phone: asString(data.phone),
           email,
+          company: asString(data.company),
+          message: [
+            "Assessment completed.",
+            asString(data.assessment_result_categories)
+              ? `Results: ${asString(data.assessment_result_categories)}`
+              : "",
+            data.consultation_requested ? "Asked for a consultation." : "",
+          ]
+            .filter(Boolean)
+            .join("\n"),
           want: "other",
         },
         "geai.us:assessment",

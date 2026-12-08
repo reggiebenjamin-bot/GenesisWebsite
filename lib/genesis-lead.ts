@@ -12,6 +12,8 @@ export type GenesisLead = {
   message?: string;
   property?: string;
   want?: "borrow" | "buy" | "sell" | "other";
+  /** Shown to Reginald in the speed-to-lead alert. Sent as the message's first line. */
+  company?: string;
 };
 
 const LEAD_URL =
@@ -26,17 +28,25 @@ const clean = (value: string | undefined, max?: number) => {
   return max ? trimmed.slice(0, max) : trimmed;
 };
 
-export async function mirrorToGenesis(lead: GenesisLead, src: string): Promise<void> {
-  // Build the body from known fields only, so a honeypot can never ride along.
-  const payload = {
+/** The exact JSON posted to the Genesis intake. Known fields only, so a honeypot never rides along. */
+export function buildGenesisPayload(lead: GenesisLead, src: string) {
+  const company = clean(lead.company, 160);
+  const text = clean(lead.message);
+  const message = [company ? `Company: ${company}` : "", text].filter(Boolean).join("\n");
+  return {
     name: clean(lead.name),
     phone: clean(lead.phone),
     email: clean(lead.email),
-    message: clean(lead.message, MESSAGE_CAP),
+    message: message.slice(0, MESSAGE_CAP),
     property: clean(lead.property),
     want: lead.want,
     src,
   };
+}
+
+/** True only when the Genesis intake accepted the lead. Never throws. */
+export async function mirrorToGenesis(lead: GenesisLead, src: string): Promise<boolean> {
+  const payload = buildGenesisPayload(lead, src);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -50,10 +60,13 @@ export async function mirrorToGenesis(lead: GenesisLead, src: string): Promise<v
     });
     if (!response.ok) {
       console.error("genesis mirror failed", response.status);
+      return false;
     }
+    return true;
   } catch {
     // Timeout or network error — swallow so the visitor's request is unaffected.
     console.error("genesis mirror failed");
+    return false;
   } finally {
     clearTimeout(timeout);
   }

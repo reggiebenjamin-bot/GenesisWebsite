@@ -47,7 +47,24 @@ export async function POST(request: Request) {
     return json ? NextResponse.json({ ok: true }) : redirectInquiry(request, "sent");
   }
 
+  // Genesis gets every inquiry first, so Reginald is alerted even when the
+  // optional CRM webhook is not configured.
+  const mirrored = await mirrorToGenesis(
+    {
+      name: parsed.inquiry.name,
+      phone: parsed.inquiry.phone,
+      email: parsed.inquiry.email,
+      company: parsed.inquiry.company,
+      message: parsed.inquiry.message,
+      want: "other",
+    },
+    "geai.us:ai-employees-inquiry",
+  );
+
   if (!WEBHOOK_URL) {
+    if (mirrored) {
+      return json ? NextResponse.json({ ok: true }) : redirectInquiry(request, "sent");
+    }
     if (process.env.NODE_ENV !== "production") {
       return json
         ? NextResponse.json({ ok: true, preview: true })
@@ -57,17 +74,6 @@ export async function POST(request: Request) {
       ? NextResponse.json({ error: inquiryMessages.unconfigured }, { status: 503 })
       : redirectInquiry(request, "unconfigured");
   }
-
-  await mirrorToGenesis(
-    {
-      name: parsed.inquiry.name,
-      phone: parsed.inquiry.phone,
-      email: parsed.inquiry.email,
-      message: parsed.inquiry.message,
-      want: "other",
-    },
-    "geai.us:ai-employees-inquiry",
-  );
 
   const outbound = new FormData();
   Object.entries({

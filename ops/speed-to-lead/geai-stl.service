@@ -1,0 +1,11 @@
+[Unit]
+Description=geai.us speed to lead: alert Reginald, auto reply (switch), feed Larry
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/default/geai-stl
+Environment=LEADSCOUT_ROOT=/opt/leadscout/current
+ExecStart=/usr/bin/python3 /opt/geai-stl/geai_stl.py
+TimeoutStartSec=120
+UnsetEnvironment=ANTHROPIC_API_KEY OPENAI_API_KEY OPENROUTER_API_KEY
