@@ -72,9 +72,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid form submission" }, { status: 400 });
     }
 
+    const notes = typeof data.notes === "string" ? data.notes.trim() : "";
+    const interest = typeof data.interest === "string" ? data.interest.trim() : "";
     await mirrorToGenesis(
-      { name: String(data.name), phone: String(data.phone), email, want: "other" },
-      "geai.us:consultation",
+      {
+        name: String(data.name),
+        phone: String(data.phone),
+        email,
+        company: String(data.company),
+        message: [
+          notes,
+          interest ? `Interest: ${interest}` : "",
+          plan ? `Plan: ${plan}` : "",
+          `Role: ${role}. Team: ${teamSize}. Type: ${operationType}.`,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        want: "other",
+      },
+      operationType === MINISTRY_OPERATION_TYPE ? "geai.us:ministry" : "geai.us:consultation",
     );
 
     const outbound = new FormData();

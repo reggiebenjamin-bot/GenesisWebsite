@@ -1,0 +1,10 @@
+[Unit]
+Description=Run geai.us speed to lead every 30 seconds
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
