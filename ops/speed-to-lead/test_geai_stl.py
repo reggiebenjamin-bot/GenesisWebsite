@@ -7,10 +7,11 @@ class MailBuild(unittest.TestCase):
     def test_autoreply_copy(self):
         m = g.build_autoreply("holly DEAN", "h@acme.com", "info@geai.us")
         self.assertEqual(m["Subject"], "Got your request, Holly")
-        body = m.get_content()
+        body = m.get_body(("plain",)).get_content()
         self.assertTrue(body.startswith("Hi Holly, thanks for reaching out to Genesis AI. I've got your request."))
         self.assertIn(g.BOOKING, body)
-        self.assertIn("Or reply with a good number and time, and we'll call you. Larry, Genesis AI", body)
+        self.assertIn("Or reply with a good number and time, and we'll call you.", body)
+        self.assertNotIn("Larry", body)
         self.assertIn('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\nGenesis is software. We do not lend, place or arrange funding.\nReply "remove" to opt out.', body)
         self.assertEqual(m["To"], "h@acme.com")
 
@@ -131,7 +132,7 @@ class FollowUpFixes(unittest.TestCase):
                          "Got your request, Larry")
 
     def test_footer_disclaimer(self):
-        body = g.build_autoreply("Jane", "j@acme.com", "info@geai.us").get_content()
+        body = g.build_autoreply("Jane", "j@acme.com", "info@geai.us").get_body(("plain",)).get_content()
         i = body.index("508 Pat Booker Rd, Universal City, TX 78148.")
         j = body.index("Genesis is software. We do not lend, place or arrange funding.")
         k = body.index('Reply "remove" to opt out.')
@@ -150,3 +151,42 @@ class FollowUpFixes(unittest.TestCase):
 
     def test_feed_is_our_own_file(self):
         self.assertTrue(g.FEED.endswith("geai_form_leads.jsonl"))
+
+
+class AutoReplyCopyV2(unittest.TestCase):
+    def parts(self, name="Jane Roe"):
+        m = g.build_autoreply(name, "j@acme.com", "info@geai.us")
+        plain = m.get_body(("plain",)).get_content()
+        html_part = m.get_body(("html",))
+        return m, plain, (html_part.get_content() if html_part else "")
+
+    def test_one_signer(self):
+        m, plain, htm = self.parts()
+        self.assertNotIn("Larry", plain)
+        self.assertNotIn("Larry", htm)
+        self.assertEqual(plain.count("Reggie Benjamin, Genesis AI"), 1)
+
+    def test_pick_a_time_link(self):
+        m, plain, htm = self.parts()
+        self.assertIn('<a href="%s">Pick a time</a>' % g.BOOKING.replace("&", "&amp;"), htm)
+        self.assertIn("Pick a time (%s)" % g.BOOKING, plain)
+        self.assertNotIn("slot here: https://", plain)
+
+    def test_footer_kept_with_disclaimer_on(self):
+        m, plain, htm = self.parts()
+        self.assertIn('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\n'
+                      'Genesis is software. We do not lend, place or arrange funding.\nReply "remove" to opt out.', plain)
+
+    def test_disclaimer_can_be_dropped_by_flag(self):
+        old = g.INCLUDE_SOFTWARE_DISCLAIMER
+        try:
+            g.INCLUDE_SOFTWARE_DISCLAIMER = False
+            self.assertNotIn("Genesis is software", g.footer_text())
+        finally:
+            g.INCLUDE_SOFTWARE_DISCLAIMER = old
+
+    def test_no_dash_punctuation_or_pricing(self):
+        m, plain, htm = self.parts()
+        body = plain.split("Pick a time (")[0] + plain.split(g.BOOKING + ")")[-1]
+        for bad in (" - ", " — ", "$", "price", "pricing"):
+            self.assertNotIn(bad, body)
