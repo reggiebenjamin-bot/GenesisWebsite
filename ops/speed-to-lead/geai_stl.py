@@ -13,6 +13,7 @@ First run seeds the cursor, so old leads are never auto replied.
 Rollback: systemctl disable --now geai-stl.timer
 """
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -40,9 +41,22 @@ WRL_NUMBER = "3614541110"
 WRL_WORDS = ("windriver", "wind river", "wrl", "wrlfunding")
 BOOKING = ("https://bookings.cloud.microsoft/bookwithme/user/9aad5fd73bf342e9a8b09822b37992b7"
            "@powerlandgroup.com/meetingtype/cvb9rpVoQk-7DmTJ8bwGTQ2?anonymous&ismsaljsauthenabled&ep=mcard")
+# Pending Reginald's decision. Set to False to drop the disclaimer line from the auto reply footer.
+INCLUDE_SOFTWARE_DISCLAIMER = True
 DISCLAIMER = "Genesis is software. We do not lend, place or arrange funding."
-FOOTER = ("Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\n"
-          + DISCLAIMER + '\nReply "remove" to opt out.')
+SIGNER = "Reggie Benjamin, Genesis AI"
+
+
+def footer_text():
+    lines = [SIGNER + ", 508 Pat Booker Rd, Universal City, TX 78148."]
+    if INCLUDE_SOFTWARE_DISCLAIMER:
+        lines.append(DISCLAIMER)
+    lines.append('Reply "remove" to opt out.')
+    return "\n".join(lines)
+
+
+FOOTER = footer_text()
+LINK_TEXT = "Pick a time"
 SMS_TEXT = ("Hi {first_name}, it's Larry with Genesis AI. Got your request. Grab a time with Reggie here: "
             "{booking}, or reply with a good time to call. Reply STOP to opt out.")
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$")
@@ -151,10 +165,18 @@ def build_autoreply(name, email, sender):
     msg["To"] = email
     msg["Reply-To"] = sender
     msg["Message-ID"] = make_msgid(domain=sender.split("@")[-1] if "@" in sender else "geai.us")
-    msg.set_content(
+    plain = (
         "Hi %s, thanks for reaching out to Genesis AI. I've got your request. The fastest way to get time "
-        "with Reggie is to pick a slot here: %s. Or reply with a good number and time, and we'll call you. "
-        "Larry, Genesis AI\n\n%s\n" % (fn, BOOKING, FOOTER))
+        "with Reggie is to pick a slot here: %s (%s). Or reply with a good number and time, and we'll call you."
+        "\n\n%s\n" % (fn, LINK_TEXT, BOOKING, footer_text()))
+    msg.set_content(plain)
+    esc = html.escape
+    footer_html = "<br>".join(esc(line) for line in footer_text().splitlines())
+    msg.add_alternative(
+        "<p>Hi %s, thanks for reaching out to Genesis AI. I've got your request. The fastest way to get time "
+        "with Reggie is to pick a slot here: <a href=\"%s\">%s</a>. Or reply with a good number and time, "
+        "and we'll call you.</p><p>%s</p>" % (esc(fn), esc(BOOKING, quote=True), esc(LINK_TEXT), footer_html),
+        subtype="html")
     return msg
 
 
