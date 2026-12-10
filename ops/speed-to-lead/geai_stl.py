@@ -42,7 +42,8 @@ WRL_WORDS = ("windriver", "wind river", "wrl", "wrlfunding")
 BOOKING = ("https://bookings.cloud.microsoft/bookwithme/user/9aad5fd73bf342e9a8b09822b37992b7"
            "@powerlandgroup.com/meetingtype/cvb9rpVoQk-7DmTJ8bwGTQ2?anonymous&ismsaljsauthenabled&ep=mcard")
 # Pending Reginald's decision. Set to False to drop the disclaimer line from the auto reply footer.
-INCLUDE_SOFTWARE_DISCLAIMER = True
+# Dropped from the auto reply email per Reginald, Dec 9 2026 8:34 PM CT. The website copy is unchanged.
+INCLUDE_SOFTWARE_DISCLAIMER = False
 DISCLAIMER = "Genesis is software. We do not lend, place or arrange funding."
 SIGNER = "Reggie Benjamin, Genesis AI"
 
@@ -167,14 +168,14 @@ def build_autoreply(name, email, sender):
     msg["Message-ID"] = make_msgid(domain=sender.split("@")[-1] if "@" in sender else "geai.us")
     plain = (
         "Hi %s, thanks for reaching out to Genesis AI. I've got your request. The fastest way to get time "
-        "with Reggie is to pick a slot here: %s (%s). Or reply with a good number and time, and we'll call you."
+        "with me is to pick a time here: %s (%s). Or reply with a good number and time, and we'll call you."
         "\n\n%s\n" % (fn, LINK_TEXT, BOOKING, footer_text()))
     msg.set_content(plain)
     esc = html.escape
     footer_html = "<br>".join(esc(line) for line in footer_text().splitlines())
     msg.add_alternative(
         "<p>Hi %s, thanks for reaching out to Genesis AI. I've got your request. The fastest way to get time "
-        "with Reggie is to pick a slot here: <a href=\"%s\">%s</a>. Or reply with a good number and time, "
+        "with me is to pick a time here: <a href=\"%s\">%s</a>. Or reply with a good number and time, "
         "and we'll call you.</p><p>%s</p>" % (esc(fn), esc(BOOKING, quote=True), esc(LINK_TEXT), footer_html),
         subtype="html")
     return msg
