@@ -12,7 +12,8 @@ class MailBuild(unittest.TestCase):
         self.assertIn(g.BOOKING, body)
         self.assertIn("Or reply with a good number and time, and we'll call you.", body)
         self.assertNotIn("Larry", body)
-        self.assertIn('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\nGenesis is software. We do not lend, place or arrange funding.\nReply "remove" to opt out.', body)
+        self.assertIn('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\nReply "remove" to opt out.', body)
+        self.assertNotIn("Genesis is software. We do not lend, place or arrange funding.", body)
         self.assertEqual(m["To"], "h@acme.com")
 
     def test_first_name_fallback(self):
@@ -131,12 +132,10 @@ class FollowUpFixes(unittest.TestCase):
         self.assertEqual(g.build_autoreply("[TEST] Larry Speed Check", "a@b.co", "info@geai.us")["Subject"],
                          "Got your request, Larry")
 
-    def test_footer_disclaimer(self):
+    def test_footer_address_and_optout_unchanged(self):
         body = g.build_autoreply("Jane", "j@acme.com", "info@geai.us").get_body(("plain",)).get_content()
-        i = body.index("508 Pat Booker Rd, Universal City, TX 78148.")
-        j = body.index("Genesis is software. We do not lend, place or arrange funding.")
-        k = body.index('Reply "remove" to opt out.')
-        self.assertTrue(i < j < k)
+        self.assertTrue(body.rstrip().endswith(
+            'Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\nReply "remove" to opt out.'))
 
     def test_test_alert_tag_present(self):
         lead = {"name": "[TEST] Jane", "company": "Acme", "email": "j@acme.com", "phone": "",
@@ -172,16 +171,26 @@ class AutoReplyCopyV2(unittest.TestCase):
         self.assertIn("Pick a time (%s)" % g.BOOKING, plain)
         self.assertNotIn("slot here: https://", plain)
 
-    def test_footer_kept_with_disclaimer_on(self):
+    def test_disclaimer_absent_from_email(self):
         m, plain, htm = self.parts()
-        self.assertIn('Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\n'
-                      'Genesis is software. We do not lend, place or arrange funding.\nReply "remove" to opt out.', plain)
+        self.assertFalse(g.INCLUDE_SOFTWARE_DISCLAIMER)
+        self.assertNotIn("Genesis is software. We do not lend, place or arrange funding.", plain)
+        self.assertNotIn("Genesis is software. We do not lend, place or arrange funding.", htm)
+        self.assertTrue(plain.rstrip().endswith(
+            'Reggie Benjamin, Genesis AI, 508 Pat Booker Rd, Universal City, TX 78148.\nReply "remove" to opt out.'))
 
-    def test_disclaimer_can_be_dropped_by_flag(self):
+    def test_new_booking_sentence_in_both_parts(self):
+        m, plain, htm = self.parts()
+        self.assertIn("The fastest way to get time with me is to pick a time here: Pick a time (", plain)
+        self.assertIn('The fastest way to get time with me is to pick a time here: <a href=', htm)
+        self.assertNotIn("pick a slot here", plain)
+        self.assertNotIn("pick a slot here", htm)
+
+    def test_disclaimer_flag_can_turn_back_on(self):
         old = g.INCLUDE_SOFTWARE_DISCLAIMER
         try:
-            g.INCLUDE_SOFTWARE_DISCLAIMER = False
-            self.assertNotIn("Genesis is software", g.footer_text())
+            g.INCLUDE_SOFTWARE_DISCLAIMER = True
+            self.assertIn("Genesis is software. We do not lend, place or arrange funding.", g.footer_text())
         finally:
             g.INCLUDE_SOFTWARE_DISCLAIMER = old
 
