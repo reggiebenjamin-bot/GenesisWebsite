@@ -159,6 +159,9 @@ test("the organization record carries what search engines need to recognise Gene
   assert.ok(organization.logo.url.endsWith(".png"));
   assert.ok(organization.description.startsWith("AI Infrastructure for Growing Businesses"));
   assert.ok(organization.sameAs.every((url) => url.startsWith("https://")));
+  assert.equal(organization.email, "info@geai.us");
+  assert.equal(organization.telephone, "+14695572658");
+  assert.deepEqual(organization.areaServed, { "@type": "State", name: "Texas" });
 });
 
 test("each tool page answers what it is, who makes it, and what it costs", () => {

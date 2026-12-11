@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GenesisMark } from "@/components/layout/GenesisMark";
 import { Eyebrow } from "@/components/ui/Section";
 import { genesisPositioning, genesisThesis, offerPaths, type OfferPathId } from "@/lib/offers";
@@ -143,7 +144,12 @@ export function OperatingThesis({ current }: { current: OfferPathId }) {
               <span className="text-[1.2rem] leading-tight tracking-[-0.02em] text-ivory">
                 {outcome.product}
               </span>
-              <span className="text-[0.92rem] text-muted-light">{outcome.distinction}</span>
+              <Link
+                href="/assessment"
+                className="w-fit text-[0.92rem] text-muted-light underline decoration-gold/70 underline-offset-4 transition-colors duration-200 hover:text-ivory"
+              >
+                {outcome.distinction}
+              </Link>
             </div>
           ) : null}
         </div>

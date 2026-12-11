@@ -10,6 +10,7 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
   type RefObject,
@@ -159,7 +160,7 @@ export function Header() {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       const focusWasInside = nav.current?.contains(document.activeElement) ?? false;
-      const trigger = nav.current?.querySelector<HTMLButtonElement>(
+      const trigger = nav.current?.querySelector<HTMLElement>(
         `[data-nav-trigger="${openGroup}"]`,
       );
       setOpenGroup(null);
@@ -297,7 +298,7 @@ function NavDropdown({
   onOpenChange: (open: boolean) => void;
 }) {
   const panelId = useId();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement & HTMLAnchorElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef(0);
   const hoverOpenedAt = useRef(0);
@@ -340,14 +341,27 @@ function NavDropdown({
     hoverTimer.current = window.setTimeout(() => onOpenChange(false), 220);
   };
 
-  const onTriggerClick = () => {
+  const onTriggerClick = (event: MouseEvent<HTMLElement>) => {
+    // A group with its own page is a link in the HTML, so it still leads
+    // somewhere without JavaScript. Here it opens the dropdown instead, unless
+    // the reader asked for a new tab or window.
+    if (group.href) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+    }
     // A click that lands just after hover opened the panel confirms it,
     // instead of immediately closing what the reader is reaching for.
     if (open && Date.now() - hoverOpenedAt.current < 450) return;
     onOpenChange(!open);
   };
 
-  const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  const onTriggerKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    // A link does not answer Space the way a button does, so it is added here.
+    if (group.href && event.key === " ") {
+      event.preventDefault();
+      onOpenChange(!open);
+      return;
+    }
     if (event.key !== "ArrowDown") return;
     event.preventDefault();
     if (open) {
@@ -378,6 +392,32 @@ function NavDropdown({
     }
   };
 
+  const triggerProps = {
+    "data-nav-trigger": group.label,
+    "aria-expanded": open,
+    "aria-controls": panelId,
+    "data-current": current ? "true" : undefined,
+    className: styles.trigger,
+    onClick: onTriggerClick,
+    onKeyDown: onTriggerKeyDown,
+  };
+
+  const triggerContent = (
+    <>
+      {group.label}
+      <svg aria-hidden="true" viewBox="0 0 12 12" className={styles.chevron}>
+        <path
+          d="M3 4.5 6 7.5 9 4.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </>
+  );
+
   // Tabbing out of the group closes it.
   const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget as Node | null;
@@ -391,29 +431,19 @@ function NavDropdown({
       onPointerLeave={onPointerLeave}
       onBlur={onBlur}
     >
-      <button
-        ref={trigger}
-        type="button"
-        data-nav-trigger={group.label}
-        aria-expanded={open}
-        aria-controls={panelId}
-        data-current={current ? "true" : undefined}
-        className={styles.trigger}
-        onClick={onTriggerClick}
-        onKeyDown={onTriggerKeyDown}
-      >
-        {group.label}
-        <svg aria-hidden="true" viewBox="0 0 12 12" className={styles.chevron}>
-          <path
-            d="M3 4.5 6 7.5 9 4.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
+      {group.href ? (
+        <Link
+          ref={trigger}
+          href={group.href}
+          {...triggerProps}
+        >
+          {triggerContent}
+        </Link>
+      ) : (
+        <button ref={trigger} type="button" {...triggerProps}>
+          {triggerContent}
+        </button>
+      )}
 
       <div
         ref={panel}

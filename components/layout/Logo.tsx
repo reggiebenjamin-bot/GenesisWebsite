@@ -50,7 +50,13 @@ export function Logo({
       />
       {wordmark ? (
         <span className="relative top-px -ml-0.5 flex items-baseline gap-1.5 font-display leading-none tracking-[0.12em] uppercase">
-          <span className="text-[0.87rem] font-semibold">enesis</span>
+          {/* On screen the mark is the G. In the text, which search engines and
+              text-only readers see, the G is spelled out and a space set before
+              AI, so the name reads "Genesis AI". A space-only run in a flex
+              row is not drawn, so nothing on screen moves. */}
+          <span className="text-[0.87rem] font-semibold">
+            <span className="sr-only">G</span>enesis
+          </span>{" "}
           <span className="text-[0.72rem] font-bold text-gold-light">AI</span>
         </span>
       ) : null}

@@ -53,6 +53,7 @@ export function organizationSchema() {
     description: `${genesisPositioning.category}. ${genesisPositioning.brandDescription}`,
     email: contact.email,
     telephone: contact.phoneHref,
+    areaServed: { "@type": "State", name: "Texas" },
     founder: {
       "@type": "Person",
       "@id": REGINALD_ID,

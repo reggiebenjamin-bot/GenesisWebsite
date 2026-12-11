@@ -7,6 +7,12 @@ export type NavLink = NavItem & { description?: string };
 /** A navigation entry that stands for several destinations: a dropdown. */
 export type NavGroup = {
   label: string;
+  /**
+   * Where the group's own label leads when the dropdown cannot open (no
+   * JavaScript, or a crawler reading the HTML). With JavaScript the label
+   * opens the dropdown, which lists this page too.
+   */
+  href?: string;
   items: NavLink[];
   feature?: {
     eyebrow: string;
@@ -64,6 +70,7 @@ export const navigation: NavEntry[] = [
   { label: "Pricing", href: "/pricing" },
   {
     label: "Company",
+    href: "/about",
     items: [
       { label: "About", href: "/about", description: "Our principles." },
       { label: "Results", href: "/results", description: "The proof standard." },

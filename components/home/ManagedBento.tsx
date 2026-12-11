@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { InfrastructureMap } from "@/components/offers/InfrastructureMap";
 import { Card } from "@/components/ui/Blocks";
 import { Eyebrow } from "@/components/ui/Section";
@@ -27,7 +28,12 @@ export function ManagedBento() {
         {infrastructurePath ? (
           <p className="mt-auto flex items-baseline gap-3 pt-8 text-[1.05rem] leading-snug text-ink/80">
             <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-gold-dark" />
-            “{infrastructurePath.distinction}”
+            <Link
+              href="/assessment"
+              className="inline-flex min-h-11 items-center underline decoration-gold/70 underline-offset-4 transition-colors duration-200 hover:text-ink"
+            >
+              “{infrastructurePath.distinction}”
+            </Link>
           </p>
         ) : null}
       </Card>
