@@ -104,6 +104,7 @@ export async function POST(request: Request) {
               ? `Results: ${asString(data.assessment_result_categories)}`
               : "",
             data.consultation_requested ? "Asked for a consultation." : "",
+            data.sms_consent ? "Agreed to text messages." : "",
             ...assessmentAnswerLines(answers),
           ]
             .filter(Boolean)
@@ -130,6 +131,7 @@ export async function POST(request: Request) {
       tags: tagged ? NEEDS_GHL_TAG : "",
       assessment_completed: "true",
       consultation_requested: data.consultation_requested ? "true" : "false",
+      sms_consent: data.sms_consent ? "true" : "false",
       source: "Genesis Infrastructure Assessment",
       source_page: asString(data.source_page),
       referring_page: asString(data.referring_page),

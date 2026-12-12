@@ -85,6 +85,7 @@ export async function POST(request: Request) {
           interest ? `Interest: ${interest}` : "",
           plan ? `Plan: ${plan}` : "",
           `Role: ${role}. Team: ${teamSize}. Type: ${operationType}.`,
+          data.sms_consent ? "Agreed to text messages." : "",
         ]
           .filter(Boolean)
           .join("\n"),

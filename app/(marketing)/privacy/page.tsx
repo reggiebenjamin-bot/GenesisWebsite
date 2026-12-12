@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/sections/LegalPage";
 import { contact } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
+import { SMS_PRIVACY_PARAGRAPHS } from "@/lib/sms-consent";
 
 export const metadata: Metadata = pageMetadata("/privacy");
 
@@ -36,6 +37,10 @@ const sections: readonly LegalSection[] = [
     body: [
       "We do not sell your personal information. We share it only with the service providers that help us run Genesis, such as Stripe and Clerk, and only as needed to provide the software.",
     ],
+  },
+  {
+    heading: "Text messages",
+    body: SMS_PRIVACY_PARAGRAPHS,
   },
   {
     heading: "Your choices",

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/Blocks";
+import { SmsConsentCheckbox } from "@/components/forms/SmsConsentCheckbox";
 import { SubmitButton } from "@/components/ui/Button";
 import { ConsultationButton } from "@/components/ui/ConsultationButton";
 import { Eyebrow } from "@/components/ui/Section";
@@ -214,6 +215,7 @@ export function AssessmentForm() {
       ...answers,
       ...entries,
       consultation_requested: Boolean(entries.consultation_requested),
+      sms_consent: Boolean(entries.sms_consent),
       assessment_result_categories: findings.map((finding) => finding.title).join(", "),
       ...context.current,
     };
@@ -367,6 +369,8 @@ export function AssessmentForm() {
               <input name="phone" type="tel" autoComplete="tel" className={control} />
             </label>
           </div>
+
+          <SmsConsentCheckbox />
 
           <label className={field}>
             Company / Team Name

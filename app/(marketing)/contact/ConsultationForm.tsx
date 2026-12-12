@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SmsConsentCheckbox } from "@/components/forms/SmsConsentCheckbox";
 import { SubmitButton } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Section";
 import { contact } from "@/lib/content";
@@ -114,6 +115,7 @@ export function ConsultationForm({
       `Name: ${payload.name ?? ""}`,
       `Email: ${payload.email ?? ""}`,
       `Phone: ${payload.phone ?? ""}`,
+      `Agreed to texts: ${payload.sms_consent ? "yes" : "no"}`,
       `${church ? "Church" : "Company / Operation"}: ${payload.company ?? ""}`,
       `Role: ${payload.vertical ?? ""}`,
       `Team Size: ${payload.monthly_leads ?? ""}`,
@@ -245,6 +247,8 @@ export function ConsultationForm({
           />
         </label>
       </div>
+
+      <SmsConsentCheckbox />
 
       <div className="grid gap-5 md:grid-cols-2">
         <label className={field}>
