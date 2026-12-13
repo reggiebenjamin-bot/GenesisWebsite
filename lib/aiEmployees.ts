@@ -16,6 +16,8 @@ export const aiEmployeesHero = {
     "Hawk leads operations. Susan runs marketing. Darius works sales and prospecting. Ava covers the front desk and scheduling.",
   teamAction: "Meet the team",
   pricingAction: "See pricing",
+  /** The free business check is the primary hero action, ahead of the in-page jumps. */
+  checkAction: "Get your free business check",
 } as const;
 
 export const aiEmployeesTeam = {
@@ -43,7 +45,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Hawk watches the pipeline each day. New leads get a next step, stalled work comes back into view, and handoffs between marketing, sales, and the front desk stay visible.",
     outcomes:
-      "The pipeline keeps moving. Leads have an owner for the next action, and quiet work is visible before the day ends.",
+      "Each lead is given an owner and a next action, and work that has gone quiet is surfaced for the team to pick up, so less of it drops out of view.",
   },
   {
     id: "susan",
@@ -52,7 +54,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Susan prepares the marketing work for the day. She drafts messages from facts you approve, lines up follow up, and keeps a record of what was sent and who replied.",
     outcomes:
-      "Outreach goes out on a steady rhythm. Messages stay tied to the facts you supply, and the team can see which ones drew a reply.",
+      "Marketing work is prepared on a steady rhythm. Messages stay tied to the facts you supply, and the team can see which ones drew a reply.",
   },
   {
     id: "darius",
@@ -61,7 +63,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Darius works the prospect list you provide. He drafts first contact and follow up, logs replies, and marks the people who are ready for a person to call.",
     outcomes:
-      "Prospecting continues every day. Conversations are prepared before someone on the team steps in, and contacted people stay in the pipeline.",
+      "Prospecting work is prepared each day. First contact and follow up are drafted for a person to approve, and contacted people are kept in the pipeline for a later touch.",
   },
   {
     id: "ava",
@@ -70,7 +72,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Ava covers the front desk. She answers common questions from approved information, offers open times, confirms appointments, and routes anything that needs a person.",
     outcomes:
-      "The desk stays covered through the workday. Appointments are booked, moved, and reminded, and callers reach the right person.",
+      "Common questions are answered from the information you approve, open times are offered for appointments, and anything that needs a person is routed to the right place on your team.",
   },
 ];
 

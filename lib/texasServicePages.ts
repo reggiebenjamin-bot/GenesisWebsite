@@ -28,7 +28,7 @@ const APPROVAL = {
 const EXISTING = {
   question: "Do I have to replace my phone, calendar or CRM?",
   answer:
-    "No. Genesis reviews your current setup first and keeps the systems that work. The goal is a better connected operation, not a replacement for its own sake.",
+    "Usually not. Genesis reviews your current setup first and keeps the systems that work. Whether it connects to your current phone, calendar or CRM depends on the tools you run, and compatibility is confirmed during the free business check so you know before you commit.",
 };
 
 const missedCallFaq = (who: string) => ({

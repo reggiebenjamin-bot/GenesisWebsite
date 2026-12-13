@@ -4,10 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SubmitButton } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Section";
 import { contact } from "@/lib/content";
+import {
+  LEAD_CONFIRMED_EVENT,
+  installLeadRetry,
+  retryPendingLeads,
+  submitLead,
+} from "@/lib/leadClient";
 import { MINISTRY_OPERATION_TYPE, ministryContact } from "@/lib/ministryPage";
 import { managedPlans } from "@/lib/offers";
 
-type FormStatus = "idle" | "submitting" | "success" | "error";
+/* "pending" means the submission is saved on this device and still being sent;
+   it is never shown as success until the server confirms capture. */
+type FormStatus = "idle" | "submitting" | "success" | "pending";
 
 /** Who the form is speaking to: a business (the default) or a church, from a Ministry link. */
 export type ConsultationAudience = "business" | "church";
@@ -57,7 +65,7 @@ export function ConsultationForm({
   );
 
   const [status, setStatus] = useState<FormStatus>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [retrying, setRetrying] = useState(false);
   const [fallbackHref, setFallbackHref] = useState(`mailto:${contact.email}`);
   const context = useRef<Record<string, string>>({});
   const submittedRef = useRef(false);
@@ -81,8 +89,23 @@ export function ConsultationForm({
   }, []);
 
   useEffect(() => {
-    if (status === "success") successRef.current?.focus();
+    if (status === "success" || status === "pending") successRef.current?.focus();
   }, [status]);
+
+  /* Keep retrying any submission saved on this device, on load and whenever the
+     browser comes back online. If this submission is confirmed in the
+     background, flip the honest pending state to success. */
+  useEffect(() => {
+    const cleanup = installLeadRetry();
+    const onConfirmed = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === submissionId) setStatus("success");
+    };
+    window.addEventListener(LEAD_CONFIRMED_EVENT, onConfirmed);
+    return () => {
+      cleanup();
+      window.removeEventListener(LEAD_CONFIRMED_EVENT, onConfirmed);
+    };
+  }, [submissionId]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -133,25 +156,26 @@ export function ConsultationForm({
 
     submittedRef.current = true;
     setStatus("submitting");
-    setErrorMessage("");
 
-    try {
-      const response = await fetch("/api/consultation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) throw new Error("Unable to submit.");
+    /* The submission is saved on this device first, then sent. Success is shown
+       only when the server confirms capture; otherwise the visitor sees an
+       honest pending state and automatic retries keep going. */
+    const state = await submitLead("/api/consultation", payload as Record<string, unknown>);
+    if (state === "confirmed") {
       form.reset();
       setStatus("success");
-    } catch {
-      submittedRef.current = false;
-      setStatus("error");
-      setErrorMessage(
-        `We could not send the form. Please email ${contact.email} or call ${contact.phoneDisplay}.`,
-      );
+    } else {
+      setStatus("pending");
     }
+  }
+
+  /* A manual retry from the pending state; the stable id keeps it from double
+     creating, and a confirmation flips this to success via the event above. */
+  async function retryNow() {
+    if (retrying) return;
+    setRetrying(true);
+    await retryPendingLeads();
+    setRetrying(false);
   }
 
   if (status === "success") {
@@ -181,6 +205,42 @@ export function ConsultationForm({
           </a>
           .
         </p>
+      </div>
+    );
+  }
+
+  if (status === "pending") {
+    return (
+      <div
+        ref={successRef}
+        role="status"
+        tabIndex={-1}
+        className="border border-line-light bg-paper p-[clamp(32px,4vw,56px)]"
+      >
+        <Eyebrow>Saved on this device</Eyebrow>
+        <h2 className="mt-4 text-[clamp(1.7rem,3vw,2.6rem)]">We have your request and are still sending it.</h2>
+        <p className="mt-5 text-muted-dark">
+          Your request is saved on this device, and we are still sending it to Genesis and will keep trying,
+          including when you come back online. You do not need to fill it in again. If you would rather not
+          wait, email{" "}
+          <a href={`mailto:${contact.email}`} className="border-b border-ink/30 text-ink">
+            {contact.email}
+          </a>{" "}
+          or call {contact.phoneDisplay}.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={retryNow}
+            disabled={retrying}
+            className="inline-flex min-h-11 items-center gap-2 border-b border-ink/40 font-bold transition-colors duration-200 hover:text-gold-dark disabled:opacity-60"
+          >
+            {retrying ? "Sending…" : "Try sending now"}
+          </button>
+          <a href={fallbackHref} className="inline-flex min-h-11 items-center border-b border-ink/30">
+            Email it to us instead
+          </a>
+        </div>
       </div>
     );
   }
@@ -368,18 +428,6 @@ export function ConsultationForm({
         aria-hidden="true"
         className="absolute left-[-9999px] h-px w-px opacity-0"
       />
-
-      {status === "error" ? (
-        <div
-          role="alert"
-          className="border border-gold-dark/40 bg-gold-light/12 p-5 text-[0.92rem]"
-        >
-          <p>{errorMessage}</p>
-          <a href={fallbackHref} className="mt-2 inline-block border-b border-ink/30">
-            Open email fallback
-          </a>
-        </div>
-      ) : null}
 
       <SubmitButton
         type="submit"

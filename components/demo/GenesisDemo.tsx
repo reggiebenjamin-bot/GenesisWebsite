@@ -91,6 +91,13 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
   const [draftText, setDraftText] = useState<string | null>(null);
   const [checked, setChecked] = useState<ReadonlySet<string>>(() => new Set());
   const [announcement, setAnnouncement] = useState("");
+  /* The exact draft text and time that were approved. Approval binds to this
+     version: editing the draft or changing the time clears it, relocks the
+     later steps, and asks for approval again. */
+  const [approvedSnapshot, setApprovedSnapshot] = useState<{ draft: string; time: string } | null>(null);
+  /* True when the persona rail is not scrolled to its end, so a scroll cue
+     shows that more employees sit off screen on a narrow phone. */
+  const [railAtEnd, setRailAtEnd] = useState(true);
   /* Set when the visitor approves, so focus moves off the removed button. */
   const restoreFocus = useRef(false);
 
@@ -103,6 +110,10 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
      opens up. */
   const approvalIndex = steps.findIndex((candidate) => candidate.approve);
   const maxReachable = approvalIndex >= 0 && !approved ? approvalIndex : lastIndex;
+  /* The draft the approval is for, used to label the simulated send receipt. */
+  const approvalStep = approvalIndex >= 0 ? steps[approvalIndex] : undefined;
+  const approvalDraft =
+    approvalStep && approvalStep.artifact.kind === "draft" ? approvalStep.artifact : undefined;
 
   const resolved = useMemo(() => resolveArtifact(step.artifact, pickedTime), [step.artifact, pickedTime]);
 
@@ -150,6 +161,20 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
   /* Any manual control counts as taking over: autoplay will not restart on its own. */
   const takeControl = useCallback(() => setInteracted(true), []);
 
+  /* Whether the rail is scrolled to its end, so the mobile scroll cue can hide
+     once there is nothing more to reveal. */
+  const updateRailEdge = useCallback(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    setRailAtEnd(rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    updateRailEdge();
+    window.addEventListener("resize", updateRailEdge);
+    return () => window.removeEventListener("resize", updateRailEdge);
+  }, [updateRailEdge, steps.length]);
+
   const goTo = useCallback(
     (next: number) => {
       takeControl();
@@ -159,23 +184,39 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
     [maxReachable, takeControl],
   );
 
+  /* Clears an approval when the approved draft or time changes: later steps
+     relock and the visitor is sent back to approve the new version. */
+  const invalidateApproval = useCallback(() => {
+    setApproved(false);
+    setApprovedSnapshot(null);
+    restoreFocus.current = false;
+    if (approvalIndex >= 0) setIndex((current) => Math.min(current, approvalIndex));
+    setAnnouncement("The message changed, so it needs your approval again.");
+  }, [approvalIndex]);
+
   const approve = useCallback(() => {
     takeControl();
+    const base = approvalDraft ? approvalDraft.body : "";
+    // The exact text approved, with the chosen time filled and any edit applied.
+    const draft = draftText ?? fillTime(base, pickedTime);
+    setApprovedSnapshot({ draft, time: pickedTime });
     setApproved(true);
     setPlaying(false);
     restoreFocus.current = true;
     setIndex((current) => Math.min(current + 1, lastIndex));
-  }, [lastIndex, takeControl]);
+  }, [lastIndex, takeControl, approvalDraft, draftText, pickedTime]);
 
   const pickTime = useCallback(
     (time: string) => {
       takeControl();
       setPlaying(false);
-      setPickedTime(time);
       setDraftText(null);
+      if (time === pickedTime) return;
+      setPickedTime(time);
       setAnnouncement(`Time set to ${time}. The later cards now use it.`);
+      if (approved) invalidateApproval();
     },
-    [takeControl],
+    [takeControl, pickedTime, approved, invalidateApproval],
   );
 
   const editDraft = useCallback(
@@ -183,8 +224,9 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
       takeControl();
       setPlaying(false);
       setDraftText(value);
+      if (approved) invalidateApproval();
     },
-    [takeControl],
+    [takeControl, approved, invalidateApproval],
   );
 
   const toggleChecklist = useCallback(
@@ -207,6 +249,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
     if (finished) {
       setIndex(0);
       setApproved(false);
+      setApprovedSnapshot(null);
       setDraftText(null);
       setChecked(new Set());
       setPlaying(true);
@@ -219,6 +262,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
     takeControl();
     setIndex(0);
     setApproved(false);
+    setApprovedSnapshot(null);
     setDraftText(null);
     setChecked(new Set());
     setPlaying(false);
@@ -296,8 +340,16 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
             }}
           >
           {/* persona rail: each step keeps a readable width and the row scrolls
-              sideways on a narrow phone rather than squeezing the labels. */}
-          <ol ref={railRef} className="flex gap-1.5 overflow-x-auto border-b border-line-light px-3 py-3" aria-label="Demo steps">
+              sideways on a narrow phone rather than squeezing the labels. A
+              right edge fade and arrow cue the scroll until it reaches the end,
+              so later employees are discoverable on a phone. */}
+          <div className="relative border-b border-line-light">
+          <ol
+            ref={railRef}
+            onScroll={updateRailEdge}
+            className="flex gap-1.5 overflow-x-auto px-3 py-3"
+            aria-label="Demo steps"
+          >
             {steps.map((railStep, railIndex) => {
               const done = railIndex < index || (railStep.approve ? approved && railIndex <= index : false);
               const current = railIndex === index;
@@ -351,6 +403,18 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               );
             })}
           </ol>
+          {!railAtEnd ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 flex items-center bg-gradient-to-l from-paper via-paper/90 to-transparent pr-2 pl-10"
+            >
+              <span className="grid size-6 place-items-center rounded-full border border-line-light bg-white text-muted-dark shadow-[0_1px_4px_rgb(8_9_14/0.12)]">
+                <ArrowRight aria-hidden="true" size={13} weight="bold" />
+              </span>
+            </div>
+          ) : null}
+          <span className="sr-only">Scroll sideways to see every employee in this scenario.</span>
+          </div>
 
           {/* stage */}
           <div ref={stageRef} tabIndex={-1} className="px-4 py-5 outline-none sm:px-6 sm:py-6">
@@ -392,6 +456,56 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               />
             </div>
           </div>
+
+          {/* A visible simulated send receipt once the draft is approved: what
+              went out, to whom (sample) and when. Nothing is actually sent, and
+              it shows the exact version the visitor approved. */}
+          {approved && approvalDraft && approvedSnapshot ? (
+            <div
+              className="border-t border-line-light bg-white/70 px-4 py-4 sm:px-6"
+              role="group"
+              aria-label="Simulated send receipt"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-display text-[0.78rem] font-semibold tracking-[0.14em] text-gold-dark uppercase">
+                  Simulated send receipt
+                </p>
+                <span className="rounded-full border border-line-light bg-paper px-2.5 py-1 text-[0.72rem] font-semibold tracking-[0.08em] text-muted-dark uppercase">
+                  Sample, nothing sent
+                </span>
+              </div>
+              <dl className="mt-3 grid gap-1.5 text-[0.84rem]">
+                <div className="flex gap-2">
+                  <dt className="text-muted-dark">To</dt>
+                  <dd className="font-medium">{approvalDraft.to} (sample)</dd>
+                </div>
+                <div className="flex gap-2">
+                  <dt className="text-muted-dark">Channel</dt>
+                  <dd className="font-medium">{approvalDraft.channel}</dd>
+                </div>
+                {approvalDraft.subject ? (
+                  <div className="flex gap-2">
+                    <dt className="text-muted-dark">Subject</dt>
+                    <dd className="font-medium">{fillTime(approvalDraft.subject, approvedSnapshot.time)}</dd>
+                  </div>
+                ) : null}
+                <div className="flex gap-2">
+                  <dt className="text-muted-dark">Sent</dt>
+                  <dd className="font-medium">
+                    {approvedSnapshot.time
+                      ? `At your chosen time, ${approvedSnapshot.time} (sample)`
+                      : "Just now (sample)"}
+                  </dd>
+                </div>
+              </dl>
+              <p className="mt-3 rounded-[6px] border border-signal/40 bg-signal/5 px-3.5 py-3 text-base leading-relaxed text-ink">
+                {approvedSnapshot.draft}
+              </p>
+              <p className="mt-2 text-[0.76rem] text-muted-dark">
+                This is a sample. Nothing was actually sent. It is the exact version you approved.
+              </p>
+            </div>
+          ) : null}
           </div>
 
           {/* controls */}
@@ -401,7 +515,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               onClick={() => goTo(index - 1)}
               disabled={index === 0}
               aria-label="Previous step"
-              className="grid size-10 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40"
+              className="grid size-11 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowLeft aria-hidden="true" size={17} />
             </button>
@@ -409,7 +523,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               type="button"
               onClick={togglePlay}
               aria-label={finished ? "Replay the demo" : playing ? "Pause the demo" : "Play the demo"}
-              className="grid size-10 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory"
+              className="grid size-11 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory"
             >
               {finished ? (
                 <ArrowClockwise aria-hidden="true" size={17} />
@@ -423,7 +537,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               <button
                 type="button"
                 onClick={approve}
-                className="inline-flex min-h-10 items-center gap-2 rounded-[6px] border border-gold-light bg-gold-light px-4 text-[0.8rem] font-bold tracking-[0.02em] text-ink transition-colors duration-200 hover:bg-ivory"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-gold-light bg-gold-light px-4 text-[0.8rem] font-bold tracking-[0.02em] text-ink transition-colors duration-200 hover:bg-ivory"
               >
                 <Check aria-hidden="true" size={15} weight="bold" />
                 Approve this message
@@ -434,7 +548,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                 onClick={() => goTo(index + 1)}
                 disabled={finished}
                 aria-label="Next step"
-                className="grid size-10 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-11 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ArrowRight aria-hidden="true" size={17} />
               </button>
@@ -443,7 +557,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               <button
                 type="button"
                 onClick={restart}
-                className="ml-1 inline-flex min-h-10 items-center text-[0.78rem] font-semibold text-muted-dark underline decoration-gold/60 underline-offset-4 transition-colors duration-200 hover:text-ink"
+                className="ml-1 inline-flex min-h-11 items-center text-[0.78rem] font-semibold text-muted-dark underline decoration-gold/60 underline-offset-4 transition-colors duration-200 hover:text-ink"
               >
                 Restart
               </button>
@@ -552,7 +666,7 @@ function ThreadArtifact({
           >
             <div
               className={cn(
-                "max-w-[85%] rounded-[10px] px-3.5 py-2.5 text-[0.88rem] leading-snug",
+                "max-w-[85%] rounded-[10px] px-3.5 py-2.5 text-base leading-snug",
                 message.from === "ava"
                   ? "rounded-br-[3px] bg-ink text-ivory"
                   : "rounded-bl-[3px] border border-line-light bg-paper text-ink",
@@ -582,7 +696,7 @@ function ThreadArtifact({
                   aria-pressed={active}
                   onClick={() => onPickTime(time)}
                   className={cn(
-                    "inline-flex min-h-10 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[0.82rem] font-semibold transition-colors duration-200",
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[0.82rem] font-semibold transition-colors duration-200",
                     active
                       ? "border-gold bg-ink text-ivory"
                       : "border-gold/60 bg-gold/10 text-ink hover:border-gold",
@@ -721,11 +835,11 @@ function DraftArtifact({
             onChange={(event) => onEditDraft(event.target.value)}
             rows={4}
             aria-label="Edit the draft message"
-            className="mt-1.5 w-full rounded-[6px] border border-line-light bg-paper px-3.5 py-3 text-[0.88rem] leading-relaxed text-ink transition-colors duration-200 focus-visible:border-gold-dark focus-visible:ring-2 focus-visible:ring-gold-dark/30"
+            className="mt-1.5 w-full rounded-[6px] border border-line-light bg-paper px-3.5 py-3 text-base leading-relaxed text-ink transition-colors duration-200 focus-visible:border-gold-dark focus-visible:ring-2 focus-visible:ring-gold-dark/30"
           />
         </label>
       ) : (
-        <p className="mt-3 rounded-[6px] border border-line-light bg-paper px-3.5 py-3 text-[0.88rem] leading-relaxed text-ink">
+        <p className="mt-3 rounded-[6px] border border-line-light bg-paper px-3.5 py-3 text-base leading-relaxed text-ink">
           {body}
         </p>
       )}
@@ -734,7 +848,7 @@ function DraftArtifact({
         <button
           type="button"
           onClick={onApprove}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-[6px] border border-gold-light bg-gold-light px-4 text-[0.8rem] font-bold tracking-[0.02em] text-ink transition-colors duration-200 hover:bg-ivory"
+          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-gold-light bg-gold-light px-4 text-[0.8rem] font-bold tracking-[0.02em] text-ink transition-colors duration-200 hover:bg-ivory"
         >
           <Check aria-hidden="true" size={15} weight="bold" />
           Approve this message

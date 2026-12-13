@@ -31,13 +31,13 @@ const THIRD_PARTY: FaqItem = {
 const APPROVAL: FaqItem = {
   question: "Does a person approve what goes out?",
   answer:
-    "New outreach and anything written to a customer is drafted and waits for a person on your team to approve it under your name. Routine replies, such as answering a common question from information you approve or confirming a booked time, can send under rules you set. You decide where that line sits.",
+    "New outreach, like a first message to a customer, is drafted and waits for a person on your team to approve it under your name. Routine replies, such as answering a common question from information you approve or confirming a booked time, follow rules you set. You decide where that line sits.",
 };
 
 const REPLACE: FaqItem = {
   question: "Do I have to replace my phone or CRM?",
   answer:
-    "No. Genesis reviews your current setup first and keeps the systems that work. The goal is a better connected operation, not a replacement for its own sake.",
+    "Usually not. Genesis reviews your current setup first and keeps the systems that work. Whether it connects to your current phone or CRM depends on the tools you run, and compatibility is confirmed during the free business check so you know before you commit.",
 };
 
 /**

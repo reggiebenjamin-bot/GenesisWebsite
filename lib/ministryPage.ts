@@ -162,12 +162,8 @@ export const ministryPackage = {
       body: "Hope answers visitors from the facts your church approves, like service times, parking and kids check in. Prayer goes to real people.",
       points: ["Answers from approved facts", "Hands prayer to people", "988 and 911 in a crisis"],
     },
-    {
-      no: "05",
-      title: "The platform, by plan",
-      body: "A front office for guests, a back office for care and a member app on phones. Which parts you get depends on the plan you choose.",
-      points: ["Front office for guests", "Back office for care", "Member app"],
-    },
+    /* The platform itself (front office, back office, member app) has its own
+       section below, so it is not repeated here as a package card. */
   ] satisfies readonly MinistryPackageItem[],
 } as const;
 

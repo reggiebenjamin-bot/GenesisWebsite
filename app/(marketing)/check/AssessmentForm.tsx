@@ -17,12 +17,23 @@ import {
 } from "@/lib/assessment";
 import { contact } from "@/lib/content";
 import { pricingPathForPersona } from "@/lib/editionPlans";
+import {
+  LEAD_CONFIRMED_EVENT,
+  installLeadRetry,
+  retryPendingLeads,
+  submitLead,
+} from "@/lib/leadClient";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "submitting" | "done";
 
 const CONTACT_STEP = assessmentSteps.length;
 const TOTAL = CONTACT_STEP + 1;
+
+/* Progress is kept on the device so a refresh, a closed tab, or a back button
+   does not wipe what the visitor has answered. It is cleared when they finish
+   or choose to start over. */
+const PROGRESS_KEY = "genesis-business-check-progress";
 
 const field =
   "grid gap-2 text-[0.72rem] tracking-[0.1em] text-muted-dark uppercase";
@@ -154,6 +165,9 @@ export function AssessmentForm() {
   const [answers, setAnswers] = useState<Answers>({});
   const [status, setStatus] = useState<Status>("idle");
   const [showRequired, setShowRequired] = useState(false);
+  /* True once the device's saved progress (if any) has been read, so the save
+     effect below never overwrites it with the empty initial state. */
+  const [hydrated, setHydrated] = useState(false);
   const [fallbackHref, setFallbackHref] = useState(`mailto:${contact.email}`);
   /* The snapshot is computed on the device, so it is shown even when the
      submission could not be sent. This flag drives a non-blocking notice and a
@@ -186,6 +200,50 @@ export function AssessmentForm() {
     }
     context.current = tracked;
   }, []);
+
+  /* Read any progress saved on this device so a refresh resumes where the
+     visitor left off. Runs once, before the save effect is allowed to write. */
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(PROGRESS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as { index?: number; answers?: Answers };
+        if (parsed.answers && typeof parsed.answers === "object") setAnswers(parsed.answers);
+        if (typeof parsed.index === "number") {
+          setIndex(Math.min(Math.max(0, parsed.index), CONTACT_STEP));
+        }
+      }
+    } catch {
+      /* A corrupt or blocked store just means we start fresh. */
+    }
+    setHydrated(true);
+  }, []);
+
+  /* Persist progress as it changes, but only after hydration and only while the
+     check is still in progress, so the device always holds the latest answers. */
+  useEffect(() => {
+    if (!hydrated || status === "done") return;
+    try {
+      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify({ index, answers }));
+    } catch {
+      /* Ignore a full or blocked store; the form still works in memory. */
+    }
+  }, [hydrated, index, answers, status]);
+
+  /* Keep retrying any submission saved on this device, on load and when the
+     browser comes back online. If this one is confirmed in the background, drop
+     the pending notice on the results. */
+  useEffect(() => {
+    const cleanup = installLeadRetry();
+    const onConfirmed = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === submissionId) setDeliveryFailed(false);
+    };
+    window.addEventListener(LEAD_CONFIRMED_EVENT, onConfirmed);
+    return () => {
+      cleanup();
+      window.removeEventListener(LEAD_CONFIRMED_EVENT, onConfirmed);
+    };
+  }, [submissionId]);
 
   /* After the visitor advances a step, move focus to the new heading so a
      screen reader lands on it, and scroll it clear of the sticky header. On the
@@ -225,6 +283,36 @@ export function AssessmentForm() {
     }
     track("assessment_step_completed", { step: index + 1, id: step?.id ?? "contact" });
     setIndex((value) => Math.min(value + 1, CONTACT_STEP));
+  }
+
+  /* Most questions are optional, so the visitor can jump ahead. Any step that
+     still has an unanswered required question is not skipped: the jump lands on
+     the next one that needs an answer, or on the contact step when none remain. */
+  function skipOptional() {
+    if (step && !stepAnswered(step, answers)) {
+      setShowRequired(true);
+      return;
+    }
+    const nextRequired = assessmentSteps.findIndex(
+      (candidate, position) => position > index && !stepAnswered(candidate, answers),
+    );
+    track("assessment_skipped_optional", { from: index + 1 });
+    setShowRequired(false);
+    setIndex(nextRequired >= 0 ? nextRequired : CONTACT_STEP);
+  }
+
+  /* A clear way to start over: wipe the answers, the step, and the saved
+     progress on this device, and return to the first question. */
+  function startOver() {
+    try {
+      window.localStorage.removeItem(PROGRESS_KEY);
+    } catch {
+      /* Nothing to clear if the store is blocked. */
+    }
+    setAnswers({});
+    setShowRequired(false);
+    setIndex(0);
+    track("assessment_restarted");
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -267,25 +355,21 @@ export function AssessmentForm() {
     );
 
     setStatus("submitting");
-    const delivered = await deliver(payload);
-    /* The visitor has completed the check and will see the snapshot either way. */
+    /* The submission is saved on this device first, then sent. The snapshot is
+       shown either way, but it is marked captured only when the server confirms
+       capture; otherwise the honest pending state and automatic retries run. */
+    const state = await submitLead("/api/assessment", payload as Record<string, unknown>);
+    const confirmed = state === "confirmed";
     track("assessment_completed", { findings: findings.length });
-    if (delivered) track("assessment_lead_captured");
-    setDeliveryFailed(!delivered);
+    if (confirmed) track("assessment_lead_captured");
+    setDeliveryFailed(!confirmed);
     setStatus("done");
-  }
-
-  /** Posts the completed assessment. Never throws; returns whether it was accepted. */
-  async function deliver(payload: Record<string, unknown>): Promise<boolean> {
+    /* The check is complete, so the in-progress snapshot on the device is no
+       longer needed. The submission retry keeps its own copy in payloadRef. */
     try {
-      const response = await fetch("/api/assessment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      return response.ok;
+      window.localStorage.removeItem(PROGRESS_KEY);
     } catch {
-      return false;
+      /* Ignore a blocked store. */
     }
   }
 
@@ -293,9 +377,14 @@ export function AssessmentForm() {
   async function retrySend() {
     if (!payloadRef.current || retrying) return;
     setRetrying(true);
-    const delivered = await deliver(payloadRef.current);
-    if (delivered) track("assessment_lead_captured");
-    setDeliveryFailed(!delivered);
+    const state = await submitLead("/api/assessment", payloadRef.current as Record<string, unknown>);
+    if (state === "confirmed") {
+      track("assessment_lead_captured");
+      setDeliveryFailed(false);
+    } else {
+      /* Still not confirmed: nudge any other saved submissions along too. */
+      await retryPendingLeads();
+    }
     setRetrying(false);
   }
 
@@ -364,20 +453,38 @@ export function AssessmentForm() {
           ) : null}
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line-light pt-6">
-            {index > 0 ? (
+            <div className="flex flex-wrap items-center gap-4">
+              {index > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setIndex((value) => Math.max(value - 1, 0))}
+                  className="inline-flex min-h-11 items-center gap-2 text-[0.9rem] font-bold transition-colors duration-200 hover:text-gold-dark"
+                >
+                  <span aria-hidden="true">←</span> Back
+                </button>
+              ) : null}
+              {index > 0 ? (
+                <button
+                  type="button"
+                  onClick={startOver}
+                  className="inline-flex min-h-11 items-center text-[0.85rem] font-semibold text-muted-dark underline decoration-line-light underline-offset-4 transition-colors duration-200 hover:text-ink"
+                >
+                  Start over
+                </button>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={() => setIndex((value) => Math.max(value - 1, 0))}
-                className="inline-flex min-h-11 items-center gap-2 text-[0.9rem] font-bold transition-colors duration-200 hover:text-gold-dark"
+                onClick={skipOptional}
+                className="inline-flex min-h-11 items-center text-[0.85rem] font-semibold text-muted-dark underline decoration-gold/60 underline-offset-4 transition-colors duration-200 hover:text-gold-dark"
               >
-                <span aria-hidden="true">←</span> Back
+                Skip optional questions
               </button>
-            ) : (
-              <span />
-            )}
-            <SubmitButton type="button" onClick={next} variant="secondary" className="shrink-0">
-              Continue
-            </SubmitButton>
+              <SubmitButton type="button" onClick={next} variant="secondary" className="shrink-0">
+                Continue
+              </SubmitButton>
+            </div>
           </div>
         </div>
       ) : (
@@ -446,13 +553,22 @@ export function AssessmentForm() {
               either way, with a retry and an email fallback in the Results view. */}
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line-light pt-6">
-            <button
-              type="button"
-              onClick={() => setIndex(CONTACT_STEP - 1)}
-              className="inline-flex min-h-11 items-center gap-2 text-[0.9rem] font-bold transition-colors duration-200 hover:text-gold-dark"
-            >
-              <span aria-hidden="true">←</span> Back
-            </button>
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setIndex(CONTACT_STEP - 1)}
+                className="inline-flex min-h-11 items-center gap-2 text-[0.9rem] font-bold transition-colors duration-200 hover:text-gold-dark"
+              >
+                <span aria-hidden="true">←</span> Back
+              </button>
+              <button
+                type="button"
+                onClick={startOver}
+                className="inline-flex min-h-11 items-center text-[0.85rem] font-semibold text-muted-dark underline decoration-line-light underline-offset-4 transition-colors duration-200 hover:text-ink"
+              >
+                Start over
+              </button>
+            </div>
             <SubmitButton type="submit" variant="secondary" disabled={status === "submitting"}>
               {status === "submitting" ? "Preparing…" : assessmentCopy.contact.submit}
             </SubmitButton>
@@ -490,10 +606,12 @@ function Results({
   return (
     <div ref={resultRef} tabIndex={-1} role="status" className="mx-auto max-w-[56rem]">
       {deliveryFailed ? (
-        <div role="alert" className="mb-4 border border-gold-dark/40 bg-gold-light/12 p-5 text-[0.92rem]">
+        <div role="status" className="mb-4 border border-gold-dark/40 bg-gold-light/12 p-5 text-[0.92rem]">
           <p>
-            Here is your snapshot. We could not save your answers yet, so no one at Genesis has
-            them. You can try again, or email {contact.email} or call {contact.phoneDisplay}.
+            Here is your snapshot. Your answers are saved on this device, and we are still sending them
+            to Genesis and will keep trying, including when you come back online. You do not need to redo
+            the check. If you would rather not wait, you can try now, or email {contact.email} or call{" "}
+            {contact.phoneDisplay}.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <button
@@ -502,7 +620,7 @@ function Results({
               disabled={retrying}
               className="inline-flex min-h-11 items-center gap-2 border-b border-ink/40 font-bold transition-colors duration-200 hover:text-gold-dark disabled:opacity-60"
             >
-              {retrying ? "Sending…" : "Try again"}
+              {retrying ? "Sending…" : "Try sending now"}
             </button>
             <a href={fallbackHref} className="inline-flex min-h-11 items-center border-b border-ink/30">
               Email it to us instead

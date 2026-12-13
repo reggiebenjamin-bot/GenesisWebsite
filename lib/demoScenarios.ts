@@ -4,11 +4,14 @@
  * One scenario per vertical. Each runs the same honest flow the product runs:
  * the front desk answers a routine question from approved information and
  * offers a time (a routine reply that follows the rules you set), Hawk sets the
- * next step and its owner, Darius drafts the first contact as new outreach, a
- * person approves that new outreach, and Susan lines up the marketing follow
- * up. So the demo shows the one policy the rest of the site states: routine
- * replies follow approved rules, new outreach waits for a person. Every
- * scenario carries the four AI employees and the one human approval.
+ * next step and its owner, Darius drafts the message that goes to the customer
+ * (genuinely new sales outreach in most scenarios, or a booking confirmation
+ * the business chose to hold for approval in the home scenario), a person
+ * approves it, and Susan lines up the marketing follow up. So the demo shows
+ * the one policy the rest of the site states: routine replies follow approved
+ * rules, and new outreach, or anything else the business chooses, waits for a
+ * person. Every scenario carries the four AI employees and the one human
+ * approval.
  *
  * Operational ownership (the next step and its owner) stays with Hawk, sales
  * follow up with Darius, and Susan does the visible marketing work (nurture,
@@ -121,6 +124,10 @@ export const DEMO_PRIMARY_CTA: DemoCta = { label: "Get your free business check"
 export const DEMO_SECONDARY_CTA: DemoCta = { label: "See pricing", href: "/pricing" };
 
 const approveNote = "This is new outreach, so it waits for a person. You read the draft and approve it before it goes out.";
+/* A booking confirmation is not new outreach, so it is not labeled as such. It
+   waits for a person because the business chose to approve confirmations before
+   they send, which is one place the approval line can sit. */
+const confirmNote = "Your business chose to approve confirmations before they send. You read the draft and approve it before it goes to the caller.";
 
 /* ── scenarios ────────────────────────────────────────────────────────── */
 
@@ -128,7 +135,7 @@ const home: DemoScenario = {
   id: "home",
   label: "Texas service business, missed call at 7 PM",
   hook: "The phone rings at 7 PM while the crew is finishing a job, and no one can pick it up.",
-  outcome: "A missed call turns into a booked visit by the morning, with a person approving the new outreach.",
+  outcome: "A missed call turns into a booked visit by the morning, with a person approving the confirmation before it sends.",
   steps: [
     {
       actor: "ava",
@@ -165,7 +172,7 @@ const home: DemoScenario = {
     },
     {
       actor: "darius",
-      action: "Drafts the first contact",
+      action: "Drafts the confirmation",
       caption: "Darius drafts the confirmation text, in your voice, ready for a person to read.",
       artifact: {
         kind: "draft",
@@ -185,7 +192,7 @@ const home: DemoScenario = {
         channel: "Text message",
         to: "Sample caller",
         body: "You are set for %TIME%. A tech will text when they are on the way. If anything changes, reply here and we will move it.",
-        note: approveNote,
+        note: confirmNote,
       },
     },
     {

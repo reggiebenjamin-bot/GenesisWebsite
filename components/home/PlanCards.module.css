@@ -193,7 +193,7 @@
 .level {
   color: var(--tier-level);
   font-family: var(--font-display);
-  font-size: 0.64rem;
+  font-size: 0.78rem;
   font-weight: 650;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -217,9 +217,9 @@
 .cadence {
   display: block;
   margin-top: 12px;
-  color: rgb(244 239 232 / 0.66);
+  color: rgb(244 239 232 / 0.72);
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -310,9 +310,9 @@
 .checkoutLabel {
   margin-top: auto;
   padding-top: 22px;
-  color: rgb(244 239 232 / 0.66);
+  color: rgb(244 239 232 / 0.72);
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: 650;
   letter-spacing: 0.16em;
   text-transform: uppercase;

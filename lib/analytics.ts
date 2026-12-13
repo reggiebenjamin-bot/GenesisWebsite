@@ -13,6 +13,8 @@ export type AnalyticsEvent =
   | "custom_infrastructure_viewed"
   | "assessment_started"
   | "assessment_step_completed"
+  | "assessment_skipped_optional"
+  | "assessment_restarted"
   | "assessment_completed"
   | "assessment_lead_captured"
   | "assessment_result_viewed"

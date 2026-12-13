@@ -169,7 +169,7 @@ export const pathHeroes: Readonly<
     title: "Texas service businesses lose work in the gap",
     accent: "between the call and the follow up.",
     summary:
-      "Genesis is a team of AI employees that answers the phone, follows up on quotes, confirms the visit, and keeps the job moving, with a person approving what goes out.",
+      "Genesis is a team of AI employees that answers the phone, follows up on quotes, confirms the visit, and keeps the job moving. New outreach waits for your approval, and routine replies follow the rules you set.",
   },
 };
 

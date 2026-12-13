@@ -197,7 +197,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/business",
     title: "Software for Service Businesses",
     description:
-      "Genesis is software for service businesses. Calls get answered, quotes get followed up, and appointments get confirmed, with a person approving what goes out.",
+      "Genesis is software for service businesses. Calls get answered, quotes get followed up, and appointments get confirmed, with new outreach held for your approval.",
     label: "Business",
     image: null,
     lastModified: "2026-11-05",

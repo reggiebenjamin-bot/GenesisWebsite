@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
-import { mirrorToGenesis } from "@/lib/genesis-lead";
-import { sendLeadBackupAlert } from "@/lib/leadAlert";
-import { leadStoreConfigured, persistLeadDurably, submissionId } from "@/lib/leadStore";
+import { NextResponse, after } from "next/server";
+import { captureLead, finishEnqueued } from "@/lib/leadDelivery";
+import { submissionId } from "@/lib/leadStore";
 import { MINISTRY_OPERATION_TYPE, ministryContact } from "@/lib/ministryPage";
 import { managedPlans } from "@/lib/offers";
 
@@ -93,67 +92,38 @@ export async function POST(request: Request) {
     // it sends one, so a retry after a transport failure reuses the same key
     // and cannot double create the lead.
     const id = submissionId(data.submission_id);
-    const stored = {
+    const payload = {
       id,
       source: src,
       name: String(data.name),
       email,
       phone: String(data.phone),
       company: String(data.company),
-      details: contextLine,
+      details: [notes, interest ? `Interest: ${interest}` : "", plan ? `Plan: ${plan}` : "", context]
+        .filter(Boolean)
+        .join("\n"),
+      want: "other" as const,
+      context: contextLine,
     };
 
-    // The Genesis mirror feeds Reginald's speed to lead alert. The GoHighLevel
-    // webhook has been removed.
-    const mirror = () =>
-      mirrorToGenesis(
-        {
-          name: String(data.name),
-          phone: String(data.phone),
-          email,
-          company: String(data.company),
-          message: [notes, interest ? `Interest: ${interest}` : "", plan ? `Plan: ${plan}` : "", context]
-            .filter(Boolean)
-            .join("\n"),
-          want: "other",
-        },
-        src,
-      );
+    // Capture the validated submission in the durable queue first, awaited
+    // before the visitor is acknowledged, then deliver it with after() so a
+    // stalled downstream never holds the visitor open. If no durable backend is
+    // configured, deliver directly instead. The submission id is the
+    // idempotency key, so a retry cannot double create.
+    const outcome = await captureLead(payload);
 
-    // Capture the validated submission in the durable queue first, before any
-    // downstream call that could stall or fail. Once it is captured, the
-    // visitor is acknowledged and the speed to lead alert runs without holding
-    // them open; it reuses the submission id, so it cannot double create.
-    let captured = false;
-    if (leadStoreConfigured()) captured = await persistLeadDurably(stored);
-
-    if (captured) {
-      void mirror();
-    } else {
-      // No durable store took it: deliver to the Genesis mirror synchronously,
-      // then fall back to a Teams backup. The visitor is told it worked only
-      // once something has actually captured the lead, never behind a false
-      // {ok:true}.
-      captured = await mirror();
-      if (!captured) {
-        captured = await sendLeadBackupAlert({
-          source: src,
-          name: String(data.name),
-          email,
-          phone: String(data.phone),
-          company: String(data.company),
-          context: contextLine,
-        });
-      }
+    if (outcome.kind === "enqueued") {
+      after(() => finishEnqueued(outcome));
+      return NextResponse.json({ ok: true, id });
     }
-
-    if (!captured) {
-      console.error("Consultation lead not delivered: durable store, Genesis mirror and Teams backup all failed");
-      return NextResponse.json({ error: "Unable to capture submission" }, { status: 503 });
+    if (outcome.kind === "captured") {
+      return NextResponse.json({ ok: true, id });
     }
-
-    return NextResponse.json({ ok: true, id });
+    // Nothing captured it yet: the client keeps the submission and retries. The
+    // visitor never sees a delivery error, so this is 202 pending, not 503.
+    return NextResponse.json({ status: "pending", id }, { status: 202 });
   } catch {
-    return NextResponse.json({ error: "Unable to process request" }, { status: 500 });
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 }

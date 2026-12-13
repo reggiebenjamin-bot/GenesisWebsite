@@ -1,31 +1,23 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { assessmentAnswerLines, assessmentQuestions } from "@/lib/assessment";
-import { mirrorToGenesis } from "@/lib/genesis-lead";
-import { sendLeadBackupAlert } from "@/lib/leadAlert";
-import { leadStoreConfigured, persistLeadDurably, submissionId } from "@/lib/leadStore";
+import { captureLead, finishEnqueued } from "@/lib/leadDelivery";
+import { submissionId } from "@/lib/leadStore";
 
 /*
- * The assessment's answers, forwarded to its dedicated lead destination and
- * mirrored to the Genesis speed to lead alert. Every answer is sent as its own
- * field so the operation behind it can be queried later (which problems show
- * up together, and for whom) rather than arriving as one block of text nobody
- * can group by.
+ * The assessment's answers, captured in the durable lead queue and then
+ * delivered to its dedicated intake and mirrored to the Genesis speed to lead
+ * alert. Every answer is sent as its own field so the operation behind it can
+ * be queried later (which problems show up together, and for whom) rather than
+ * arriving as one block of text nobody can group by.
  *
- * A valid submission is never dropped silently. When a durable lead store is
- * configured, the completed assessment is captured there first, before any
- * downstream call, and the Genesis mirror and intake then run without holding
- * the visitor open. When there is no durable store, delivery to the mirror and
- * intake is awaited, then a Teams backup. Only if nothing captures the lead
- * does the visitor see an error, so they can retry (reusing the same
- * submission id) or email instead of losing what they typed behind an {ok:true}.
+ * A valid submission is never dropped silently and the visitor never sees a
+ * delivery error. The completed assessment is enqueued durably before the
+ * visitor is acknowledged, and delivery (intake, Genesis mirror, Teams backup)
+ * runs with after() so a stalled downstream never holds them open. If no
+ * durable backend is configured, delivery runs directly and the worst case is
+ * a pending acknowledgement, never a 5xx. The submission id is the idempotency
+ * key, so a retry cannot double create.
  */
-
-const WEBHOOK_URL = process.env.GENESIS_ASSESSMENT_WEBHOOK_URL;
-/* The shared secret the intake endpoint checks, sent as a header. */
-const INTAKE_SECRET = process.env.GENESIS_INTAKE_SECRET;
-/* The intake webhook is a backup path; the Genesis mirror already succeeded by
-   the time we reach it, so it must never hold the visitor open indefinitely. */
-const WEBHOOK_TIMEOUT_MS = 4000;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -92,123 +84,74 @@ export async function POST(request: Request) {
     ].filter(Boolean);
     const details = detailLines.join("\n");
 
+    const webhookUrl = process.env.GENESIS_ASSESSMENT_WEBHOOK_URL;
+
     /* Local review should exercise the complete form without sending a real
-       lead. When no dedicated intake destination is configured, production
-       does not fail closed: the Genesis lead mirror is the delivery path, with
-       a durable store and a Teams backup if that does not confirm. */
-    if (!WEBHOOK_URL && process.env.NODE_ENV !== "production") {
+       lead. When no dedicated intake destination is configured, production does
+       not fail closed: the Genesis mirror and the durable queue still capture
+       it. Only non production returns the preview shortcut. */
+    if (!webhookUrl && process.env.NODE_ENV !== "production") {
       return NextResponse.json({ ok: true, preview: true });
     }
 
-    const stored = {
+    /* The dedicated intake fields, one per answer, sent as the assessment
+       destination's body. Empty values are dropped. */
+    const webhook: Record<string, string> = {};
+    Object.entries({
+      assessment_id: id,
+      ...answers,
+      first_name: firstName,
+      last_name: lastName,
+      name,
+      email,
+      phone: asString(data.phone),
+      company: asString(data.company),
+      assessment_result_categories: asString(data.assessment_result_categories),
+      assessment_completed: "true",
+      consultation_requested: data.consultation_requested ? "true" : "false",
+      source: "Genesis Infrastructure Assessment",
+      source_page: asString(data.source_page),
+      referring_page: asString(data.referring_page),
+      utm_source: asString(data.utm_source),
+      utm_medium: asString(data.utm_medium),
+      utm_campaign: asString(data.utm_campaign),
+      utm_term: asString(data.utm_term),
+      utm_content: asString(data.utm_content),
+      gclid: asString(data.gclid),
+      fbclid: asString(data.fbclid),
+      submitted_at: new Date().toISOString(),
+    }).forEach(([key, value]) => {
+      if (value) webhook[key] = value;
+    });
+
+    const payload = {
       id,
-      source: "geai.us:check",
+      // The Genesis mirror source tag for an assessment lead.
+      source: "geai.us:assessment",
       name,
       email,
       phone: asString(data.phone),
       company: asString(data.company),
       details,
+      want: "other" as const,
+      context: asString(data.assessment_result_categories),
+      webhook,
     };
 
-    /* Deliver to the Genesis mirror and the dedicated intake. Returns true if
-       either confirmed. Obvious test identities (example.com) are not mirrored
-       as a Genesis lead. Used inline when there is no durable store, and as the
-       asynchronous delivery once the submission is safely queued. */
-    const deliverDownstream = async (): Promise<boolean> => {
-      let mirrored = true;
-      if (!/@example\.(com|org|net)$/i.test(email)) {
-        mirrored = await mirrorToGenesis(
-          { name, phone: asString(data.phone), email, company: asString(data.company), message: details, want: "other" },
-          "geai.us:assessment",
-        );
-      }
+    /* Enqueue durably and acknowledge, delivering with after(); or deliver
+       directly when there is no backend. The visitor never sees a delivery
+       error, so a lead that is not yet captured is 202 pending, not 503. */
+    const outcome = await captureLead(payload);
 
-      /* The dedicated intake endpoint, when it is configured. Its fetch is
-         bounded so a stalled webhook never holds the visitor open. */
-      let delivered = false;
-      if (WEBHOOK_URL) {
-        const outbound: Record<string, string> = {};
-        Object.entries({
-          assessment_id: id,
-          ...answers,
-          first_name: firstName,
-          last_name: lastName,
-          name,
-          email,
-          phone: asString(data.phone),
-          company: asString(data.company),
-          assessment_result_categories: asString(data.assessment_result_categories),
-          assessment_completed: "true",
-          consultation_requested: data.consultation_requested ? "true" : "false",
-          source: "Genesis Infrastructure Assessment",
-          source_page: asString(data.source_page),
-          referring_page: asString(data.referring_page),
-          utm_source: asString(data.utm_source),
-          utm_medium: asString(data.utm_medium),
-          utm_campaign: asString(data.utm_campaign),
-          utm_term: asString(data.utm_term),
-          utm_content: asString(data.utm_content),
-          gclid: asString(data.gclid),
-          fbclid: asString(data.fbclid),
-          submitted_at: new Date().toISOString(),
-        }).forEach(([key, value]) => {
-          if (value) outbound[key] = value;
-        });
-
-        try {
-          const webhookResponse = await fetch(WEBHOOK_URL, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(INTAKE_SECRET ? { "X-Genesis-Intake-Secret": INTAKE_SECRET } : {}),
-            },
-            body: JSON.stringify(outbound),
-            cache: "no-store",
-            signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
-          });
-          delivered = webhookResponse.ok;
-          if (!delivered) console.error("assessment intake failed", webhookResponse.status);
-        } catch {
-          console.error("assessment intake failed");
-        }
-      }
-
-      return delivered || mirrored;
-    };
-
-    /* Capture the completed assessment in the durable queue first, before any
-       downstream call that could stall or fail. Once it is queued, acknowledge
-       the visitor and run the mirror and intake without holding them open; the
-       shared submission id keeps a retry from double creating. */
-    let captured = false;
-    if (leadStoreConfigured()) captured = await persistLeadDurably(stored);
-
-    if (captured) {
-      void deliverDownstream();
-    } else {
-      /* No durable store took it: deliver synchronously, then a Teams backup.
-         The visitor is told it worked only once something has actually captured
-         the lead, never behind a false {ok:true}. */
-      captured = await deliverDownstream();
-      if (!captured) {
-        captured = await sendLeadBackupAlert({
-          source: "geai.us:check",
-          name,
-          email,
-          phone: asString(data.phone),
-          company: asString(data.company),
-          context: asString(data.assessment_result_categories),
-        });
-      }
+    if (outcome.kind === "enqueued") {
+      after(() => finishEnqueued(outcome));
+      return NextResponse.json({ ok: true, id });
     }
-
-    if (!captured) {
-      console.error("Business check lead not delivered: durable store, intake, Genesis mirror and Teams backup all failed");
-      return NextResponse.json({ error: "Unable to capture submission" }, { status: 503 });
+    if (outcome.kind === "captured") {
+      return NextResponse.json({ ok: true, id });
     }
-
-    return NextResponse.json({ ok: true, id });
+    return NextResponse.json({ status: "pending", id }, { status: 202 });
   } catch {
-    return NextResponse.json({ error: "Unable to process request" }, { status: 500 });
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 }

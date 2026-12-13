@@ -3,6 +3,7 @@ import { DemoSection } from "@/components/demo/DemoSection";
 import { HawkHero } from "@/components/home/HawkHero";
 import { HawkInAction } from "@/components/home/HawkInAction";
 import { CustomInfrastructureSections } from "@/components/home/PathSections";
+import { PriceStrip } from "@/components/home/PriceStrip";
 import {
   StoryClose,
   StoryHowItWorks,
@@ -51,6 +52,10 @@ export default function Home() {
         eyebrow="Try the demo"
         title="A missed call at 7 PM, worked by the morning."
       />
+
+      {/* Pricing sits right after the first demo, so the commercial decision is
+          next to the hands-on proof. The full plan cards still appear below. */}
+      <PriceStrip />
 
       <HawkInAction />
 
