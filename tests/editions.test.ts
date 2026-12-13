@@ -18,14 +18,14 @@ function strings(value: unknown, path = "edition"): { path: string; text: string
   return [];
 }
 
-test("the four editions are Lending, Real Estate Pros, Business and Enterprise", () => {
+test("the four editions lead with Business, then Real Estate Pros, Lending and Enterprise", () => {
   assert.deepEqual(
     editions.map((edition) => edition.href),
-    ["/lending", "/real-estate", "/business", "/enterprise"],
+    ["/business", "/real-estate", "/lending", "/enterprise"],
   );
   assert.deepEqual(
     editions.map((edition) => edition.name),
-    ["Genesis Lending", "Genesis Real Estate Pros", "Genesis Business", "Genesis Enterprise"],
+    ["Genesis Business", "Genesis Real Estate Pros", "Genesis Lending", "Genesis Enterprise"],
   );
 });
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DemoSection } from "@/components/demo/DemoSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Card, Points, Sheet } from "@/components/ui/Blocks";
 import { Button } from "@/components/ui/Button";
@@ -45,6 +46,12 @@ export default function CapitalDeskPage() {
           </div>
         </div>
       </section>
+
+      <DemoSection
+        scenarioId="capital-desk"
+        eyebrow="Try the demo"
+        title="A funding inquiry, from intake to the next owner."
+      />
 
       <Sheet surface="paper" rise className="site-section">
         <div className="mx-auto max-w-[46rem]">

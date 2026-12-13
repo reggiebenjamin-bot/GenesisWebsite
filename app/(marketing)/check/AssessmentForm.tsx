@@ -151,6 +151,9 @@ export function AssessmentForm() {
   const [showRequired, setShowRequired] = useState(false);
   const [fallbackHref, setFallbackHref] = useState(`mailto:${contact.email}`);
   const startedRef = useRef(false);
+  /* Focus follows the visitor; it does not steal the page on load. The first
+     render leaves focus where it is so the skip link and hero stay reachable. */
+  const firstRenderRef = useRef(true);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const context = useRef<Record<string, string>>({});
@@ -170,14 +173,25 @@ export function AssessmentForm() {
     context.current = tracked;
   }, []);
 
-  /* The heading moves focus so a screen reader lands on the new step. */
+  /* After the visitor advances a step, move focus to the new heading so a
+     screen reader lands on it, and scroll it clear of the sticky header. On the
+     first render this is skipped, so focus stays with the page intro. */
   useEffect(() => {
-    if (status !== "done") headingRef.current?.focus();
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
+    }
+    if (status === "done") return;
+    const heading = headingRef.current;
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [index, status]);
 
   useEffect(() => {
     if (status !== "done") return;
-    resultRef.current?.focus();
+    const result = resultRef.current;
+    result?.focus({ preventScroll: true });
+    result?.scrollIntoView({ block: "start", behavior: "smooth" });
     track("assessment_result_viewed", { findings: findings.length });
   }, [status, findings.length]);
 

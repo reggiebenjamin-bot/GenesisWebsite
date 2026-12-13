@@ -122,7 +122,7 @@ export function offerPathHomeHref(path: OfferPathId): `/#${OfferPathId}` {
 export const genesisPositioning = {
   category: "AI for growing businesses",
   /** The core belief, and the Custom Infrastructure hero's headline. */
-  belief: "Your business should get smarter as it grows.",
+  belief: "Texas service businesses lose work in the gap between the call and the follow up.",
   summary:
     "Genesis gives service businesses, real estate teams and funding offices a team of AI employees that answers the phone, follows up on leads, books the work, and keeps the office moving.",
   /** The brand in one sentence: the footer, and the organization record. */
@@ -166,10 +166,10 @@ export const pathHeroes: Readonly<
   },
   "custom-infrastructure": {
     eyebrow: genesisPositioning.category,
-    title: "Your business should get smarter",
-    accent: "as it grows.",
+    title: "Texas service businesses lose work in the gap",
+    accent: "between the call and the follow up.",
     summary:
-      "Genesis maps how work moves through your business, connects the systems, data, communication, and workflows behind it, and runs it as one managed system so more volume does not automatically mean more manual coordination.",
+      "Genesis is a team of AI employees that answers the phone, follows up on quotes, confirms the visit, and keeps the job moving, with a person approving what goes out.",
   },
 };
 
@@ -527,7 +527,7 @@ export const managedOverview = {
   eyebrow: "Custom Infrastructure · Genesis Managed AI",
   headline: "Genesis works across the operation, not just inside one task.",
   summary:
-    "A managed Genesis deployment connects the systems and context behind the work: data, workflows, communication, CRM, automation, and AI capabilities fitted around how the business actually runs.",
+    "Genesis connects the systems and context behind the work: your data, workflows, calls, messages, CRM, and follow up, fitted around how the business actually runs.",
   capabilities: [
     "Systems",
     "Data",
@@ -637,10 +637,10 @@ export const managedPlans: readonly ManagedPlan[] = [
     setupUsd: 500,
     setupDisplay: "$500",
     setupLine: "plus $500 setup",
-    scope: "Entry managed Genesis deployment.",
+    scope: "A focused start inside one part of the operation.",
     ladder: "Genesis assists the operator.",
     automationLevel: "Focused workflows and individual productivity.",
-    points: ["Entry managed deployment", "Focused workflows"],
+    points: ["Focused workflows", "One owner per step"],
     summary:
       "For an operator or smaller team beginning to move repeatable work into a managed Genesis environment.",
     fit: "For operations beginning with a managed foundation and focused workflows.",
@@ -658,10 +658,10 @@ export const managedPlans: readonly ManagedPlan[] = [
     setupUsd: 1500,
     setupDisplay: "$1,500",
     setupLine: "plus $1,500 setup",
-    scope: "More substantial AI workflow and operational deployment.",
+    scope: "Connected work across the team.",
     ladder: "Genesis connects and assists the team.",
-    automationLevel: "Cross-workflow automation and team operations.",
-    points: ["Workflow and operations deployment", "Cross-workflow automation"],
+    automationLevel: "Follow up and handoffs across the team.",
+    points: ["Connected team workflows", "Follow up that runs"],
     summary:
       "For operations where the problem extends across multiple workflows, people, handoffs, and systems.",
     fit: "For businesses where the work crosses multiple people, systems, and operating workflows.",
@@ -679,10 +679,10 @@ export const managedPlans: readonly ManagedPlan[] = [
     setupUsd: 10000,
     setupDisplay: "$10,000",
     setupLine: "plus $10,000 setup",
-    scope: "Advanced business wide automation across the operation.",
-    ladder: "Genesis helps orchestrate the operation.",
+    scope: "Genesis runs work across the whole operation.",
+    ladder: "Genesis runs the operation across teams.",
     automationLevel:
-      "Business wide automation, multiple AI employees, deeper integrations, and more sophisticated workflows.",
+      "Work across teams, more AI employees, and deeper connections to your systems.",
     points: ["Business wide automation", "Deeper integrations"],
     summary:
       "For businesses that need Genesis operating more broadly across connected systems, workflows, teams, and AI capabilities.",

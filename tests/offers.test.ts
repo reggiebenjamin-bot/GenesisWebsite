@@ -119,7 +119,7 @@ test("Genesis Managed AI carries the reviewed monthly plans in ascending order",
     [
       "Genesis assists the operator.",
       "Genesis connects and assists the team.",
-      "Genesis helps orchestrate the operation.",
+      "Genesis runs the operation across teams.",
     ],
   );
 });

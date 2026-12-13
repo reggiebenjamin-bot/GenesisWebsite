@@ -6,15 +6,15 @@ import { genesisPositioning, offerPaths } from "@/lib/offers";
 import { Logo } from "./Logo";
 
 const columnLabel =
-  "font-display text-[0.75rem] leading-[1.4] font-semibold tracking-[0.18em] uppercase text-ivory/55";
+  "font-display text-[0.75rem] leading-[1.4] font-semibold tracking-[0.18em] uppercase text-ivory/65";
 /* 44px tall tap targets on touch widths; the column gap shrinks to match so
    the columns keep about the same rhythm. From lg up the links sit tighter. */
 const columnLink =
-  "inline-flex min-h-11 items-center text-[0.92rem] text-ivory/72 transition-colors duration-200 hover:text-gold-light lg:min-h-0";
+  "inline-flex min-h-11 items-center text-[0.92rem] text-ivory/80 transition-colors duration-200 hover:text-gold-light lg:min-h-0";
 const columnList = "mt-3 grid lg:mt-5 lg:gap-3";
 /* The bottom bar links: 44px square or wider, with a little side padding. */
 const bottomLink =
-  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[0.92rem] text-ivory/72 transition-colors duration-200 hover:text-gold-light";
+  "inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-[0.92rem] text-ivory/80 transition-colors duration-200 hover:text-gold-light";
 
 /* Managed AI, linked from every page. */
 const pathPages = offerPaths
@@ -36,6 +36,19 @@ const consultPages = [
   { label: "Capital Desk", href: "/capital-desk" },
   { label: "Leadscout", href: "/leadscout" },
 ];
+
+/* The Explore links split into two clearly labeled groups so the footer reads
+   as a set of destinations rather than one long column, especially on a phone.
+   Editions (and Managed AI) in one group; everything else in the other. */
+const editionGroup = [...pathPages, ...editionPages];
+const moreGroup = [
+  ...consultPages,
+  { label: "Texas", href: "/texas" },
+  { label: "Texas service businesses", href: "/texas/service-businesses" },
+  ...navigationLinks(navigation),
+  { label: "Blog", href: "/blog" },
+];
+
 const bottomLinks = [
   { label: "Classes", href: "/classes", staticPage: true },
   { label: "Privacy", href: "/privacy", staticPage: false },
@@ -45,21 +58,32 @@ const bottomLinks = [
 export function Footer() {
   return (
     <footer className="border-t border-line-dark bg-ink pt-20 pb-6 text-ivory">
-      <div className="shell grid gap-x-[clamp(32px,5vw,80px)] gap-y-12 pb-[70px] sm:grid-cols-2 lg:grid-cols-[1.8fr_repeat(3,1fr)]">
+      <div className="shell grid gap-x-[clamp(32px,5vw,80px)] gap-y-12 pb-[70px] sm:grid-cols-2 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
         <div className="max-lg:col-span-full">
           <Logo light />
           <p className="mt-6 font-display text-[0.75rem] leading-[1.5] tracking-[0.16em] text-gold uppercase">
             {genesisPositioning.category}
           </p>
-          <p className="mt-3 max-w-sm text-[0.95rem] text-ivory/62">
+          <p className="mt-3 max-w-sm text-[0.95rem] text-ivory/70">
             {genesisPositioning.brandDescription}
           </p>
         </div>
 
         <div>
-          <p className={columnLabel}>Explore</p>
+          <p className={columnLabel}>Editions</p>
           <div className={columnList}>
-            {[...pathPages, ...editionPages, ...consultPages, { label: "Texas", href: "/texas" }, { label: "Texas service businesses", href: "/texas/service-businesses" }, ...navigationLinks(navigation), { label: "Blog", href: "/blog" }].map((item) => (
+            {editionGroup.map((item) => (
+              <Link key={item.href} href={item.href} className={columnLink}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className={columnLabel}>More</p>
+          <div className={columnList}>
+            {moreGroup.map((item) => (
               <Link key={item.href} href={item.href} className={columnLink}>
                 {item.label}
               </Link>

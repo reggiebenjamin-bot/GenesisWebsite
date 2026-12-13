@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AiEmployeesHomeSection } from "@/components/ai-employees/AiEmployeesHomeSection";
+import { DemoSection } from "@/components/demo/DemoSection";
 import { HawkHero } from "@/components/home/HawkHero";
 import { HawkInAction } from "@/components/home/HawkInAction";
 import { CustomInfrastructureSections } from "@/components/home/PathSections";
@@ -45,6 +46,12 @@ export default function Home() {
       <HawkHero />
 
       <HawkInAction />
+
+      <DemoSection
+        scenarioId="home"
+        eyebrow="Try the demo"
+        title="A missed call at 7 PM, worked by the morning."
+      />
 
       <StoryOpening />
       <AiEmployeesHomeSection />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DemoSection } from "@/components/demo/DemoSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { LeadWorkflowSection } from "@/components/ai-employees/LeadWorkflowSection";
 import { EngagementPath } from "@/components/sections/EngagementPath";
@@ -59,6 +60,12 @@ export default function HowItWorksPage() {
           "Then we build the infrastructure around that reality.",
         ]}
         actions={<ConsultationButton href="/check">Get your free business check</ConsultationButton>}
+      />
+
+      <DemoSection
+        scenarioId="how-it-works"
+        eyebrow="See the full flow"
+        title="One lead, from first contact to follow up."
       />
 
       <Sheet surface="paper" aria-labelledby="ways-title" className="site-section">

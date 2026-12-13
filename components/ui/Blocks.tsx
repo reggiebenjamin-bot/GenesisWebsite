@@ -12,7 +12,7 @@ import styles from "./Blocks.module.css";
 
 /* ── sheets ─────────────────────────────────────────────────────────── */
 
-type Surface = "paper" | "ivory" | "ink";
+export type Surface = "paper" | "ivory" | "ink";
 
 const surfaces: Record<Surface, string> = {
   paper: "bg-paper text-ink",

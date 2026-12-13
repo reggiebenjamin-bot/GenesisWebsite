@@ -10,9 +10,16 @@ import { isManagedPlanId } from "@/lib/offers";
 import { stripeServer } from "@/lib/stripeServer";
 import { checkoutOwnerId } from "@/lib/workspaceOwner";
 
-export function back(request: Request, checkout: string) {
+/**
+ * Back to the pricing page with the outcome, and the selected Level and edition
+ * preserved so the page can offer a retry that re-posts the same choice rather
+ * than dropping the buyer back at a blank price table.
+ */
+export function back(request: Request, checkout: string, plan?: string, edition?: string) {
   const url = new URL("/pricing", request.url);
   url.searchParams.set("checkout", checkout);
+  if (plan) url.searchParams.set("plan", plan);
+  if (edition) url.searchParams.set("edition", edition);
   url.hash = "custom-infrastructure";
   return NextResponse.redirect(url, 303);
 }
@@ -21,12 +28,19 @@ export function back(request: Request, checkout: string) {
 export async function startManagedCheckout(request: Request, plan: string, rawEdition?: string | null) {
   if (!isManagedPlanId(plan)) return back(request, "error");
 
+  const edition = isEditionKey(rawEdition) ? rawEdition : "";
+
   const stripe = stripeServer();
-  if (!stripe) return back(request, "unavailable");
+  if (!stripe) return back(request, "unavailable", plan, edition);
 
   const origin = new URL(request.url).origin;
-  const edition = isEditionKey(rawEdition) ? rawEdition : "";
   const metadata = { plan, kind: "managed", ...(edition ? { edition } : {}) };
+
+  const cancelUrl = new URL("/pricing", origin);
+  cancelUrl.searchParams.set("checkout", "closed");
+  cancelUrl.searchParams.set("plan", plan);
+  if (edition) cancelUrl.searchParams.set("edition", edition);
+  cancelUrl.hash = "custom-infrastructure";
 
   try {
     const ownerId = await checkoutOwnerId();
@@ -38,18 +52,18 @@ export async function startManagedCheckout(request: Request, plan: string, rawEd
       subscription_data: { metadata },
       ...(ownerId ? { client_reference_id: ownerId } : {}),
       success_url: `${origin}/welcome?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/pricing?checkout=closed#custom-infrastructure`,
+      cancel_url: cancelUrl.toString(),
       integration_identifier: MANAGED_CHECKOUT_INTEGRATION_ID,
     });
 
-    if (!session.url) return back(request, "error");
+    if (!session.url) return back(request, "error", plan, edition);
     return NextResponse.redirect(session.url, 303);
   } catch (error) {
     console.error(
       "Managed checkout failed",
       error instanceof Error ? error.message : "unknown",
     );
-    return back(request, "error");
+    return back(request, "error", plan, edition);
   }
 }
 

@@ -26,11 +26,11 @@ export function StoryOpening() {
         <SectionIntro
           layout="split"
           eyebrow="Chapter one. The problem"
-          title="Every missed call is money walking out the door."
+          title="A missed call can be a job that goes to someone else."
           titleId="story-problem-title"
           aside={
             <p className="max-w-[42ch] text-[0.95rem] leading-relaxed text-muted-dark">
-              Texas business owners lose money every day. By the time someone calls back, a competitor already said yes.
+              When no one picks up, a caller often tries the next name on the list. A single booked visit can be worth a few hundred dollars, so a few missed calls a week can add up over a month.
             </p>
           }
         />

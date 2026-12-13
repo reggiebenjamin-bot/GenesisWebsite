@@ -45,7 +45,7 @@ export function EditionLevels({ edition }: { edition: EditionKey }) {
             </span>
             <span className="text-[0.9rem] text-muted-dark">per month</span>
           </p>
-          <span className="mt-2 block text-[0.85rem] text-muted-dark">{plan.setupLine}</span>
+          <span className="mt-2 block text-[0.85rem] font-medium text-ink/75">{plan.setupLine}</span>
 
           <div className="mt-6 border-t border-line-light pt-4">
             <p className="font-display text-[0.75rem] tracking-[0.16em] text-muted-dark uppercase">

@@ -2,9 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Sheet } from "@/components/ui/Blocks";
+import { ConsultationButton } from "@/components/ui/ConsultationButton";
 import { Eyebrow } from "@/components/ui/Section";
 import type { Edition } from "@/lib/editions";
 import { breadcrumbSchema, graph } from "@/lib/schema";
+
+/* An outline button on the ink hero, for the secondary (pricing) action. */
+const heroSecondary =
+  "inline-flex min-h-[52px] items-center justify-center rounded-[6px] border border-ivory/35 px-6 text-[0.84rem] leading-[1.1] font-bold tracking-[0.025em] text-ivory transition-colors duration-200 hover:border-gold-light hover:text-gold-light";
 
 /* Dark button with a gold outline, for the primary call to action. */
 const primaryCta =
@@ -74,6 +79,21 @@ export function EditionLanding({
           <p className="mx-auto mt-6 max-w-[48ch] text-[1.08rem] leading-relaxed text-ivory/74">
             {edition.body}
           </p>
+
+          {/* The primary call to action sits with the hero promise, so it is
+              on the first screen at 390px. Pricing stays secondary. */}
+          {edition.ctas.length ? (
+            <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <ConsultationButton href={edition.ctas[0].href} className="max-sm:w-full">
+                {edition.ctas[0].label}
+              </ConsultationButton>
+              {edition.ctas[1] ? (
+                <CtaLink href={edition.ctas[1].href} className={heroSecondary}>
+                  {edition.ctas[1].label}
+                </CtaLink>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </section>
 

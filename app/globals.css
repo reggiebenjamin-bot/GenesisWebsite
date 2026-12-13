@@ -177,16 +177,17 @@ html[data-offer-path="custom-infrastructure"] [data-offer-panel="agent"] {
   color: var(--color-gold);
 }
 
-/* Below-the-fold sections stay out of the initial paint and layout budget.
-   The intrinsic fallback keeps scroll geometry stable until each band nears
-   the viewport. */
-.site-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
-}
+/* The .site-section marker used to carry a blanket content-visibility with a
+   900px intrinsic size. That left tall empty bands on the home and Ministry
+   pages in full-page captures and on first paint, because the estimate held
+   space the browser had not rendered yet. Sections now render normally; the
+   class stays as a hook in case a page wants targeted containment later. */
 
 /* Progressive, CSS-only reveals avoid hydrating dozens of animation wrappers.
-   Browsers without view timelines simply render the content immediately. */
+   The motion is a gentle lift only: it never fades a heading, card, or control
+   to zero opacity, so content stays visible on first paint and in full-page
+   captures even before a section is scrolled into view. Browsers without view
+   timelines simply render the content in place. */
 @supports (animation-timeline: view()) {
   .reveal {
     animation: reveal-in 0.62s var(--ease-editorial) both;
@@ -198,11 +199,9 @@ html[data-offer-path="custom-infrastructure"] [data-offer-panel="agent"] {
 
 @keyframes reveal-in {
   from {
-    opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(20px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -212,7 +211,6 @@ html[data-offer-path="custom-infrastructure"] [data-offer-panel="agent"] {
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     animation: none;
-    opacity: 1;
     transform: none;
   }
 }
