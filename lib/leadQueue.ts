@@ -390,7 +390,9 @@ export function createBlobLeadQueue(token: string, now: () => number = Date.now)
   const write = async (record: LeadRecord): Promise<void> => {
     const { put } = await api();
     await put(blobKey(record.id), JSON.stringify(record), {
-      access: "public",
+      // Leads carry customer contact details: private store only, never a
+      // publicly readable URL. Reads go through the authenticated get().
+      access: "private",
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType: "application/json",
@@ -398,14 +400,19 @@ export function createBlobLeadQueue(token: string, now: () => number = Date.now)
     });
   };
 
+  const readPrivate = async (pathname: string): Promise<LeadRecord | null> => {
+    const { get } = await api();
+    const result = await get(pathname, { access: "private", token, useCache: false });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    return (await new Response(result.stream).json()) as LeadRecord;
+  };
+
   const load = async (id: string): Promise<LeadRecord | null> => {
-    const { list } = await api();
-    const { blobs } = await list({ prefix: blobKey(id), token, limit: 1 });
-    const hit = blobs.find((blob) => blob.pathname === blobKey(id));
-    if (!hit) return null;
-    const response = await fetch(hit.url, { cache: "no-store" });
-    if (!response.ok) return null;
-    return (await response.json()) as LeadRecord;
+    try {
+      return await readPrivate(blobKey(id));
+    } catch {
+      return null;
+    }
   };
 
   const loadAll = async (): Promise<LeadRecord[]> => {
@@ -417,8 +424,7 @@ export function createBlobLeadQueue(token: string, now: () => number = Date.now)
       const fetched = await Promise.all(
         page.blobs.map(async (blob) => {
           try {
-            const response = await fetch(blob.url, { cache: "no-store" });
-            return response.ok ? ((await response.json()) as LeadRecord) : null;
+            return await readPrivate(blob.pathname);
           } catch {
             return null;
           }

@@ -83,12 +83,13 @@ test("Ministry is software for churches, not funding", () => {
   assert.match(ministryEdition.disclaimer, /^Genesis is software\./);
 });
 
-test("the hero books a consultation, then offers the free church check", () => {
-  assert.equal(ministryHero.primary.label, "Book a Consultation");
-  assert.match(ministryHero.primary.href, /^\/contact\b/);
-  /* The guided demo is no longer the CTA; the free church check takes its place. */
-  assert.equal(ministryHero.secondary.label, "Get your free church check");
-  assert.equal(ministryHero.secondary.href, "/contact?topic=church-website-check");
+test("the hero leads with the free church check into /check, then the consultation", () => {
+  /* The free church check is the primary action and routes into the one /check
+     entry the whole site uses, so the Ministry funnel is uniform. */
+  assert.equal(ministryHero.primary.label, "Get your free church check");
+  assert.equal(ministryHero.primary.href, "/check?for=church");
+  assert.equal(ministryHero.secondary.label, "Book a Consultation");
+  assert.match(ministryHero.secondary.href, /^\/contact\b/);
   assert.equal(ministryHero.edition, "Genesis for Churches (Ministry)");
   assert.deepEqual(
     ministryEdition.ctas.map((cta) => cta.href),
@@ -214,7 +215,7 @@ test("each plan keeps exactly what its draft level included", () => {
         ],
       ],
       [
-        "Every guest followed up.",
+        "Guest follow up prepared for your team.",
         [
           "Everything in Care",
           "The Today view",
@@ -414,12 +415,16 @@ test("the protection rules do not promise more than the product does", () => {
   assert.doesNotMatch(ministryEdition.points.join(" "), /every message/);
 });
 
-test("the Website Check opens its own version of the contact page", () => {
+test("the Website Check opens its own version of the free check", () => {
   assert.ok(isWebsiteCheckTopic("church-website-check"));
   assert.ok(!isWebsiteCheckTopic("ministry"));
   assert.ok(isMinistryTopic("church-website-check") && isMinistryTopic("ministry-demo"));
   assert.ok(!isMinistryTopic("pricing") && !isMinistryTopic(undefined));
-  assert.equal(noteFor(ministryWebsiteCheck.action.href), "Free Church Website Check. ");
+  /* The free check now routes into /check with church context, not a bespoke
+     contact form, but the church-website-check topic still prefills the note
+     for anyone who reaches /contact directly. */
+  assert.equal(ministryWebsiteCheck.action.href, "/check?for=church");
+  assert.equal(ministryConsultationNote("church-website-check"), "Free Church Website Check. ");
 
   const check = ministryContact.websiteCheck;
   assert.match(check.intro.title, /Website Check/);

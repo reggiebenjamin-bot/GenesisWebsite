@@ -4,23 +4,26 @@
  * One scenario per vertical. Each runs the same honest flow the product runs:
  * the front desk answers a routine question from approved information and
  * offers a time (a routine reply that follows the rules you set), Hawk sets the
- * next step and its owner, Darius drafts the message that goes to the customer
- * (genuinely new sales outreach in most scenarios, or a booking confirmation
- * the business chose to hold for approval in the home scenario), a person
- * approves it, and Susan lines up the marketing follow up. So the demo shows
- * the one policy the rest of the site states: routine replies follow approved
- * rules, and new outreach, or anything else the business chooses, waits for a
+ * next step and its owner, Darius drafts genuinely new sales outreach for a
+ * person to approve, a person approves it, and Susan prepares the marketing
+ * follow up (a review request, a nurture note, or an invitation) that also
+ * waits for approval. So the demo shows the one policy the rest of the site
+ * states: routine replies follow approved rules, and new outreach waits for a
  * person. Every scenario carries the four AI employees and the one human
- * approval.
+ * approval gate.
  *
  * Operational ownership (the next step and its owner) stays with Hawk, sales
- * follow up with Darius, and Susan does the visible marketing work (nurture,
- * check ins, review requests), so no AI employee does another's job.
+ * outreach with Darius, and Susan does the visible marketing work (nurture,
+ * check ins, review requests, invitations), so no AI employee does another's
+ * job. The lending and capital desk flows also show the document workflow: a
+ * file with the documents still needed, then the same file once one has
+ * arrived and its status has moved.
  *
  * Interactive artifacts: where a scenario offers times, the visitor picks one
  * and the choice flows into the later cards through the %TIME% token, which the
- * demo component replaces with the picked time. The pre approval draft is
- * editable. Nothing is sent; it is local state only.
+ * demo component replaces with the picked time. Darius's pre approval draft and
+ * Susan's prepared follow up are both editable. Nothing is sent; it is local
+ * state only.
  *
  * Everything here is clearly labeled sample data. No real customers, no
  * invented results, no metrics, no prices, no promises. Visitor copy avoids em
@@ -82,6 +85,15 @@ export type DemoArtifact =
       stages: readonly { label: string; state: "done" | "current" | "todo" }[];
       next?: string;
     }
+  /** A deal or borrower file: its documents, which have arrived and which are
+      still needed, and the file status, for the lending and capital desk flows. */
+  | {
+      kind: "file";
+      name: string;
+      status: string;
+      documents: readonly { label: string; state: "received" | "requested" }[];
+      note?: string;
+    }
   /** A deal board with lanes, for the real estate Level 03 view. */
   | {
       kind: "board";
@@ -124,10 +136,11 @@ export const DEMO_PRIMARY_CTA: DemoCta = { label: "Get your free business check"
 export const DEMO_SECONDARY_CTA: DemoCta = { label: "See pricing", href: "/pricing" };
 
 const approveNote = "This is new outreach, so it waits for a person. You read the draft and approve it before it goes out.";
-/* A booking confirmation is not new outreach, so it is not labeled as such. It
-   waits for a person because the business chose to approve confirmations before
-   they send, which is one place the approval line can sit. */
-const confirmNote = "Your business chose to approve confirmations before they send. You read the draft and approve it before it goes to the caller.";
+/* Susan's prepared follow up is new outreach too, so it is drafted and held,
+   not sent. It waits for the same approval the rest of the site describes. */
+const followUpNote = "Prepared and lined up, not sent. Like the first message, it waits for a person to approve it. Edit it if you like.";
+/* The funding disclaimer the lending and capital desk flows carry. */
+const fundingLine = "Genesis is software and does not lend, place or arrange funding.";
 
 /* ── scenarios ────────────────────────────────────────────────────────── */
 
@@ -135,7 +148,7 @@ const home: DemoScenario = {
   id: "home",
   label: "Texas service business, missed call at 7 PM",
   hook: "The phone rings at 7 PM while the crew is finishing a job, and no one can pick it up.",
-  outcome: "A missed call turns into a booked visit by the morning, with a person approving the confirmation before it sends.",
+  outcome: "A missed call turns into a booked visit, and a quote follow up goes out once a person approves it.",
   steps: [
     {
       actor: "ava",
@@ -160,25 +173,25 @@ const home: DemoScenario = {
     {
       actor: "hawk",
       action: "Sets the next step and owner",
-      caption: "Hawk puts the lead on the board with a next step and the person who owns it.",
+      caption: "Hawk books the visit on the board and sets the sales next step: prepare a quote for the water heater.",
       artifact: {
         kind: "task",
-        title: "Confirm the %TIME% visit for the water heater call",
+        title: "Hold the %TIME% visit and prepare a water heater quote",
         owner: "Marcus, lead tech",
         due: "Today",
         status: "Open",
-        checklist: ["Hold %TIME%", "Confirm the address", "Send what to expect"],
+        checklist: ["Hold %TIME%", "Confirm the address", "Prepare replacement options and a quote"],
       },
     },
     {
       actor: "darius",
-      action: "Drafts the confirmation",
-      caption: "Darius drafts the confirmation text, in your voice, ready for a person to read.",
+      action: "Drafts the quote follow up",
+      caption: "Darius drafts a sales follow up that moves the water heater toward a quote, in your voice, ready for a person to read.",
       artifact: {
         kind: "draft",
         channel: "Text message",
         to: "Sample caller",
-        body: "You are set for %TIME%. A tech will text when they are on the way. If anything changes, reply here and we will move it.",
+        body: "Thanks for calling Sample Plumbing Co. We will take a look %TIME% and bring a few replacement options with a written quote, so you can decide on the spot with no pressure. Any brand you prefer?",
         note: "Draft prepared from the approved template. Edit it if you like.",
       },
     },
@@ -186,30 +199,25 @@ const home: DemoScenario = {
       actor: "you",
       approve: true,
       action: "A person approves it",
-      caption: "You read the draft and approve it before it goes to the caller.",
+      caption: "You read the quote follow up and approve it before it goes to the caller.",
       artifact: {
         kind: "draft",
         channel: "Text message",
         to: "Sample caller",
-        body: "You are set for %TIME%. A tech will text when they are on the way. If anything changes, reply here and we will move it.",
-        note: confirmNote,
+        body: "Thanks for calling Sample Plumbing Co. We will take a look %TIME% and bring a few replacement options with a written quote, so you can decide on the spot with no pressure. Any brand you prefer?",
+        note: approveNote,
       },
     },
     {
       actor: "susan",
-      action: "Lines up the follow up",
-      caption: "Susan lines up a reminder before the visit and a review request to send after the job.",
+      action: "Drafts the review and referral ask",
+      caption: "Susan prepares a review request to send after the job, with a gentle referral ask.",
       artifact: {
-        kind: "pipeline",
-        card: { title: "Water heater visit", meta: ["Sample caller", "%TIME%", "Owner: Marcus"] },
-        stages: [
-          { label: "Missed call", state: "done" },
-          { label: "Texted back", state: "done" },
-          { label: "Visit booked", state: "done" },
-          { label: "Reminder set", state: "current" },
-          { label: "Review request", state: "todo" },
-        ],
-        next: "A reminder goes out the evening before, and a review request is lined up for after the visit.",
+        kind: "draft",
+        channel: "Text message",
+        to: "Sample caller",
+        body: "Thanks for trusting Sample Plumbing Co with your water heater. If we did right by you, a quick Google review helps other neighbors find us. And if you know someone who needs work, we would be glad to help them too.",
+        note: followUpNote,
       },
     },
   ],
@@ -284,18 +292,15 @@ const business: DemoScenario = {
     },
     {
       actor: "susan",
-      action: "Lines up the review request",
-      caption: "Susan keeps the appointment on track and lines up a Google review request for after the job.",
+      action: "Drafts the review request",
+      caption: "Susan prepares a Google review request to send after the job is complete.",
       artifact: {
-        kind: "pipeline",
-        card: { title: "Roof repair quote", meta: ["Sample customer", "Call %TIME%", "Owner: Priya"] },
-        stages: [
-          { label: "Quote sent", state: "done" },
-          { label: "Followed up", state: "done" },
-          { label: "Appointment confirmed", state: "current" },
-          { label: "Review request", state: "todo" },
-        ],
-        next: "A Google review request is lined up to send after the job is complete.",
+        kind: "draft",
+        channel: "Email",
+        to: "Sample customer",
+        subject: "How did the roof repair go?",
+        body: "Thanks for choosing Sample Roofing for the repair. If you were happy with the work, a quick Google review would mean a lot and helps other homeowners find us. If anything fell short, tell us first so we can make it right.",
+        note: followUpNote,
       },
     },
   ],
@@ -371,18 +376,15 @@ const realEstate: DemoScenario = {
     },
     {
       actor: "susan",
-      action: "Lines up the seller nurture",
-      caption: "Susan lines up a stay in touch plan for the seller, from a market update to a check in before they are ready to list.",
+      action: "Drafts the seller nurture",
+      caption: "Susan prepares a stay in touch note for the seller, a short market update to keep them warm until they are ready to list.",
       artifact: {
-        kind: "pipeline",
-        card: { title: "Maple Street seller nurture", meta: ["Owner: Dana", "Next: market update", "Source: portal"] },
-        stages: [
-          { label: "First touch sent", state: "done" },
-          { label: "Market update scheduled", state: "current" },
-          { label: "Check in before listing", state: "todo" },
-          { label: "Ready to list", state: "todo" },
-        ],
-        next: "A short stay in touch plan keeps the seller warm until they are ready to list.",
+        kind: "draft",
+        channel: "Email",
+        to: "Sample seller",
+        subject: "A quick Maple Street market update",
+        body: "Following up on your Maple Street home. A few comparable places nearby just sold, so I pulled a short update for you. No rush at all, I am glad to keep you posted until the timing feels right to list.",
+        note: followUpNote,
       },
     },
     {
@@ -440,14 +442,17 @@ const lending: DemoScenario = {
     {
       actor: "hawk",
       action: "Opens the file in one view",
-      caption: "Hawk opens the file with a next step and the person who owns it, so its status sits in one view.",
+      caption: "Hawk opens the file and lists the documents it still needs, so its status sits in one view.",
       artifact: {
-        kind: "task",
-        title: "Collect intake documents for the Sample borrower file",
-        owner: "Renee, processor",
-        due: "Today",
-        status: "Open",
-        checklist: ["Request two recent statements", "Confirm the amount", "Book the %TIME% call"],
+        kind: "file",
+        name: "Sample borrower file",
+        status: "Intake open",
+        documents: [
+          { label: "Photo ID", state: "requested" },
+          { label: "Bank statement, most recent month", state: "requested" },
+          { label: "Bank statement, prior month", state: "requested" },
+        ],
+        note: "Three documents are needed to start. None are in yet.",
       },
     },
     {
@@ -478,19 +483,32 @@ const lending: DemoScenario = {
       },
     },
     {
-      actor: "susan",
-      action: "Lines up the follow up",
-      caption: "Susan lines up a steady check in so the borrower is not left waiting, and a thank you to send once the file closes.",
+      actor: "hawk",
+      action: "Updates the file as documents arrive",
+      caption: "The borrower sends a statement. It lands on the file, the needed list shortens, and the status moves to review.",
       artifact: {
-        kind: "pipeline",
-        card: { title: "Sample borrower follow up", meta: ["Owner: Renee", "Next: check in", "Call %TIME%"] },
-        stages: [
-          { label: "First reply sent", state: "done" },
-          { label: "Documents requested", state: "done" },
-          { label: "Check in scheduled", state: "current" },
-          { label: "Thank you at close", state: "todo" },
+        kind: "file",
+        name: "Sample borrower file",
+        status: "In review",
+        documents: [
+          { label: "Photo ID", state: "received" },
+          { label: "Bank statement, most recent month", state: "received" },
+          { label: "Bank statement, prior month", state: "requested" },
         ],
-        next: "A check in is lined up this week, and a thank you goes out once the file closes. Genesis is software and does not lend, place or arrange funding.",
+        note: "Two documents are in and the file moved to review. One statement is still needed.",
+      },
+    },
+    {
+      actor: "susan",
+      action: "Drafts the check in",
+      caption: "Susan prepares a steady check in so the borrower is not left waiting for the last document.",
+      artifact: {
+        kind: "draft",
+        channel: "Email",
+        to: "Sample borrower",
+        subject: "One more document when you have a moment",
+        body: "Thanks for sending those over. Your file is in review. When you get a chance, the prior month statement is the last piece we need, and then we can keep things moving. No rush, and reply here with any questions.",
+        note: `${followUpNote} ${fundingLine}`,
       },
     },
   ],
@@ -565,18 +583,15 @@ const leadscout: DemoScenario = {
     },
     {
       actor: "susan",
-      action: "Keeps the pipeline moving",
-      caption: "Susan keeps contacted people in the pipeline with follow up lined up on a steady rhythm.",
+      action: "Drafts the follow up",
+      caption: "For a prospect who has not replied, Susan prepares a light follow up so no one on the list is quietly dropped.",
       artifact: {
-        kind: "pipeline",
-        card: { title: "Sample prospect", meta: ["Source: your list", "Replied Tue", "Owner: you"] },
-        stages: [
-          { label: "On the list", state: "done" },
-          { label: "First contact", state: "done" },
-          { label: "Replied", state: "current" },
-          { label: "Follow up", state: "todo" },
-        ],
-        next: "Prospects who do not reply stay in the pipeline for a later follow up, not dropped.",
+        kind: "draft",
+        channel: "Email",
+        to: "Sample prospect",
+        subject: "Circling back",
+        body: "Circling back on my note from last week. No pressure at all, I just did not want it to get lost. If a short chat would be useful I am glad to find a time, and if now is not right I will check back later in the quarter.",
+        note: followUpNote,
       },
     },
   ],
@@ -651,18 +666,15 @@ const howItWorks: DemoScenario = {
     },
     {
       actor: "susan",
-      action: "Lines up the follow up",
-      caption: "Susan lines up the follow up so the lead does not go quiet while the team is busy.",
+      action: "Drafts the follow up",
+      caption: "Susan prepares a check in so the lead does not go quiet while the team is busy.",
       artifact: {
-        kind: "pipeline",
-        card: { title: "New website lead", meta: ["Owner: Sam", "Call %TIME%", "Source: website"] },
-        stages: [
-          { label: "New lead", state: "done" },
-          { label: "Answered", state: "done" },
-          { label: "Call booked", state: "current" },
-          { label: "Follow up", state: "todo" },
-        ],
-        next: "A reminder is lined up before the call and a check in after it.",
+        kind: "draft",
+        channel: "Email",
+        to: "Sample lead",
+        subject: "Looking forward to it",
+        body: "Following up after our note. I wanted to make sure you have what you need before %TIME% and to say we are glad to help. Reply here anytime with questions, and we will see you then.",
+        note: followUpNote,
       },
     },
   ],
@@ -698,14 +710,17 @@ const capitalDesk: DemoScenario = {
     {
       actor: "hawk",
       action: "Opens the file in one view",
-      caption: "Hawk opens the deal file with a next step and the person who owns it, so its status sits in one view.",
+      caption: "Hawk opens the deal file and lists the documents it still needs, so its status sits in one view.",
       artifact: {
-        kind: "task",
-        title: "Open the Sample deal file and gather intake documents",
-        owner: "Renee, processor",
-        due: "Today",
-        status: "Open",
-        checklist: ["Confirm the amount and use", "Request two recent statements", "Book the %TIME% call"],
+        kind: "file",
+        name: "Sample deal file",
+        status: "Intake open",
+        documents: [
+          { label: "Photo ID", state: "requested" },
+          { label: "Bank statement, most recent month", state: "requested" },
+          { label: "Use of funds summary", state: "requested" },
+        ],
+        note: "Three documents are needed to open the file. None are in yet.",
       },
     },
     {
@@ -736,19 +751,32 @@ const capitalDesk: DemoScenario = {
       },
     },
     {
-      actor: "susan",
-      action: "Lines up the follow up",
-      caption: "Susan lines up a steady check in so the file does not go quiet, and a thank you once it closes.",
+      actor: "hawk",
+      action: "Updates the file as documents arrive",
+      caption: "A statement arrives on the file. The needed list shortens and the status moves to review, all in one view.",
       artifact: {
-        kind: "pipeline",
-        card: { title: "Sample deal follow up", meta: ["Owner: Renee", "Next: check in", "Call %TIME%"] },
-        stages: [
-          { label: "First reply sent", state: "done" },
-          { label: "Documents requested", state: "done" },
-          { label: "Check in scheduled", state: "current" },
-          { label: "Thank you at close", state: "todo" },
+        kind: "file",
+        name: "Sample deal file",
+        status: "In review",
+        documents: [
+          { label: "Photo ID", state: "received" },
+          { label: "Bank statement, most recent month", state: "received" },
+          { label: "Use of funds summary", state: "requested" },
         ],
-        next: "A check in is lined up this week, and a thank you goes out once the file closes. Genesis is software and does not lend, place or arrange funding.",
+        note: "Two documents are in and the file moved to review. The use of funds summary is still needed.",
+      },
+    },
+    {
+      actor: "susan",
+      action: "Drafts the check in",
+      caption: "Susan prepares a steady check in so the file does not go quiet while the last document is outstanding.",
+      artifact: {
+        kind: "draft",
+        channel: "Email",
+        to: "Sample inquiry",
+        subject: "One more document to finish opening your file",
+        body: "Thanks for sending those over. Your file is in review. When you have a moment, a short use of funds summary is the last piece we need to finish opening it. Reply here with any questions and we will take it from there.",
+        note: `${followUpNote} ${fundingLine}`,
       },
     },
   ],
@@ -823,23 +851,20 @@ const ministry: DemoScenario = {
     },
     {
       actor: "susan",
-      action: "Lines up the follow up",
-      caption: "Susan lines up a gentle check in and an invite to the next newcomers gathering.",
+      action: "Drafts the welcome invitation",
+      caption: "Susan prepares an invite to the next newcomers gathering. Pastoral care itself stays with your pastors and staff.",
       artifact: {
-        kind: "pipeline",
-        card: { title: "Sample guest welcome", meta: ["Owner: Pastor Lee", "Source: website card", "First time guest"] },
-        stages: [
-          { label: "Visited Sunday", state: "done" },
-          { label: "Welcomed", state: "done" },
-          { label: "Invited to connect", state: "current" },
-          { label: "Newcomers gathering", state: "todo" },
-        ],
-        next: "A gentle check in is lined up, and an invite to the next newcomers gathering goes out after that.",
+        kind: "draft",
+        channel: "Email",
+        to: "Sample guest",
+        subject: "An invite to our newcomers gathering",
+        body: "So glad you and your kids visited Sample Church. We would love to have you at our next newcomers gathering, a relaxed hour to meet a few people and find where you might connect. No pressure to commit to anything, and we hope to see you there.",
+        note: `${followUpNote} Pastoral care itself stays with your pastors and staff.`,
       },
     },
   ],
-  primaryCta: { label: "Get your free church check", href: "/contact?topic=church-website-check" },
-  secondaryCta: { label: "See Genesis Ministry", href: "/ministry" },
+  primaryCta: { label: "Get your free church check", href: "/check?for=church" },
+  secondaryCta: { label: "See the Ministry plans", href: "/ministry#levels" },
 };
 
 export const demoScenarios: readonly DemoScenario[] = [

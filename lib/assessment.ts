@@ -10,6 +10,8 @@
  */
 
 import { SYSTEMS_QUESTION, systemsOptions } from "./crm.ts";
+import { editionKeyForPersona } from "./editionPlans.ts";
+import { managedPlanById, managedPlans, type ManagedPlan, type ManagedPlanId } from "./offers.ts";
 
 export type Choice = { value: string; label: string };
 
@@ -57,7 +59,9 @@ export const assessmentSteps: readonly Step[] = [
         id: "team_size",
         kind: "single",
         label: "How many people actively work inside the operation?",
-        options: choices("Just me", "2 to 5", "6 to 15", "16 to 50", "50+"),
+        /* Split at 25 so the recommendation can route a team past Level 03's
+           25 user cap to Genesis Enterprise. */
+        options: choices("Just me", "2 to 5", "6 to 15", "16 to 25", "26 to 50", "50+"),
       },
     ],
   },
@@ -411,6 +415,110 @@ export function reviewAreas(findings: readonly ResultCategory[]): readonly strin
   return [...new Set(findings.map((finding) => finding.review))];
 }
 
+/* ── the Level that fits ─────────────────────────────────────────────────
+ *
+ * The free check promises "the Level that fits", so the result names a
+ * provisional Level with its reason, its approved price, setup and user limit,
+ * and a direct action. It is deliberately provisional: a short review call
+ * confirms it. Team size drives it, because the Levels are priced by user
+ * count; persona only decides which edition the checkout opens in. A team past
+ * the 25 user cap on Level 03 is routed to Enterprise, a church to Genesis
+ * Ministry, and a missing team size says so plainly rather than guessing. */
+
+export type AssessmentAction = {
+  label: string;
+  href: string;
+  /** True when the link opens a live checkout, so the UI renders it as a plain
+      anchor that is never prefetched. */
+  checkout?: boolean;
+};
+
+export type AssessmentRecommendation = {
+  kind: "level" | "enterprise" | "ministry" | "insufficient";
+  /** The heading, e.g. "Level 02, Grow" or "Genesis Enterprise". */
+  title: string;
+  /** Why this fits, in plain words tied to the team size and the user limit. */
+  rationale: string;
+  /** The approved price line, when a Level fits. */
+  priceLine?: string;
+  action: AssessmentAction;
+};
+
+/** The team size to the Level it points at, or Enterprise past the 25 user cap. */
+const sizeToPlan: Readonly<Record<string, ManagedPlanId | "enterprise">> = {
+  "Just me": "managed-750",
+  "2 to 5": "managed-1750",
+  "6 to 15": "managed-4500",
+  "16 to 25": "managed-4500",
+  "26 to 50": "enterprise",
+  "50+": "enterprise",
+};
+
+function levelRationale(size: string, plan: ManagedPlan): string {
+  switch (plan.id) {
+    case "managed-750":
+      return "You run the operation on your own, so Level 01 fits: one user, with answering, missed call text back, and quote follow up in one place.";
+    case "managed-1750":
+      return "With a team of up to 5, Level 02 tracks follow up and handoffs across your people and the tools they use, not left to memory.";
+    default:
+      return `With ${size.toLowerCase()} people, Level 03 covers up to 25 users, with answering, follow up, scheduling, and reporting across teams.`;
+  }
+}
+
+/**
+ * The provisional Level recommendation for a set of answers. Pure and
+ * synchronous, so the device can show it without a round trip.
+ */
+export function recommendLevel(answers: Answers): AssessmentRecommendation {
+  const persona = one(answers, "persona");
+  const size = one(answers, "team_size");
+
+  if (persona === "Church / ministry") {
+    return {
+      kind: "ministry",
+      title: "Genesis Ministry",
+      rationale:
+        "You run a church, so Genesis Ministry fits better than the business Levels. It starts at $149 a month, with no setup fee.",
+      action: { label: "See the Ministry plans", href: "/ministry#levels" },
+    };
+  }
+
+  if (!size) {
+    return {
+      kind: "insufficient",
+      title: "A short call will settle the Level",
+      rationale:
+        "You did not say how many people work inside the operation, so we are not pointing at one Level yet. A short review call settles which Level fits and what it costs.",
+      action: { label: "Book a time to review it", href: "/contact?interest=Free+business+check" },
+    };
+  }
+
+  const target = sizeToPlan[size] ?? "managed-1750";
+
+  if (target === "enterprise") {
+    return {
+      kind: "enterprise",
+      title: "Genesis Enterprise",
+      rationale: `With ${size.toLowerCase()} people you are past the 25 user cap on Level 03, so Genesis Enterprise is scoped with you on a call.`,
+      action: { label: "Talk about Enterprise", href: "/enterprise" },
+    };
+  }
+
+  const plan = managedPlanById(target) ?? managedPlans[1];
+  const editionKey = editionKeyForPersona(persona);
+  return {
+    kind: "level",
+    title: `Level ${plan.step}, ${plan.name}`,
+    rationale: levelRationale(size, plan),
+    priceLine: `${plan.priceDisplay} a month, ${plan.setupLine}. ${plan.userLimit}.`,
+    action: {
+      label: `Start Level ${plan.step}`,
+      href: `/start/${plan.monthlyPriceUsd}?edition=${editionKey}`,
+      checkout: true,
+    },
+  };
+}
+
 /* ── the words on the page ───────────────────────────────────────────── */
 
 export const assessmentCopy = {
@@ -431,15 +539,20 @@ export const assessmentCopy = {
   results: {
     eyebrow: "Business Check Snapshot",
     intro:
-      "Based on your answers, these are the areas where your operation appears to be carrying the most manual coordination.",
+      "Based on your answers, these are the places where calls, replies, bookings, and handoffs look most likely to slip.",
     /** Shown when the answers describe an operation that is already connected. */
     clear:
       "Your answers do not point strongly at any one area. That usually means the operation is holding together well today, and the useful conversation is about what happens as volume grows.",
     caveat:
       "This is a directional snapshot, not a finalized plan.",
+    /** The provisional Level recommendation block. */
+    fit: {
+      eyebrow: "The Level that fits",
+      note: "A provisional fit from your answers. A short review call confirms it.",
+    },
     ctaHeadline: "Want us to map what should change?",
     ctaBody:
-      "A Genesis review looks at your business check with you, understands how the work actually moves today, and identifies where Genesis could create the most useful operating leverage.",
+      "A Genesis review looks at your business check with you, sees how calls, replies, follow up, and handoffs move today, and shows where Genesis would take the most work off your team.",
     ctaPrimary: "Book a time to review it",
   },
 } as const;

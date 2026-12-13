@@ -50,6 +50,15 @@ export default async function ContactPage({
 }: PageProps<"/contact">) {
   const params = await searchParams;
   const plan = typeof params.plan === "string" ? params.plan : "";
+  const str = (value: unknown) => (typeof value === "string" ? value : "");
+  /* Contact details and a starting note carried in from another step (e.g. the
+     free business check), so a captured lead does not retype everything. */
+  const carriedName = str(params.name);
+  const carriedEmail = str(params.email);
+  const carriedPhone = str(params.phone);
+  const carriedCompany = str(params.company);
+  const carriedInterest = str(params.interest);
+  const carriedNote = str(params.note);
   /* A known Ministry topic (a plan, the demo walkthrough or the free Church
      Website Check) starts the notes field with what the visitor came for, a
      plan with its name and price, and shows the church version of the page:
@@ -125,7 +134,12 @@ export default async function ContactPage({
 
           <ConsultationForm
             initialPlan={plan}
-            initialNote={note}
+            initialNote={church ? note : carriedNote}
+            initialName={church ? "" : carriedName}
+            initialEmail={church ? "" : carriedEmail}
+            initialPhone={church ? "" : carriedPhone}
+            initialCompany={church ? "" : carriedCompany}
+            interest={church ? "" : carriedInterest}
             audience={church ? "church" : "business"}
             websiteCheck={websiteCheck}
           />

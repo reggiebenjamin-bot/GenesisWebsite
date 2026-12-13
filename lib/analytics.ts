@@ -18,6 +18,7 @@ export type AnalyticsEvent =
   | "assessment_completed"
   | "assessment_lead_captured"
   | "assessment_result_viewed"
+  | "assessment_recommendation_action"
   | "infrastructure_review_cta_clicked"
   | "infrastructure_review_booked"
   | "direct_consultation_cta_clicked"

@@ -22,6 +22,13 @@ export type MinistryLink = { label: string; href: string };
 const consult = (topic: string) => `/contact?topic=${topic}`;
 
 /**
+ * The free church check, routed into the same /check entry the business funnel
+ * uses, with church context preselected. One uniform free check, not a separate
+ * contact form, so every path on the site lands on /check.
+ */
+export const CHURCH_CHECK_HREF = "/check?for=church";
+
+/**
  * The clickable previews, served as static files from public/ministry-demo/
  * (copied in by scripts/sync-ministry-demo.mjs). The page links to each one
  * only once its file is there: see ministryDemoAction below.
@@ -102,8 +109,10 @@ export const ministryHero = {
   /** The part of the headline set in gold. */
   accent: "Care for every person.",
   lede: ministryEdition.body,
-  primary: { label: "Book a Consultation", href: consult("ministry") },
-  secondary: { label: "Get your free church check", href: consult("church-website-check") },
+  /* The free church check is the primary action and leads the funnel, routed
+     into /check like every other path. The consultation is the secondary. */
+  primary: { label: "Get your free church check", href: CHURCH_CHECK_HREF },
+  secondary: { label: "Book a Consultation", href: consult("ministry") },
   filmLabel:
     "A guided film of Genesis Ministry: the church website, Hope, the guest pipeline, the care inbox and the member app, shown with a made up sample church.",
   /** Describes the poster image when it is shown without the film. Keep it true to the still. */
@@ -122,7 +131,7 @@ export const ministryHero = {
 export const ministryTeamNote = {
   eyebrow: "The same Genesis team",
   title: "Hope is your front desk online.",
-  body: "Genesis Ministry runs on the same team of AI employees as the rest of Genesis. Hope is the church's name for Ava, your front desk: she greets guests on your website and answers from the facts you approve. Behind her, Hawk sets the next step, Darius drafts the welcome and Susan lines up the care, and a person on your staff approves every note before it goes out.",
+  body: "Genesis Ministry runs on the same team of AI employees as the rest of Genesis. Hope is the church's name for Ava, your front desk: she greets guests on your website and answers from the facts you approve. Behind her, Hawk sets the next step and routes each request to the right person, Darius drafts the welcome, and Susan lines up the welcome messages and invites. Pastoral care itself stays with your pastors and staff, and a person on your staff approves every note before it goes out.",
 } as const;
 
 export type MinistryPackageItem = {
@@ -134,7 +143,7 @@ export type MinistryPackageItem = {
 
 export const ministryPackage = {
   eyebrow: "What a church gets",
-  title: "Everything you need to welcome people well.",
+  title: "A website and tools for welcoming guests.",
   aside:
     "Every church starts with a website, a brand and a plan to share it, with Hope on the site from day one. The platform comes with the plan you choose.",
   items: [
@@ -246,7 +255,7 @@ export const ministryPlatform = {
     {
       id: "frontOffice",
       eyebrow: "Front office",
-      title: "No first time guest falls through the cracks.",
+      title: "Keep guest follow up in one place.",
       body: "Every guest who fills in a card, a form or a chat with Hope lands in one guest pipeline. The Today view shows your team who to welcome and who is ready for a next step.",
       points: ["One guest pipeline", "The Today view", "Welcome notes drafted for approval"],
       filmLabel:
@@ -268,7 +277,7 @@ export const ministryPlatform = {
     {
       id: "memberApp",
       eyebrow: "Member app",
-      title: "Your church, on every member's phone.",
+      title: "A church app your members can use.",
       body: "Members see what is coming up, reach a person on staff and send a prayer request from their phone. What they send lands in the care inbox, with the right people.",
       points: ["What is coming up", "Messages to staff", "Prayer requests, kept private"],
       filmLabel:
@@ -375,7 +384,7 @@ export const ministryLevels = {
       name: "Shepherd",
       monthlyPriceUsd: 299,
       priceDisplay: "$299",
-      summary: "Every guest followed up.",
+      summary: "Guest follow up prepared for your team.",
       bullets: [
         "Everything in Care",
         "The Today view",
@@ -477,7 +486,7 @@ export const ministryWebsiteCheck = {
     "A clear way to reach a person",
     "How it reads on a phone",
   ],
-  action: { label: "Request a Website Check", href: consult("church-website-check") },
+  action: { label: "Request a Website Check", href: CHURCH_CHECK_HREF },
   note: "The form asks for your website address first. That is all we need to start.",
 } as const;
 

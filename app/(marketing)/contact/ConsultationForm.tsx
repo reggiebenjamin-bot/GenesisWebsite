@@ -31,6 +31,10 @@ const control =
 export function ConsultationForm({
   initialPlan = "",
   initialNote = "",
+  initialName = "",
+  initialEmail = "",
+  initialPhone = "",
+  initialCompany = "",
   audience = "business",
   websiteCheck = false,
   interest = "",
@@ -38,6 +42,12 @@ export function ConsultationForm({
   initialPlan?: string;
   /** A starting note for the notes field, from a known topic link. */
   initialNote?: string;
+  /** Contact details carried in from another step (e.g. the business check), so
+      the visitor does not retype what they just gave. */
+  initialName?: string;
+  initialEmail?: string;
+  initialPhone?: string;
+  initialCompany?: string;
   /**
    * "church" when the visitor came from a Genesis Ministry link: church
    * labels and roles, the operation type sent as Church, and no plan select,
@@ -65,11 +75,17 @@ export function ConsultationForm({
   );
 
   const [status, setStatus] = useState<FormStatus>("idle");
+  /* Whether the pending submission durably saved to this device. When false it
+     is held only in memory for this session, so the pending copy says so. */
+  const [persisted, setPersisted] = useState(true);
   const [retrying, setRetrying] = useState(false);
   const [fallbackHref, setFallbackHref] = useState(`mailto:${contact.email}`);
   const context = useRef<Record<string, string>>({});
   const submittedRef = useRef(false);
   const successRef = useRef<HTMLDivElement>(null);
+  /* The last submitted payload, kept in memory so a manual retry can resend it
+     immediately, even when localStorage is unavailable and nothing was saved. */
+  const payloadRef = useRef<Record<string, unknown> | null>(null);
   /* One stable id for this submission, so a safe retry after a transport
      failure carries the same key and the server cannot double create. */
   const [submissionId] = useState(() => crypto.randomUUID());
@@ -126,6 +142,7 @@ export function ConsultationForm({
        request sees it first, whatever the receiving system does with extra fields. */
     const site = typeof payload.church_website === "string" ? payload.church_website.trim() : "";
     if (site) payload.notes = `Church website: ${site}\n${payload.notes ?? ""}`.trim();
+    payloadRef.current = payload as Record<string, unknown>;
 
     /* Composed before the request so a network failure still leaves the
        visitor with a way to reach us that carries their answers. */
@@ -160,20 +177,34 @@ export function ConsultationForm({
     /* The submission is saved on this device first, then sent. Success is shown
        only when the server confirms capture; otherwise the visitor sees an
        honest pending state and automatic retries keep going. */
-    const state = await submitLead("/api/consultation", payload as Record<string, unknown>);
+    const { state, persisted: saved } = await submitLead("/api/consultation", payload as Record<string, unknown>);
     if (state === "confirmed") {
       form.reset();
       setStatus("success");
     } else {
+      setPersisted(saved);
       setStatus("pending");
     }
   }
 
-  /* A manual retry from the pending state; the stable id keeps it from double
-     creating, and a confirmation flips this to success via the event above. */
+  /* A manual retry from the pending state. It forces an immediate attempt with
+     the retained payload rather than waiting on the backoff-filtered queue, so
+     "Try sending now" always sends, even in the first minute or when
+     localStorage never saved the submission. The stable id keeps it from double
+     creating, and a confirmation flips this to success. */
   async function retryNow() {
     if (retrying) return;
     setRetrying(true);
+    if (payloadRef.current) {
+      const { state, persisted: saved } = await submitLead("/api/consultation", payloadRef.current);
+      if (state === "confirmed") {
+        setStatus("success");
+        setRetrying(false);
+        return;
+      }
+      setPersisted(saved);
+    }
+    /* Still not confirmed: nudge any other saved submissions along too. */
     await retryPendingLeads();
     setRetrying(false);
   }
@@ -217,11 +248,13 @@ export function ConsultationForm({
         tabIndex={-1}
         className="border border-line-light bg-paper p-[clamp(32px,4vw,56px)]"
       >
-        <Eyebrow>Saved on this device</Eyebrow>
+        <Eyebrow>{persisted ? "Saved on this device" : "Held on this screen"}</Eyebrow>
         <h2 className="mt-4 text-[clamp(1.7rem,3vw,2.6rem)]">We have your request and are still sending it.</h2>
         <p className="mt-5 text-muted-dark">
-          Your request is saved on this device, and we are still sending it to Genesis and will keep trying,
-          including when you come back online. You do not need to fill it in again. If you would rather not
+          {persisted
+            ? "Your request is saved on this device, and we are still sending it to Genesis and will keep trying, including when you come back online. You do not need to fill it in again."
+            : "We have your request on this screen and are still sending it to Genesis, and will keep trying while this page is open. Saving to this device is unavailable, so please keep this page open, or send it yourself below."}{" "}
+          If you would rather not
           wait, email{" "}
           <a href={`mailto:${contact.email}`} className="border-b border-ink/30 text-ink">
             {contact.email}
@@ -284,7 +317,7 @@ export function ConsultationForm({
 
       <label className={field}>
         Full Name <span aria-hidden="true">*</span>
-        <input name="name" autoComplete="name" required className={control} />
+        <input name="name" autoComplete="name" defaultValue={initialName} required className={control} />
       </label>
 
       <div className="grid gap-5 md:grid-cols-2">
@@ -294,6 +327,7 @@ export function ConsultationForm({
             name="email"
             type="email"
             autoComplete="email"
+            defaultValue={initialEmail}
             required
             className={control}
           />
@@ -304,6 +338,7 @@ export function ConsultationForm({
             name="phone"
             type="tel"
             autoComplete="tel"
+            defaultValue={initialPhone}
             required
             className={control}
           />
@@ -316,6 +351,7 @@ export function ConsultationForm({
           <input
             name="company"
             autoComplete="organization"
+            defaultValue={initialCompany}
             required
             className={control}
           />

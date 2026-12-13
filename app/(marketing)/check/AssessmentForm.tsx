@@ -11,7 +11,9 @@ import {
   assessmentCopy,
   assessmentFindings,
   assessmentSteps,
+  recommendLevel,
   type Answers,
+  type AssessmentRecommendation,
   type Question,
   type Step,
 } from "@/lib/assessment";
@@ -173,7 +175,13 @@ export function AssessmentForm() {
      submission could not be sent. This flag drives a non-blocking notice and a
      safe retry; it never turns a failed send into a false success. */
   const [deliveryFailed, setDeliveryFailed] = useState(false);
+  /* Whether the pending submission durably saved to this device, so the notice
+     can tell the visitor the truth when localStorage is unavailable. */
+  const [persisted, setPersisted] = useState(true);
   const [retrying, setRetrying] = useState(false);
+  /* The consultation link carries the contact details and the flagged areas, so
+     booking a call from the results does not mean filling in a blank form again. */
+  const [consultHref, setConsultHref] = useState("/contact");
   /* One stable id for this submission, reused on retry so the server cannot
      double create. */
   const [submissionId] = useState(() => crypto.randomUUID());
@@ -188,6 +196,7 @@ export function AssessmentForm() {
 
   const step = assessmentSteps[index];
   const findings = useMemo(() => assessmentFindings(answers), [answers]);
+  const recommendation = useMemo(() => recommendLevel(answers), [answers]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -336,6 +345,25 @@ export function AssessmentForm() {
     };
     payloadRef.current = payload;
 
+    /* Carry the contact details and the flagged areas into the consultation
+       link, so a visitor who books a call from the results is not sent to
+       another blank contact form. */
+    const consultParams = new URLSearchParams();
+    const fullName = `${entries.first_name ?? ""} ${entries.last_name ?? ""}`.trim();
+    if (fullName) consultParams.set("name", fullName);
+    if (typeof entries.email === "string" && entries.email) consultParams.set("email", entries.email);
+    if (typeof entries.phone === "string" && entries.phone) consultParams.set("phone", entries.phone);
+    if (typeof entries.company === "string" && entries.company) consultParams.set("company", entries.company);
+    consultParams.set("interest", "Free business check");
+    const categories = findings.map((finding) => finding.title).join(", ");
+    consultParams.set(
+      "note",
+      categories
+        ? `From the free business check. Areas flagged: ${categories}.`
+        : "From the free business check.",
+    );
+    setConsultHref(`/contact?${consultParams.toString()}`);
+
     /* Composed first, so a network failure still leaves them a way to reach
        us that carries everything they just typed. */
     const lines = assessmentSteps.flatMap((group) =>
@@ -358,10 +386,11 @@ export function AssessmentForm() {
     /* The submission is saved on this device first, then sent. The snapshot is
        shown either way, but it is marked captured only when the server confirms
        capture; otherwise the honest pending state and automatic retries run. */
-    const state = await submitLead("/api/assessment", payload as Record<string, unknown>);
+    const { state, persisted: saved } = await submitLead("/api/assessment", payload as Record<string, unknown>);
     const confirmed = state === "confirmed";
     track("assessment_completed", { findings: findings.length });
     if (confirmed) track("assessment_lead_captured");
+    setPersisted(saved);
     setDeliveryFailed(!confirmed);
     setStatus("done");
     /* The check is complete, so the in-progress snapshot on the device is no
@@ -377,11 +406,12 @@ export function AssessmentForm() {
   async function retrySend() {
     if (!payloadRef.current || retrying) return;
     setRetrying(true);
-    const state = await submitLead("/api/assessment", payloadRef.current as Record<string, unknown>);
+    const { state, persisted: saved } = await submitLead("/api/assessment", payloadRef.current as Record<string, unknown>);
     if (state === "confirmed") {
       track("assessment_lead_captured");
       setDeliveryFailed(false);
     } else {
+      setPersisted(saved);
       /* Still not confirmed: nudge any other saved submissions along too. */
       await retryPendingLeads();
     }
@@ -393,9 +423,12 @@ export function AssessmentForm() {
     return (
       <Results
         findings={findings}
+        recommendation={recommendation}
         resultRef={resultRef}
         pricingHref={pricingPathForPersona(persona)}
+        consultHref={consultHref}
         deliveryFailed={deliveryFailed}
+        persisted={persisted}
         retrying={retrying}
         onRetry={retrySend}
         fallbackHref={fallbackHref}
@@ -586,17 +619,23 @@ export function AssessmentForm() {
 
 function Results({
   findings,
+  recommendation,
   resultRef,
   pricingHref,
+  consultHref,
   deliveryFailed,
+  persisted,
   retrying,
   onRetry,
   fallbackHref,
 }: {
   findings: readonly { id: string; title: string; body: string }[];
+  recommendation: AssessmentRecommendation;
   resultRef: React.RefObject<HTMLDivElement | null>;
   pricingHref: string;
+  consultHref: string;
   deliveryFailed: boolean;
+  persisted: boolean;
   retrying: boolean;
   onRetry: () => void;
   fallbackHref: string;
@@ -608,9 +647,10 @@ function Results({
       {deliveryFailed ? (
         <div role="status" className="mb-4 border border-gold-dark/40 bg-gold-light/12 p-5 text-[0.92rem]">
           <p>
-            Here is your snapshot. Your answers are saved on this device, and we are still sending them
-            to Genesis and will keep trying, including when you come back online. You do not need to redo
-            the check. If you would rather not wait, you can try now, or email {contact.email} or call{" "}
+            {persisted
+              ? "Here is your snapshot. Your answers are saved on this device, and we are still sending them to Genesis and will keep trying, including when you come back online. You do not need to redo the check."
+              : "Here is your snapshot. We have your answers on this screen and are still sending them to Genesis, and will keep trying while this page is open. Saving to this device is unavailable, so please keep this page open, or send them yourself below."}{" "}
+            If you would rather not wait, you can try now, or email {contact.email} or call{" "}
             {contact.phoneDisplay}.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -655,6 +695,50 @@ function Results({
         </p>
       </Card>
 
+      {/* The Level that fits: the free check promises it, so the result names a
+          provisional Level with its reason, its approved price, and a direct
+          action, or routes to Enterprise, Ministry, or a call when that is the
+          honest answer. */}
+      <Card className="mt-4">
+        <Eyebrow>{results.fit.eyebrow}</Eyebrow>
+        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <p className="text-[1.3rem] leading-snug tracking-[-0.02em]">{recommendation.title}</p>
+          {recommendation.priceLine ? (
+            <p className="text-[0.95rem] font-semibold text-gold-dark">{recommendation.priceLine}</p>
+          ) : null}
+        </div>
+        <p className="mt-3 max-w-[60ch] text-[0.98rem] leading-relaxed text-muted-dark">
+          {recommendation.rationale}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          {recommendation.action.checkout ? (
+            // Plain anchor: /start/* opens a live checkout, so it must never be prefetched.
+            <a
+              href={recommendation.action.href}
+              rel="nofollow"
+              onClick={() => track("assessment_recommendation_action", { kind: recommendation.kind })}
+              className="inline-flex min-h-12 items-center justify-center rounded-[6px] border border-ink bg-ink px-6 text-[0.84rem] font-bold tracking-[0.025em] text-ivory transition-colors duration-200 hover:bg-ink/85"
+            >
+              {recommendation.action.label}
+            </a>
+          ) : (
+            <Link
+              href={recommendation.action.href}
+              onClick={() => track("assessment_recommendation_action", { kind: recommendation.kind })}
+              className="inline-flex min-h-12 items-center justify-center rounded-[6px] border border-ink bg-ink px-6 text-[0.84rem] font-bold tracking-[0.025em] text-ivory transition-colors duration-200 hover:bg-ink/85"
+            >
+              {recommendation.action.label}
+            </Link>
+          )}
+          <Link href={pricingHref} className="inline-flex min-h-12 items-center border-b border-ink/40 text-[0.9rem] font-bold transition-colors duration-200 hover:text-gold-dark">
+            Compare all Levels
+          </Link>
+        </div>
+        <p className="mt-5 border-t border-line-light pt-4 text-[0.82rem] leading-relaxed text-muted-dark">
+          {results.fit.note}
+        </p>
+      </Card>
+
       <Card tone="inverse" className="mt-4 text-center">
         <h2 className="mx-auto max-w-[22ch] text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.06] tracking-[-0.035em] text-balance">
           {results.ctaHeadline}
@@ -664,7 +748,7 @@ function Results({
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <ConsultationButton
-            href="/contact"
+            href={consultHref}
             onClick={() => track("infrastructure_review_cta_clicked", { from: "assessment_results" })}
           >
             {results.ctaPrimary}

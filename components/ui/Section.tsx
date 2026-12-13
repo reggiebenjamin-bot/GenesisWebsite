@@ -56,20 +56,38 @@ export function PageIntro({
   title,
   description,
   actions,
+  compact = false,
 }: {
   eyebrow: string;
   title: string;
   description: string | readonly string[];
   actions?: ReactNode;
+  /** A shorter masthead for low-friction pages (like the free check), so the
+      first interactive element is not pushed far down the mobile screen. */
+  compact?: boolean;
 }) {
   const paragraphs = typeof description === "string" ? [description] : description;
 
   return (
-    <section className="flex min-h-[620px] items-end border-b border-line-dark bg-ink pt-[calc(var(--header-height)+110px)] pb-[110px] text-ivory md:min-h-[720px]">
+    <section
+      className={
+        compact
+          ? "flex min-h-[260px] items-end border-b border-line-dark bg-ink pt-[calc(var(--header-height)+36px)] pb-[40px] text-ivory md:min-h-[380px] md:pt-[calc(var(--header-height)+52px)] md:pb-[52px]"
+          : "flex min-h-[620px] items-end border-b border-line-dark bg-ink pt-[calc(var(--header-height)+110px)] pb-[110px] text-ivory md:min-h-[720px]"
+      }
+    >
       <div className="shell max-w-[980px]">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-6 text-[clamp(2.8rem,6vw,5.5rem)] text-balance">{title}</h1>
-        <div className="mt-7 grid max-w-2xl gap-4 text-[1.08rem] text-ivory/72">
+        <h1
+          className={
+            compact
+              ? "mt-5 text-[clamp(2.2rem,4.5vw,3.8rem)] text-balance"
+              : "mt-6 text-[clamp(2.8rem,6vw,5.5rem)] text-balance"
+          }
+        >
+          {title}
+        </h1>
+        <div className={`${compact ? "mt-5" : "mt-7"} grid max-w-2xl gap-4 text-[1.08rem] text-ivory/72`}>
           {paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}

@@ -74,7 +74,7 @@ export const editions: readonly Edition[] = [
     name: "Genesis Lending",
     eyebrow: "Genesis Lending",
     headline: "Software that helps lending teams move faster on borrower inquiries.",
-    body: "For loan officers and capital desks. Borrower inquiries get a fast first reply, document requests are tracked, and files do not stall quietly.",
+    body: "For loan officers and capital desks. Borrower inquiries get a fast first reply, and you see outstanding document requests and the next person responsible.",
     points: ["Fast first reply", "Document follow up", "File status in one view"],
     ctas: [
       { label: "Get your free business check", href: "/check" },
@@ -119,8 +119,8 @@ export const ministryEdition: Edition = {
   body: "Software for churches of about 100 to 1,000 people: a website in your own look, Hope, the assistant that answers guests on it, and a platform where your team records and follows up with guests.",
   points: ["Guests recorded and followed up", "Prayer kept with your pastors", "A person approves every draft"],
   ctas: [
+    { label: "Get your free church check", href: "/check?for=church" },
     { label: "Book a Consultation", href: "/contact?topic=ministry" },
-    { label: "Get your free church check", href: "/contact?topic=church-website-check" },
   ],
   disclaimer: "Genesis is software. It supports your pastors and care teams and never replaces them.",
 };

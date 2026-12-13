@@ -23,9 +23,10 @@ const REQUIRED_IDS = [
 ];
 
 /** Where each scenario's primary call to action leads. Ministry ends at the
-    free church check; every other scenario ends at the free business check. */
+    free church check, routed into the uniform /check entry with church context;
+    every other scenario ends at the free business check. */
 const PRIMARY_CTA_BY_ID: Record<string, string> = {
-  ministry: "/contact?topic=church-website-check",
+  ministry: "/check?for=church",
 };
 
 const ALL_PERSONAS = demoPersonas.map((persona) => persona.id);

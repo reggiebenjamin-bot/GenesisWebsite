@@ -53,11 +53,11 @@ export const editionPricing: Record<EditionKey, EditionPricing> = {
       "managed-750": [
         "Calls answered from approved info",
         "Missed call text back",
+        "Quotes followed up",
         "Lead capture and routing",
       ],
       "managed-1750": [
         "Everything in Level 01",
-        "Quotes followed up",
         "Appointments confirmed",
         "Google review requests",
       ],
@@ -133,6 +133,27 @@ export type EditionLevel = {
 /** The three Levels of one edition, in order. */
 export function editionLevels(key: EditionKey): readonly EditionLevel[] {
   return managedPlans.map((plan) => ({ plan, bullets: editionPricing[key].bullets[plan.id] }));
+}
+
+/**
+ * The edition a business persona belongs to, so a recommendation can build the
+ * right checkout link. Churches are not a business edition and are handled
+ * separately; everything unmatched falls to Business.
+ */
+export function editionKeyForPersona(persona: string | undefined): EditionKey {
+  switch (persona) {
+    case "Funding office":
+    case "Lender":
+      return "lending";
+    case "Agent / Solo Operator":
+    case "Real Estate Team":
+    case "Real estate office":
+    case "Brokerage":
+    case "Investor / Acquisitions":
+      return "real_estate";
+    default:
+      return "business";
+  }
 }
 
 /** The edition pricing page that matches an assessment persona. */

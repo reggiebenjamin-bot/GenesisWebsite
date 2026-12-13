@@ -4,7 +4,7 @@ import { HawkInActionPlayer } from "@/components/home/HawkInActionPlayer";
 import { FUNDING_LINE } from "@/lib/legal";
 
 const beats = [
-  { label: "Routine replies", body: "Answering a common question or confirming a booked time follows rules you set, so a caller hears back right away." },
+  { label: "Routine replies", body: "Genesis can answer approved routine questions and confirm a booked time using only the rules and information you set." },
   { label: "New outreach", body: "A first message to a customer is drafted and held. It does not send until a person approves it." },
   { label: "You approve", body: "You read the draft, change what is wrong, and approve it. Then it sends in your name." },
 ];

@@ -3,7 +3,6 @@ import { Card, ClosingBand, Points, SectionIntro, Sheet } from "@/components/ui/
 import { Button } from "@/components/ui/Button";
 import { ConsultationButton } from "@/components/ui/ConsultationButton";
 import { Eyebrow } from "@/components/ui/Section";
-import { ProcessTimeline } from "@/components/home/ProcessTimeline";
 import {
   aiEmployeePersonas,
 } from "@/lib/aiEmployees";
@@ -70,7 +69,7 @@ export function StoryOpening() {
         <SectionIntro
           layout="split"
           eyebrow="Chapter three. Your AI team, your way of working"
-          title="Genesis, your AI team. A chapter for every kind of business."
+          title="Genesis, your AI team. One team, configured for your kind of business."
           titleId="story-os-title"
           aside={
             <p className="max-w-[44ch] text-[0.95rem] leading-relaxed text-muted-dark">
@@ -119,19 +118,9 @@ export function StoryTeamDay() {
   );
 }
 
-/** Chapter five: how it works (the existing timeline) and the proof standard. */
-export function StoryHowItWorks() {
-  return (
-    <Sheet surface="ink" rise aria-labelledby="story-process-title" className="site-section">
-      <ProcessTimeline titleId="story-process-title" />
-      <p className="mx-auto mt-14 max-w-[60ch] text-center text-[0.95rem] leading-relaxed text-muted-light">
-        Our proof standard: a result goes on this site only when the starting point, the change Genesis made, the source records and the client&apos;s permission are all confirmed. No invented numbers.
-      </p>
-    </Sheet>
-  );
-}
-
-/** The close. The levels and checkout sit above it, in PlanCards. */
+/** The close. The levels and checkout sit above it, in PlanCards. The proof
+    standard rides along here, so the home page keeps it without a separate
+    process section, which /how-it-works already carries in full. */
 export function StoryClose() {
   return (
     <ClosingBand
@@ -146,7 +135,14 @@ export function StoryClose() {
           <Button href="/ai-employees" variant="ghost" className="min-h-[53px] w-full">Meet the team</Button>
         </div>
       }
-      footnote={<p>{FUNDING_LINE}</p>}
+      footnote={
+        <>
+          <p>
+            Our proof standard: a result goes on this site only when the starting point, the change Genesis made, the source records and the client&apos;s permission are all confirmed. No invented numbers.
+          </p>
+          <p className="mt-2">{FUNDING_LINE}</p>
+        </>
+      }
     />
   );
 }

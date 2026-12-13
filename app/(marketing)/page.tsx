@@ -6,7 +6,6 @@ import { CustomInfrastructureSections } from "@/components/home/PathSections";
 import { PriceStrip } from "@/components/home/PriceStrip";
 import {
   StoryClose,
-  StoryHowItWorks,
   StoryOpening,
   StoryTeamDay,
 } from "@/components/home/story/StorySections";
@@ -26,10 +25,12 @@ const homeFaqs = [
 export const metadata: Metadata = pageMetadata("/");
 
 /**
- * The homepage tells the Genesis story beneath the Hawk hero: the problem,
- * why Genesis exists, Genesis OS and its editions, the team, how it runs,
- * Managed AI with the plans and checkout (one presentation, PlanCards), the
- * questions, and the close.
+ * The homepage tells the Genesis story beneath the Hawk hero: the demo and an
+ * actionable price strip, the film and the approval policy, then the problem,
+ * why Genesis exists, Genesis OS and its editions, the team, Managed AI with
+ * the plans and checkout, the questions, and the close. The process section is
+ * not repeated here (it lives on /how-it-works and the demo shows the flow), so
+ * the page is a shorter, clearer progression on a phone.
  */
 export default function Home() {
   return (
@@ -61,7 +62,6 @@ export default function Home() {
 
       <StoryOpening />
       <StoryTeamDay />
-      <StoryHowItWorks />
 
       <CustomInfrastructureSections />
       <StoryClose />

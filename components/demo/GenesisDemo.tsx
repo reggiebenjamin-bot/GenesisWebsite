@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  LockSimple,
   Pause,
   Play,
 } from "@phosphor-icons/react";
@@ -75,6 +76,8 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
   const scenario = demoScenario(scenarioId);
   const steps = scenario.steps;
   const lastIndex = steps.length - 1;
+  /* The time the scenario opens at, restored on restart and replay. */
+  const defaultTime = scenarioDefaultTime(scenario) ?? "";
 
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -84,11 +87,18 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
 
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  /* True while the demo is on screen. Autoplay only advances while it is, so a
+     demo scrolled out of view does not keep progressing unseen. */
+  const [visible, setVisible] = useState(true);
   const [interacted, setInteracted] = useState(false);
   const [approved, setApproved] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [pickedTime, setPickedTime] = useState(() => scenarioDefaultTime(scenario) ?? "");
+  const [pickedTime, setPickedTime] = useState(defaultTime);
   const [draftText, setDraftText] = useState<string | null>(null);
+  /* Edits to any editable draft that is not the approval draft (Susan's prepared
+     follow up), kept per step index so they never collide with the approval
+     draft or with each other. */
+  const [extraDrafts, setExtraDrafts] = useState<Record<number, string>>({});
   const [checked, setChecked] = useState<ReadonlySet<string>>(() => new Set());
   const [announcement, setAnnouncement] = useState("");
   /* The exact draft text and time that were approved. Approval binds to this
@@ -114,6 +124,13 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
   const approvalStep = approvalIndex >= 0 ? steps[approvalIndex] : undefined;
   const approvalDraft =
     approvalStep && approvalStep.artifact.kind === "draft" ? approvalStep.artifact : undefined;
+  /* The editable draft that feeds the approval: the draft step just before the
+     gate. Its edits and the approval step share draftText, so an edit flows into
+     the approval. Any other editable draft (Susan's prepared follow up) is
+     isolated in extraDrafts, keyed by its own step index. */
+  const editableApprovalIndex =
+    approvalIndex >= 1 && steps[approvalIndex - 1]?.artifact.kind === "draft" ? approvalIndex - 1 : -1;
+  const approvalBoundDraft = index === editableApprovalIndex || index === approvalIndex;
 
   const resolved = useMemo(() => resolveArtifact(step.artifact, pickedTime), [step.artifact, pickedTime]);
 
@@ -123,13 +140,28 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
     if (inView && !reduced && !interacted) setPlaying(true);
   }, [inView, reduced, interacted]);
 
-  /* The autoplay timer. It never advances past the approval, stops at the end,
-     and holds while the visitor hovers or keeps focus inside the demo. */
+  /* Track whether the demo is on screen, so autoplay pauses when it scrolls
+     out of view and resumes when it comes back, rather than progressing
+     unseen. useInViewOnce only ever fires once, so this is its own observer. */
   useEffect(() => {
-    if (!playing || reduced || atApproveGate || finished || paused) return;
+    const element = rootRef.current;
+    if (!element || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(Boolean(entry?.isIntersecting)),
+      { threshold: 0.3 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  /* The autoplay timer. It never advances past the approval, stops at the end,
+     holds while the visitor hovers or keeps focus inside the demo, and pauses
+     whenever the demo is off screen. */
+  useEffect(() => {
+    if (!playing || reduced || atApproveGate || finished || paused || !visible) return;
     const timer = window.setTimeout(() => setIndex((current) => Math.min(current + 1, lastIndex)), STEP_MS);
     return () => window.clearTimeout(timer);
-  }, [playing, reduced, atApproveGate, finished, paused, index, lastIndex]);
+  }, [playing, reduced, atApproveGate, finished, paused, visible, index, lastIndex]);
 
   useEffect(() => {
     if (finished) setPlaying(false);
@@ -210,8 +242,11 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
     (time: string) => {
       takeControl();
       setPlaying(false);
-      setDraftText(null);
+      /* Reselecting the already-chosen time changes nothing: keep any draft edit
+         and the existing approval so the shown draft and the receipt stay in
+         agreement. Only a real change clears the edit and asks for re-approval. */
       if (time === pickedTime) return;
+      setDraftText(null);
       setPickedTime(time);
       setAnnouncement(`Time set to ${time}. The later cards now use it.`);
       if (approved) invalidateApproval();
@@ -227,6 +262,17 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
       if (approved) invalidateApproval();
     },
     [takeControl, approved, invalidateApproval],
+  );
+
+  /* Editing a non-approval draft (Susan's prepared follow up) is isolated to its
+     own step and never touches the approval. */
+  const editExtraDraft = useCallback(
+    (stepIndex: number, value: string) => {
+      takeControl();
+      setPlaying(false);
+      setExtraDrafts((current) => ({ ...current, [stepIndex]: value }));
+    },
+    [takeControl],
   );
 
   const toggleChecklist = useCallback(
@@ -247,16 +293,25 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
   const togglePlay = useCallback(() => {
     takeControl();
     if (finished) {
+      /* Replay presents a restarted scenario, so the chosen time returns to the
+         scenario default rather than carrying a previous pick. */
       setIndex(0);
       setApproved(false);
       setApprovedSnapshot(null);
       setDraftText(null);
+      setExtraDrafts({});
+      setPickedTime(defaultTime);
       setChecked(new Set());
-      setPlaying(true);
+      /* Under reduced motion the timer never advances, so do not pretend to
+         play; the visitor steps through with the arrows or the rail. */
+      setPlaying(!reduced);
       return;
     }
+    /* Reduced motion: playback is manual, so the control does not toggle a
+       timer that will not run. */
+    if (reduced) return;
     setPlaying((current) => !current);
-  }, [finished, takeControl]);
+  }, [finished, takeControl, reduced, defaultTime]);
 
   const restart = useCallback(() => {
     takeControl();
@@ -264,9 +319,11 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
     setApproved(false);
     setApprovedSnapshot(null);
     setDraftText(null);
+    setExtraDrafts({});
+    setPickedTime(defaultTime);
     setChecked(new Set());
     setPlaying(false);
-  }, [takeControl]);
+  }, [takeControl, defaultTime]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     /* Arrow keys inside the draft textarea, or any input, move the cursor; they
@@ -296,11 +353,13 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
       ? "Complete"
       : atApproveGate
         ? "Waiting for your approval"
-        : paused
-          ? "Paused, pointer here"
-          : playing
-            ? "Playing"
-            : "Paused";
+        : playing && !visible
+          ? "Paused, off screen"
+          : paused
+            ? "Paused, pointer here"
+            : playing
+              ? "Playing"
+              : "Paused";
 
   return (
     <section
@@ -312,20 +371,36 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
       <p className="sr-only" aria-live="polite" role="status">
         {announcement}
       </p>
-      <div className="rounded-[12px] border border-line-dark bg-ink-soft/70 p-1.5 shadow-[0_40px_100px_rgb(0_0_0/0.4)] sm:p-2">
+      <div className="rounded-[12px] border border-line-dark bg-ink-soft/70 p-1 shadow-[0_40px_100px_rgb(0_0_0/0.4)] sm:p-2">
         <div className="overflow-hidden rounded-[8px] bg-paper text-ink">
           {/* top bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-light bg-white/70 px-4 py-3">
             <div className="flex items-center gap-2.5">
               <span aria-hidden="true" className="size-2 rounded-full bg-gold" />
-              <span className="font-display text-[0.72rem] font-semibold tracking-[0.16em] text-gold-dark uppercase">
+              <span className="font-display text-[0.8rem] font-semibold tracking-[0.16em] text-gold-dark uppercase">
                 Genesis workspace
               </span>
             </div>
-            <span className="rounded-full border border-line-light bg-paper px-2.5 py-1 text-[0.7rem] font-semibold tracking-[0.08em] text-muted-dark uppercase">
+            <span className="rounded-full border border-line-light bg-paper px-2.5 py-1 text-[0.8rem] font-semibold tracking-[0.08em] text-muted-dark uppercase">
               Sample data shown
             </span>
           </div>
+
+          {/* A compact, always visible summary of the four AI employees, so the
+              whole team is understandable on a phone before scrolling the rail
+              or reaching the employee past the approval gate. Shown only on
+              phones; from sm up the rail carries the team. */}
+          <ul
+            aria-label="The four AI employees in this demo"
+            className="grid grid-cols-2 gap-px border-b border-line-light bg-line-light sm:hidden"
+          >
+            {demoPersonas.map((persona) => (
+              <li key={persona.id} className="bg-paper px-3.5 py-2.5">
+                <p className="text-[0.95rem] font-semibold tracking-[-0.01em]">{persona.name}</p>
+                <p className="text-[0.82rem] text-muted-dark">{persona.role}</p>
+              </li>
+            ))}
+          </ul>
 
           {/* The reading area pauses on hover and on keyboard focus so a visitor
               is never read over mid read. The playback controls below sit
@@ -369,30 +444,35 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                         : done
                           ? "border-line-light bg-white text-ink"
                           : "border-line-light bg-transparent text-muted-dark hover:border-ink/30",
-                      locked && "cursor-not-allowed opacity-45 hover:border-line-light",
+                      /* A locked step shows a lock glyph rather than fading the
+                         whole card, so a prospect can still read the full team
+                         before unlocking it. */
+                      locked && "cursor-not-allowed hover:border-line-light",
                     )}
                   >
                     <span className="flex items-center gap-1.5">
                       {done && !current ? (
-                        <Check aria-hidden="true" size={14} weight="bold" className="text-signal" />
+                        <Check aria-hidden="true" size={15} weight="bold" className="text-signal" />
+                      ) : locked ? (
+                        <LockSimple aria-hidden="true" size={14} weight="fill" className="text-muted-dark/70" />
                       ) : (
                         <span
                           aria-hidden="true"
                           className={cn(
-                            "font-display text-[0.72rem] font-semibold tabular-nums",
+                            "font-display text-[0.8rem] font-semibold tabular-nums",
                             current ? "text-gold-light" : "text-muted-dark",
                           )}
                         >
                           {String(railIndex + 1).padStart(2, "0")}
                         </span>
                       )}
-                      <span className="text-[0.85rem] font-semibold tracking-[-0.01em]">
+                      <span className="text-[0.9rem] font-semibold tracking-[-0.01em]">
                         {actorName[railStep.actor]}
                       </span>
                     </span>
                     <span
                       className={cn(
-                        "text-[0.72rem] tracking-[0.04em] uppercase",
+                        "text-[0.82rem] tracking-[0.04em] uppercase",
                         current ? "text-ivory/75" : "text-muted-dark",
                       )}
                     >
@@ -417,7 +497,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
           </div>
 
           {/* stage */}
-          <div ref={stageRef} tabIndex={-1} className="px-4 py-5 outline-none sm:px-6 sm:py-6">
+          <div ref={stageRef} tabIndex={-1} className="px-3 py-4 outline-none sm:px-6 sm:py-6">
             <div className="flex items-start gap-3">
               <span
                 aria-hidden="true"
@@ -431,7 +511,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               <div className="min-w-0">
                 <p className="text-[0.95rem] font-semibold tracking-[-0.01em]">
                   {actorName[step.actor]}
-                  <span className="ml-2 font-display text-[0.72rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
+                  <span className="ml-2 font-display text-[0.8rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
                     {step.action}
                   </span>
                 </p>
@@ -449,8 +529,8 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                 onApprove={approve}
                 pickedTime={pickedTime}
                 onPickTime={pickTime}
-                draftValue={draftText}
-                onEditDraft={editDraft}
+                draftValue={approvalBoundDraft ? draftText : (extraDrafts[index] ?? null)}
+                onEditDraft={approvalBoundDraft ? editDraft : (value) => editExtraDraft(index, value)}
                 isChecked={(item) => checked.has(`${index}::${item}`)}
                 onToggleChecklist={toggleChecklist}
               />
@@ -462,7 +542,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               it shows the exact version the visitor approved. */}
           {approved && approvalDraft && approvedSnapshot ? (
             <div
-              className="border-t border-line-light bg-white/70 px-4 py-4 sm:px-6"
+              className="border-t border-line-light bg-white/70 px-3 py-4 sm:px-6"
               role="group"
               aria-label="Simulated send receipt"
             >
@@ -470,7 +550,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                 <p className="font-display text-[0.78rem] font-semibold tracking-[0.14em] text-gold-dark uppercase">
                   Simulated send receipt
                 </p>
-                <span className="rounded-full border border-line-light bg-paper px-2.5 py-1 text-[0.72rem] font-semibold tracking-[0.08em] text-muted-dark uppercase">
+                <span className="rounded-full border border-line-light bg-paper px-2.5 py-1 text-[0.8rem] font-semibold tracking-[0.08em] text-muted-dark uppercase">
                   Sample, nothing sent
                 </span>
               </div>
@@ -522,8 +602,14 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
             <button
               type="button"
               onClick={togglePlay}
+              disabled={reduced && !finished}
               aria-label={finished ? "Replay the demo" : playing ? "Pause the demo" : "Play the demo"}
-              className="grid size-11 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory"
+              title={
+                reduced && !finished
+                  ? "Reduced motion is on. Step through with the arrows or the steps above."
+                  : undefined
+              }
+              className="grid size-11 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink"
             >
               {finished ? (
                 <ArrowClockwise aria-hidden="true" size={17} />
@@ -639,6 +725,8 @@ function Artifact(props: ArtifactProps) {
       return <PipelineArtifact artifact={artifact} />;
     case "board":
       return <BoardArtifact artifact={artifact} />;
+    case "file":
+      return <FileArtifact artifact={artifact} />;
   }
 }
 
@@ -654,8 +742,8 @@ function ThreadArtifact({
   onPickTime: (time: string) => void;
 }) {
   return (
-    <div className="rounded-[8px] border border-line-light bg-white p-4">
-      <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+    <div className="rounded-[8px] border border-line-light bg-white p-3 sm:p-4">
+      <p className="font-display text-[0.8rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
         {artifact.channel}
       </p>
       <div className="mt-3 grid gap-2.5">
@@ -666,7 +754,7 @@ function ThreadArtifact({
           >
             <div
               className={cn(
-                "max-w-[85%] rounded-[10px] px-3.5 py-2.5 text-base leading-snug",
+                "max-w-[92%] rounded-[10px] px-3.5 py-2.5 text-base leading-snug sm:max-w-[85%]",
                 message.from === "ava"
                   ? "rounded-br-[3px] bg-ink text-ivory"
                   : "rounded-bl-[3px] border border-line-light bg-paper text-ink",
@@ -683,7 +771,7 @@ function ThreadArtifact({
       </div>
       {artifact.offer ? (
         <div className="mt-4 border-t border-line-light pt-3">
-          <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-gold-dark uppercase">
+          <p className="font-display text-[0.8rem] font-semibold tracking-[0.14em] text-gold-dark uppercase">
             {artifact.offer.label}
           </p>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={artifact.offer.label}>
@@ -708,7 +796,7 @@ function ThreadArtifact({
               );
             })}
           </div>
-          <p className="mt-2 text-[0.72rem] text-muted-dark">You pick the time. It flows into the next cards.</p>
+          <p className="mt-2 text-[0.82rem] text-muted-dark">You pick the time. It flows into the next cards.</p>
         </div>
       ) : null}
     </div>
@@ -725,9 +813,9 @@ function TaskArtifact({
   onToggle: (item: string) => void;
 }) {
   return (
-    <div className="rounded-[8px] border border-line-light bg-white p-4">
+    <div className="rounded-[8px] border border-line-light bg-white p-3 sm:p-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+        <p className="font-display text-[0.8rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
           Task card
         </p>
         <span className="rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 text-[0.7rem] font-semibold text-gold-dark">
@@ -737,11 +825,11 @@ function TaskArtifact({
       <p className="mt-2.5 text-[0.98rem] leading-snug font-medium tracking-[-0.01em]">{artifact.title}</p>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-[0.82rem]">
         <div className="rounded-[6px] border border-line-light bg-paper px-3 py-2">
-          <dt className="text-[0.72rem] tracking-[0.1em] text-muted-dark uppercase">Owner</dt>
+          <dt className="text-[0.78rem] tracking-[0.1em] text-muted-dark uppercase">Owner</dt>
           <dd className="mt-0.5 font-medium">{artifact.owner}</dd>
         </div>
         <div className="rounded-[6px] border border-line-light bg-paper px-3 py-2">
-          <dt className="text-[0.72rem] tracking-[0.1em] text-muted-dark uppercase">Due</dt>
+          <dt className="text-[0.78rem] tracking-[0.1em] text-muted-dark uppercase">Due</dt>
           <dd className="mt-0.5 font-medium">{artifact.due}</dd>
         </div>
       </dl>
@@ -797,9 +885,9 @@ function DraftArtifact({
      text as it will send, including any edits the visitor made. */
   const editable = !approveStep;
   return (
-    <div className="rounded-[8px] border border-line-light bg-white p-4">
+    <div className="rounded-[8px] border border-line-light bg-white p-3 sm:p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+        <p className="font-display text-[0.8rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
           Draft · {artifact.channel}
         </p>
         {approveStep && approved ? (
@@ -827,7 +915,7 @@ function DraftArtifact({
       </div>
       {editable ? (
         <label className="mt-3 block">
-          <span className="font-display text-[0.72rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
+          <span className="font-display text-[0.8rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
             Edit the draft
           </span>
           <textarea
@@ -866,8 +954,8 @@ const stageDot: Record<"done" | "current" | "todo", string> = {
 
 function PipelineArtifact({ artifact }: { artifact: ArtifactOf<"pipeline"> }) {
   return (
-    <div className="rounded-[8px] border border-line-light bg-white p-4">
-      <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+    <div className="rounded-[8px] border border-line-light bg-white p-3 sm:p-4">
+      <p className="font-display text-[0.8rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
         Pipeline card
       </p>
       <div className="mt-2.5 rounded-[6px] border border-line-light bg-paper px-3.5 py-3">
@@ -914,14 +1002,14 @@ function PipelineArtifact({ artifact }: { artifact: ArtifactOf<"pipeline"> }) {
 
 function BoardArtifact({ artifact }: { artifact: ArtifactOf<"board"> }) {
   return (
-    <div className="rounded-[8px] border border-line-light bg-white p-4">
-      <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+    <div className="rounded-[8px] border border-line-light bg-white p-3 sm:p-4">
+      <p className="font-display text-[0.8rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
         Live deal board
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {artifact.lanes.map((lane) => (
           <div key={lane.name} className="rounded-[6px] border border-line-light bg-paper p-3">
-            <p className="font-display text-[0.72rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
+            <p className="font-display text-[0.8rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
               {lane.name}
             </p>
             <ul className="mt-2 grid gap-2">
@@ -935,6 +1023,52 @@ function BoardArtifact({ artifact }: { artifact: ArtifactOf<"board"> }) {
           </div>
         ))}
       </div>
+      {artifact.note ? <p className="mt-3 text-[0.76rem] leading-snug text-muted-dark">{artifact.note}</p> : null}
+    </div>
+  );
+}
+
+const docState: Record<"received" | "requested", { label: string; className: string }> = {
+  received: { label: "Received", className: "border-signal/50 bg-signal/10 text-ink" },
+  requested: { label: "Still needed", className: "border-gold/50 bg-gold/10 text-gold-dark" },
+};
+
+function FileArtifact({ artifact }: { artifact: ArtifactOf<"file"> }) {
+  return (
+    <div className="rounded-[8px] border border-line-light bg-white p-3 sm:p-4">
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-display text-[0.8rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+          File status
+        </p>
+        <span className="rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 text-[0.7rem] font-semibold text-gold-dark">
+          {artifact.status}
+        </span>
+      </div>
+      <p className="mt-2.5 text-[0.98rem] leading-snug font-medium tracking-[-0.01em]">{artifact.name}</p>
+      <ul className="mt-3 grid gap-2">
+        {artifact.documents.map((document) => {
+          const state = docState[document.state];
+          return (
+            <li
+              key={document.label}
+              className="flex items-center justify-between gap-3 rounded-[6px] border border-line-light bg-paper px-3 py-2"
+            >
+              <span className="text-[0.86rem] leading-snug">{document.label}</span>
+              <span
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.7rem] font-semibold",
+                  state.className,
+                )}
+              >
+                {document.state === "received" ? (
+                  <Check aria-hidden="true" size={11} weight="bold" className="text-signal" />
+                ) : null}
+                {state.label}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
       {artifact.note ? <p className="mt-3 text-[0.76rem] leading-snug text-muted-dark">{artifact.note}</p> : null}
     </div>
   );

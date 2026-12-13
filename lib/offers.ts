@@ -680,7 +680,7 @@ export const managedPlans: readonly ManagedPlan[] = [
     setupDisplay: "$10,000",
     setupLine: "plus $10,000 setup",
     scope: "Adds scheduling and reporting across teams, with deeper connections into your systems, for up to 25 people.",
-    ladder: "Genesis runs the operation across teams.",
+    ladder: "Genesis answers, follows up, schedules, and reports across teams.",
     automationLevel:
       "Answering, follow up, and scheduling across teams of up to 25, with deeper system connections.",
     points: ["Work across your teams", "Deeper system connections"],
