@@ -43,7 +43,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Hawk watches the pipeline each day. New leads get a next step, stalled work comes back into view, and handoffs between marketing, sales, and the front desk stay visible.",
     outcomes:
-      "The pipeline keeps moving. Every lead has an owner for the next action, and quiet work is visible before the day ends.",
+      "The pipeline keeps moving. Leads have an owner for the next action, and quiet work is visible before the day ends.",
   },
   {
     id: "susan",

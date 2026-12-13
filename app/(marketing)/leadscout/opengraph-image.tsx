@@ -8,7 +8,7 @@ export default async function Image() {
   return ogCard({
     eyebrow: "Leadscout",
     title: "The lead and next step side of Genesis.",
-    subtitle: "Hawk keeps every lead in view. Darius works the prospect list you provide.",
+    subtitle: "Hawk shows captured leads and their next steps. Darius works the prospect list you provide.",
     footer: "Genesis is software",
   });
 }

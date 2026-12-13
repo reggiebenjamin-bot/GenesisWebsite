@@ -127,7 +127,7 @@ export const genesisPositioning = {
     "Genesis gives service businesses, real estate teams and funding offices a team of AI employees that answers the phone, follows up on leads, books the work, and keeps the office moving.",
   /** The brand in one sentence: the footer, and the organization record. */
   brandDescription:
-    "Genesis gives service businesses, real estate teams and funding offices a team of AI employees that answers the phone, follows up on leads, books the work, and keeps the office moving so the next step never waits on someone remembering it.",
+    "Genesis gives service businesses, real estate teams and funding offices a team of AI employees that answers the phone, follows up on leads, books the work, and keeps the office moving.",
   domains: [
     "Communication",
     "Sales",
@@ -169,7 +169,7 @@ export const pathHeroes: Readonly<
     title: "Your business should get smarter",
     accent: "as it grows.",
     summary:
-      "Genesis maps how work moves through your business, connects the systems, data, communication, and workflows behind it, and builds managed infrastructure so more volume does not automatically mean more manual coordination.",
+      "Genesis maps how work moves through your business, connects the systems, data, communication, and workflows behind it, and runs it as one managed system so more volume does not automatically mean more manual coordination.",
   },
 };
 

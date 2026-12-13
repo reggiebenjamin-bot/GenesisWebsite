@@ -124,7 +124,7 @@ export function DealArchitectWorkspace() {
                 {!validOptionalAmount(data.carryingCosts) ? <small className={visual.fieldError}>Enter a valid amount or leave blank.</small> : null}
               </Field>
               <Field label="Selling costs" hint="Optional">
-                <input name="selling_costs" type="text" inputMode="decimal" value={data.sellingCosts} onChange={(event) => update("sellingCosts", event.target.value)} placeholder="e.g., $15,000…" aria-invalid={!validOptionalAmount(data.sellingCosts)} />
+                <input name="selling_costs" type="text" inputMode="decimal" value={data.sellingCosts} onChange={(event) => update("sellingCosts", event.target.value)} placeholder="e.g., $12,500…" aria-invalid={!validOptionalAmount(data.sellingCosts)} />
                 {!validOptionalAmount(data.sellingCosts) ? <small className={visual.fieldError}>Enter a valid amount or leave blank.</small> : null}
               </Field>
             </div>

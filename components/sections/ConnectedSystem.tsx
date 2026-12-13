@@ -18,7 +18,7 @@ export function ConnectedSystem() {
             A product underneath it. A managed service around it. One system.
           </h2>
           <p className="mt-6 max-w-2xl text-[1.05rem] text-muted-light">
-            Genesis is the managed Applied AI deal operations system for real
+            Genesis is the managed AI deal operations system for real
             estate, lending, and property-driven teams, operated as one
             accountable environment.
           </p>

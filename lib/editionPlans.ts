@@ -53,7 +53,7 @@ export const editionPricing: Record<EditionKey, EditionPricing> = {
       "managed-750": [
         "Calls answered from approved info",
         "Missed call text back",
-        "Same day lead response",
+        "Lead capture and routing",
       ],
       "managed-1750": [
         "Everything in Level 01",
@@ -74,13 +74,13 @@ export const editionPricing: Record<EditionKey, EditionPricing> = {
     landingPath: "/real-estate",
     pricingPath: "/packs/real_estate/pricing",
     eyebrow: "Real Estate Edition pricing",
-    headline: "Software that works your buyer and seller leads the same day.",
+    headline: "Software that keeps your buyer and seller leads moving.",
     lede:
-      "You run the deals. Genesis captures and routes buyer and seller leads the moment they land, so speed to lead is on your side. Pick the Level that fits your team.",
+      "You run the deals. Genesis captures and routes buyer and seller leads as they come in, so speed to lead is on your side. Pick the Level that fits your team.",
     footer: "Genesis is software. We do not buy, sell or list property.",
     bullets: {
       "managed-750": [
-        "Same day lead response",
+        "Leads captured and routed",
         "Buyer and seller lanes",
         "Guided follow up drafted for approval",
       ],
@@ -102,24 +102,24 @@ export const editionPricing: Record<EditionKey, EditionPricing> = {
     landingPath: "/lending",
     pricingPath: "/packs/lending/pricing",
     eyebrow: "Lending Edition pricing",
-    headline: "Software that helps lending teams move faster on every borrower inquiry.",
+    headline: "Software that helps lending teams move faster on borrower inquiries.",
     lede:
-      "Funding offices and loan officers use Genesis to capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting for a reply. Pick the Level that fits your desk.",
+      "Funding offices and loan officers use Genesis to capture, qualify and follow up with borrower inquiries faster. Pick the Level that fits your desk.",
     footer: "Genesis is software. We do not lend, place or arrange funding.",
     bullets: {
       "managed-750": [
-        "Instant first reply",
-        "Guided intake for every borrower inquiry",
+        "Fast first reply",
+        "Guided intake for borrower inquiries",
       ],
       "managed-1750": [
         "Everything in Level 01",
         "Document follow up",
-        "Every borrower inquiry has a clear owner and a clear next step",
+        "Borrower inquiries get a clear owner and a clear next step",
       ],
       "managed-4500": [
         "Everything in Level 02",
         "File status in one view",
-        "AI follow up that keeps every borrower conversation moving",
+        "AI follow up that keeps borrower conversations moving",
       ],
     },
   },

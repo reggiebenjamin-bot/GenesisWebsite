@@ -12,7 +12,7 @@ export default async function Image() {
     eyebrow: `Edition ${edition.no}. ${edition.eyebrow}`,
     title: "Ministry",
     /* Shorter than the lede, so it fits the card in three lines. */
-    subtitle: "A church website, Hope, and a platform where no first time guest falls through the cracks.",
+    subtitle: "A church website, Hope, and a platform where your team records and follows up with guests.",
     footer: "Genesis is software",
   });
 }

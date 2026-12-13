@@ -15,13 +15,13 @@ export type LendingCta = {
 
 export const lendingPage = {
   eyebrow: "Genesis Lending",
-  headline: "Software that helps lending teams move faster on every borrower inquiry.",
+  headline: "Software that helps lending teams move faster on borrower inquiries.",
   lede:
-    "Funding offices and loan officers use Genesis to capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting for a reply.",
+    "Funding offices and loan officers use Genesis to capture, qualify and follow up with borrower inquiries faster.",
   benefits: [
-    "AI follow up that reaches every borrower inquiry quickly and keeps the conversation moving.",
-    "Guided intake that gathers what each borrower inquiry needs in one clean pass.",
-    "A pipeline organized so every borrower inquiry has a clear owner and a clear next step.",
+    "AI follow up that reaches borrower inquiries quickly and keeps the conversation moving.",
+    "Guided intake that gathers what a borrower inquiry needs in one clean pass.",
+    "A pipeline organized so borrower inquiries get a clear owner and a clear next step.",
   ],
   ctas: {
     primary: {

@@ -176,7 +176,7 @@ const trades: readonly Trade[] = [
       "Genesis is software for Texas roofing companies. Missed calls get a text back, quotes get followed up, inspections get confirmed and Google reviews get requested.",
     headline: "Software that follows up on every roofing inquiry.",
     lede: "After a storm the calls and form fills arrive all at once. Genesis answers each inquiry, offers inspection times, confirms appointments and follows up on every quote so none of them go quiet.",
-    points: ["Every inquiry answered", "Quotes followed up", "Inspections confirmed"],
+    points: ["Inquiries answered", "Quotes followed up", "Inspections confirmed"],
     faqs: [
       {
         question: "What does Genesis do for a roofing company?",
@@ -186,7 +186,7 @@ const trades: readonly Trade[] = [
       {
         question: "Can Genesis keep up when many inquiries arrive at once?",
         answer:
-          "Genesis keeps every inquiry in one pipeline with a next step, so a busy week does not leave a customer without a reply. Your team still approves what goes out.",
+          "Genesis keeps new inquiries in one pipeline with a next step, so a busy week does not leave a customer without a reply. Your team still approves what goes out.",
       },
       COST,
       APPROVAL,

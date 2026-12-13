@@ -144,7 +144,7 @@ export const seoPages: readonly SeoPage[] = [
     description:
       "What Genesis can verify today, and the evidence required before any client result is published: a baseline, a defined change, source records and permission.",
     label: "Results",
-    image: socialImage("results", "Genesis AI results — the standard for verified operating proof"),
+    image: socialImage("results", "Genesis AI results, the standard for verified operating proof"),
     lastModified: REBUILD,
     changeFrequency: "monthly",
     priority: 0.6,
@@ -175,7 +175,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/lending",
     title: "Software for Lending Teams",
     description:
-      "Genesis is software for lending teams. Loan officers and funding desks capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting.",
+      "Genesis is software for lending teams. Loan officers and funding desks capture, qualify and follow up with borrower inquiries faster and keep files moving.",
     label: "Lending",
     image: null,
     lastModified: "2026-11-12",
@@ -186,7 +186,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/real-estate",
     title: "Software for Real Estate Pros",
     description:
-      "Genesis is software for real estate pros. Agents, investors and teams work every buyer and seller lead the same day and keep the deal board current.",
+      "Genesis is software for real estate pros. Agents, investors and teams work buyer and seller leads and keep the deal board current, with follow up drafted for approval.",
     label: "Real Estate Pros",
     image: null,
     lastModified: "2026-11-05",
@@ -197,7 +197,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/business",
     title: "Software for Service Businesses",
     description:
-      "Genesis is software for service businesses. Calls get answered, quotes get followed up, and appointments get confirmed so no customer waits.",
+      "Genesis is software for service businesses. Calls get answered, quotes get followed up, and appointments get confirmed, with a person approving what goes out.",
     label: "Business",
     image: null,
     lastModified: "2026-11-05",
@@ -219,7 +219,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/leadscout",
     title: "Leadscout",
     description:
-      "Leadscout is the lead and next step side of Genesis. Hawk keeps every lead in view, and Darius works the prospect list you provide. Start with a free business check.",
+      "Leadscout is the lead and next step side of Genesis. Hawk shows captured leads and next steps, and Darius works your prospect list. Start with a free business check.",
     label: "Leadscout",
     image: null,
     lastModified: "2026-11-22",

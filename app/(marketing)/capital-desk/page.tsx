@@ -11,10 +11,10 @@ import { breadcrumbSchema, graph } from "@/lib/schema";
 export const metadata: Metadata = pageMetadata("/capital-desk");
 
 const capabilities = [
-  "Guided intake for every inquiry",
+  "Guided intake for inquiries",
   "Document follow up",
   "File status in one view",
-  "Every inquiry has an owner and a next step",
+  "Inquiries get an owner and a next step",
 ];
 
 /**
@@ -35,7 +35,7 @@ export default function CapitalDeskPage() {
           </h1>
           <p className="mx-auto mt-6 max-w-[48ch] text-[1.02rem] leading-relaxed text-ivory/74">
             Capital Desk organizes funding inquiries so files keep moving. Intake is guided,
-            documents are followed up, and every file has one owner and a clear next step.
+            documents are followed up, and files get one owner and a clear next step.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Button href="/check">Get your free business check</Button>

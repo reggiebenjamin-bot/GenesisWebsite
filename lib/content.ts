@@ -89,7 +89,7 @@ export const systemLayers: SystemLayer[] = [
   },
   {
     number: "02",
-    title: "Applied AI in your workflows",
+    title: "AI inside your workflows",
     shortTitle: "Intelligence",
     description: "Genesis turns scattered operational signals into usable context and applies AI inside the workflows where interpretation, coordination, generation, or follow-up can move the work forward.",
     details: ["Cross-system context synthesis", "Follow-up and routing workflows", "Document and information handling", "Human approval where judgment matters"],
@@ -105,7 +105,7 @@ export const systemLayers: SystemLayer[] = [
     number: "04",
     title: "Fully Managed, ongoing",
     shortTitle: "Managed",
-    description: "When included in the engagement, Genesis monitors, supports, maintains, and improves the agreed platform so managing the infrastructure does not become the operator’s next job.",
+    description: "When included in the engagement, Genesis monitors, supports, maintains, and improves the agreed platform so managing the system does not become the operator’s next job.",
     details: ["Monitoring and support", "System maintenance", "Workflow refinement", "Continuous improvement"],
   },
 ];
@@ -306,7 +306,7 @@ export const productPillars: ProductPillar[] = [
   },
   {
     figure: "0.2",
-    title: "Applied AI inside the work",
+    title: "AI inside the work",
     description:
       "Intelligence sits in the workflows where files stall, not in a separate window somebody has to remember to open.",
   },

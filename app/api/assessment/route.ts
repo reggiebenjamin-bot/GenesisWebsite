@@ -78,16 +78,11 @@ export async function POST(request: Request) {
     const tagged = needsGhl(crm);
 
     /* Local review should exercise the complete form without sending a real
-       lead. Production fails closed until its dedicated destination exists. */
-    if (!WEBHOOK_URL) {
-      if (process.env.NODE_ENV !== "production") {
-        return NextResponse.json({ ok: true, preview: true, crm, needsGhl: tagged });
-      }
-
-      return NextResponse.json(
-        { error: "Assessment delivery is not configured" },
-        { status: 503 },
-      );
+       lead. When no dedicated intake destination is configured, production
+       does not fail closed: the Genesis lead mirror is the delivery path, with
+       a Teams backup if that does not confirm. */
+    if (!WEBHOOK_URL && process.env.NODE_ENV !== "production") {
+      return NextResponse.json({ ok: true, preview: true, crm, needsGhl: tagged });
     }
 
     /* Obvious test identities (example.com) are stored and alerted by the
@@ -116,52 +111,56 @@ export async function POST(request: Request) {
       );
     }
 
-    const outbound: Record<string, string> = {};
-    Object.entries({
-      assessment_id: randomUUID(),
-      ...answers,
-      first_name: firstName,
-      last_name: lastName,
-      name: `${firstName} ${lastName}`,
-      email,
-      phone: asString(data.phone),
-      company: asString(data.company),
-      assessment_result_categories: asString(data.assessment_result_categories),
-      crm_choice: crm,
-      needs_ghl: tagged ? "true" : "",
-      tags: tagged ? NEEDS_GHL_TAG : "",
-      assessment_completed: "true",
-      consultation_requested: data.consultation_requested ? "true" : "false",
-      source: "Genesis Infrastructure Assessment",
-      source_page: asString(data.source_page),
-      referring_page: asString(data.referring_page),
-      utm_source: asString(data.utm_source),
-      utm_medium: asString(data.utm_medium),
-      utm_campaign: asString(data.utm_campaign),
-      utm_term: asString(data.utm_term),
-      utm_content: asString(data.utm_content),
-      gclid: asString(data.gclid),
-      fbclid: asString(data.fbclid),
-      submitted_at: new Date().toISOString(),
-    }).forEach(([key, value]) => {
-      if (value) outbound[key] = value;
-    });
-
+    /* The dedicated intake endpoint, when it is configured. Without it, the
+       Genesis mirror above is the only primary delivery. */
     let delivered = false;
-    try {
-      const webhookResponse = await fetch(WEBHOOK_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(INTAKE_SECRET ? { "X-Genesis-Intake-Secret": INTAKE_SECRET } : {}),
-        },
-        body: JSON.stringify(outbound),
-        cache: "no-store",
+    if (WEBHOOK_URL) {
+      const outbound: Record<string, string> = {};
+      Object.entries({
+        assessment_id: randomUUID(),
+        ...answers,
+        first_name: firstName,
+        last_name: lastName,
+        name: `${firstName} ${lastName}`,
+        email,
+        phone: asString(data.phone),
+        company: asString(data.company),
+        assessment_result_categories: asString(data.assessment_result_categories),
+        crm_choice: crm,
+        needs_ghl: tagged ? "true" : "",
+        tags: tagged ? NEEDS_GHL_TAG : "",
+        assessment_completed: "true",
+        consultation_requested: data.consultation_requested ? "true" : "false",
+        source: "Genesis Infrastructure Assessment",
+        source_page: asString(data.source_page),
+        referring_page: asString(data.referring_page),
+        utm_source: asString(data.utm_source),
+        utm_medium: asString(data.utm_medium),
+        utm_campaign: asString(data.utm_campaign),
+        utm_term: asString(data.utm_term),
+        utm_content: asString(data.utm_content),
+        gclid: asString(data.gclid),
+        fbclid: asString(data.fbclid),
+        submitted_at: new Date().toISOString(),
+      }).forEach(([key, value]) => {
+        if (value) outbound[key] = value;
       });
-      delivered = webhookResponse.ok;
-      if (!delivered) console.error("assessment intake failed", webhookResponse.status);
-    } catch {
-      console.error("assessment intake failed");
+
+      try {
+        const webhookResponse = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(INTAKE_SECRET ? { "X-Genesis-Intake-Secret": INTAKE_SECRET } : {}),
+          },
+          body: JSON.stringify(outbound),
+          cache: "no-store",
+        });
+        delivered = webhookResponse.ok;
+        if (!delivered) console.error("assessment intake failed", webhookResponse.status);
+      } catch {
+        console.error("assessment intake failed");
+      }
     }
 
     // The visitor never sees a delivery error. If neither the intake nor the

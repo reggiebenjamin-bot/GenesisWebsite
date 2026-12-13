@@ -109,7 +109,12 @@ export async function POST(request: Request) {
         email,
         phone: String(data.phone),
         company: String(data.company),
-        context: [interest ? `Interest: ${interest}` : "", plan ? `Plan: ${plan}` : "", context]
+        context: [
+          interest ? `Interest: ${interest}` : "",
+          plan ? `Plan: ${plan}` : "",
+          context,
+          notes ? `Notes: ${notes.slice(0, 500)}` : "",
+        ]
           .filter(Boolean)
           .join(" "),
       });

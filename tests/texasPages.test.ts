@@ -23,7 +23,7 @@ test("the Texas landings cover the hub, three use cases and four cities", () => 
     [
       "/texas",
       "/texas/investors",
-      "/texas/lenders",
+      "/texas/funding-offices",
       "/texas/fix-and-flip",
       "/texas/san-antonio",
       "/texas/dfw",

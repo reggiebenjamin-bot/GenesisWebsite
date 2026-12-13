@@ -11,7 +11,7 @@ import { breadcrumbSchema, graph } from "@/lib/schema";
 export const metadata: Metadata = pageMetadata("/leadscout");
 
 const capabilities = [
-  "Hawk keeps every lead in view with a next step",
+  "Hawk shows captured leads and their next steps",
   "Darius works the prospect list you provide",
   "Drafts prepared for a person to approve",
   "Contacted people stay in the pipeline",
@@ -34,7 +34,7 @@ export default function LeadscoutPage() {
             The lead and next step side of Genesis.
           </h1>
           <p className="mx-auto mt-6 max-w-[48ch] text-[1.02rem] leading-relaxed text-ivory/74">
-            Hawk keeps every lead in view with a next step. Darius works the prospect list you
+            Hawk shows captured leads and their next steps. Darius works the prospect list you
             provide, drafts first contact and follow up, and marks who is ready for a person to call.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">

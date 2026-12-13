@@ -5,7 +5,7 @@ import type {
   MiniPlanKey,
 } from "@/lib/commerce/plan-contract";
 
-export type CatalogPublicationState = "draft" | "beta" | "public";
+export type CatalogPublicationState = "draft" | "beta" | "public" | "retired";
 
 export type MiniPlanLimits = MiniNumericLimits & {
   reports: string;
@@ -70,7 +70,7 @@ export type InfrastructurePlan = {
 };
 
 export const MINI_CATALOG_VERSION = "mini-2026-08-27-draft-1";
-export const INFRASTRUCTURE_CATALOG_VERSION = "infrastructure-2026-08-27-public-1";
+export const INFRASTRUCTURE_CATALOG_VERSION = "infrastructure-2026-08-27-retired-1";
 
 /**
  * This catalog is deliberately draft. The prices are a commercial hypothesis
@@ -237,19 +237,24 @@ export const miniPaidPlans: readonly MiniPlan[] = miniCatalog.plans.filter(
   (plan) => plan.slug !== "preview",
 );
 
-export const infrastructureCatalog = {
+/**
+ * Retired. The earlier custom-build catalog is no longer public and carries no
+ * prices. The three keys stay for the future FastAPI/OpenAPI contract and for
+ * the consultation form's legacy slug compatibility, but nothing here is
+ * rendered or priced on the live site; the approved Levels in offers.ts are the
+ * only public managed pricing.
+ */
+export const retiredInfrastructureCatalog = {
   version: INFRASTRUCTURE_CATALOG_VERSION,
-  publicationState: "public" as const,
+  publicationState: "retired" as const,
   plans: [
     {
       key: "infrastructure.foundation",
       slug: "foundation",
       name: "Foundation",
       price: {
-        kind: "starting_at",
-        display: "$1,500",
-        cadence: "one-time",
-        amountCents: 150_000,
+        kind: "scoped",
+        cadence: "Scoped after consultation",
       },
       audience: "A real estate, lending, or acquisitions operation establishing a dependable business foundation.",
       features: [
@@ -265,15 +270,13 @@ export const infrastructureCatalog = {
       slug: "growth",
       name: "Growth",
       price: {
-        kind: "starting_at",
-        display: "$5,000",
-        cadence: "one-time",
-        amountCents: 500_000,
+        kind: "scoped",
+        cadence: "Scoped after consultation",
       },
       audience: "A growing organization ready to connect its data, workflows, and teams.",
       features: [
         "Everything in Foundation",
-        "Applied-AI workflow implementation",
+        "AI drafting and follow-up inside your workflows",
         "Data synthesis across key systems",
         "Genesis CRM when needed",
         "Deeper integrations and adoption support",
@@ -345,7 +348,7 @@ export function getMiniCatalogDisplayMode(): MiniCatalogDisplayMode {
 }
 
 const infrastructurePlanSlugs = new Set<string>(
-  infrastructureCatalog.plans.map((plan) => plan.slug),
+  retiredInfrastructureCatalog.plans.map((plan) => plan.slug),
 );
 
 export function isInfrastructurePlanSlug(

@@ -48,6 +48,19 @@ const nextConfig: NextConfig = {
       { source: "/mini/:path*", destination: "/pricing", statusCode: 301 },
       { source: "/tools", destination: "/pricing", statusCode: 301 },
       { source: "/tools/:path*", destination: "/pricing", statusCode: 301 },
+      /* Pages renamed to drop broker/lender wording from the URL. Permanent so
+         search engines and old links follow the neutral slugs. */
+      { source: "/texas/lenders", destination: "/texas/funding-offices", statusCode: 301 },
+      {
+        source: "/blog/real-estate-brokerage-domain-ownership-expiration",
+        destination: "/blog/real-estate-office-domain-ownership-expiration",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/brokerage-client-data-security",
+        destination: "/blog/real-estate-client-data-security",
+        statusCode: 301,
+      },
       /*
        * The Genesis Ministry demo is static files whose links are relative,
        * so a folder address (typed, or trimmed from a shared link) is sent to

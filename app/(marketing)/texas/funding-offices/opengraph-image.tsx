@@ -1,7 +1,7 @@
 import { ogCard, ogSize } from "@/components/seo/ogCard";
 import { texasLanding } from "@/lib/texasPages";
 
-const page = texasLanding("/texas/lenders");
+const page = texasLanding("/texas/funding-offices");
 
 export const alt = page.title;
 export const size = ogSize;
