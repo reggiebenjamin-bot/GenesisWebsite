@@ -121,8 +121,11 @@ export function MinistryHero() {
             {ministryHero.lede}
           </p>
           <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <ConsultationButton href={ministryHero.primary.href}>{ministryHero.primary.label}</ConsultationButton>
-            <Link href={ministryHero.secondary.href} className={demoActionDark}><span>{ministryHero.secondary.label}</span></Link>
+            {/* Lead with the free church check: it is a genuine check (send your
+                site, get a written review), so it, not the consultation, is the
+                hero's filled call to action. */}
+            <ConsultationButton href={ministryHero.secondary.href}>{ministryHero.secondary.label}</ConsultationButton>
+            <Link href={ministryHero.primary.href} className={demoActionDark}><span>{ministryHero.primary.label}</span></Link>
           </div>
         </div>
 
@@ -608,8 +611,8 @@ export function MinistryClose() {
       actions={
         /* Stacked to one width on phones, side by side from there up. */
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
-          <ConsultationButton href={ministryClose.primary.href}>{ministryClose.primary.label}</ConsultationButton>
-          <Link href={ministryHero.secondary.href} className={demoActionDark}><span>{ministryHero.secondary.label}</span></Link>
+          <ConsultationButton href={ministryClose.secondary.href}>{ministryClose.secondary.label}</ConsultationButton>
+          <Link href={ministryClose.primary.href} className={demoActionDark}><span>{ministryClose.primary.label}</span></Link>
         </div>
       }
       footnote={<p>{ministryClose.footnote}</p>}

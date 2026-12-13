@@ -4,9 +4,9 @@ import { HawkInActionPlayer } from "@/components/home/HawkInActionPlayer";
 import { FUNDING_LINE } from "@/lib/legal";
 
 const beats = [
-  { label: "Draft", body: "Genesis drafts new outreach. A draft never goes out on its own." },
-  { label: "Read", body: "You read it first, and change what is wrong." },
-  { label: "Send", body: "Then you approve it, and it sends in your name." },
+  { label: "Routine replies", body: "Answering a common question or confirming a booked time follows rules you set, so a caller hears back right away." },
+  { label: "New outreach", body: "A first message to a customer is drafted and held. It does not send until a person approves it." },
+  { label: "You approve", body: "You read the draft, change what is wrong, and approve it. Then it sends in your name." },
 ];
 
 /**
@@ -28,7 +28,7 @@ export function HawkInAction() {
       <SectionIntro
         layout="center"
         eyebrow="See Genesis at work"
-        title="Never send what you haven't read."
+        title="New outreach waits for you. Routine replies follow your rules."
         titleId="hawk-in-action-title"
       />
 

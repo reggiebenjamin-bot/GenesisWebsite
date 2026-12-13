@@ -159,4 +159,14 @@ test("the demo component ships the accessible interactive affordances", () => {
   assert.match(source, /useReducedMotion/);
   assert.match(source, /aria-live="polite"/);
   assert.match(source, /restoreFocus/);
+
+  /* Arrow keys inside the draft textarea or any input move the cursor and do
+     not bubble up to change the step. */
+  assert.match(source, /tagName === "TEXTAREA"/);
+  assert.match(source, /isContentEditable/);
+
+  /* The active employee is scrolled into view, scrolling the rail itself (not
+     the page) as the steps change, so later employees are reachable on a phone. */
+  assert.match(source, /railRef/);
+  assert.match(source, /scrollBy/);
 });

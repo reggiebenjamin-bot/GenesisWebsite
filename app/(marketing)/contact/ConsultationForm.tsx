@@ -62,6 +62,9 @@ export function ConsultationForm({
   const context = useRef<Record<string, string>>({});
   const submittedRef = useRef(false);
   const successRef = useRef<HTMLDivElement>(null);
+  /* One stable id for this submission, so a safe retry after a transport
+     failure carries the same key and the server cannot double create. */
+  const [submissionId] = useState(() => crypto.randomUUID());
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -94,6 +97,7 @@ export function ConsultationForm({
     const payload: Record<string, FormDataEntryValue> = {
       ...Object.fromEntries(new FormData(form).entries()),
       ...context.current,
+      submission_id: submissionId,
     };
     /* The Website Check's address also leads the notes, so whoever reads the
        request sees it first, whatever the receiving system does with extra fields. */

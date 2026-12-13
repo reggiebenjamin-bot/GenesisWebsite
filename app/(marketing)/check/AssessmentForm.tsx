@@ -19,7 +19,7 @@ import { contact } from "@/lib/content";
 import { pricingPathForPersona } from "@/lib/editionPlans";
 import { cn } from "@/lib/utils";
 
-type Status = "idle" | "submitting" | "error" | "done";
+type Status = "idle" | "submitting" | "done";
 
 const CONTACT_STEP = assessmentSteps.length;
 const TOTAL = CONTACT_STEP + 1;
@@ -155,6 +155,15 @@ export function AssessmentForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [showRequired, setShowRequired] = useState(false);
   const [fallbackHref, setFallbackHref] = useState(`mailto:${contact.email}`);
+  /* The snapshot is computed on the device, so it is shown even when the
+     submission could not be sent. This flag drives a non-blocking notice and a
+     safe retry; it never turns a failed send into a false success. */
+  const [deliveryFailed, setDeliveryFailed] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  /* One stable id for this submission, reused on retry so the server cannot
+     double create. */
+  const [submissionId] = useState(() => crypto.randomUUID());
+  const payloadRef = useRef<Record<string, unknown> | null>(null);
   const startedRef = useRef(false);
   /* Focus follows the visitor; it does not steal the page on load. The first
      render leaves focus where it is so the skip link and hero stay reachable. */
@@ -235,7 +244,9 @@ export function AssessmentForm() {
       consultation_requested: Boolean(entries.consultation_requested),
       assessment_result_categories: findings.map((finding) => finding.title).join(", "),
       ...context.current,
+      submission_id: submissionId,
     };
+    payloadRef.current = payload;
 
     /* Composed first, so a network failure still leaves them a way to reach
        us that carries everything they just typed. */
@@ -256,19 +267,36 @@ export function AssessmentForm() {
     );
 
     setStatus("submitting");
+    const delivered = await deliver(payload);
+    /* The visitor has completed the check and will see the snapshot either way. */
+    track("assessment_completed", { findings: findings.length });
+    if (delivered) track("assessment_lead_captured");
+    setDeliveryFailed(!delivered);
+    setStatus("done");
+  }
+
+  /** Posts the completed assessment. Never throws; returns whether it was accepted. */
+  async function deliver(payload: Record<string, unknown>): Promise<boolean> {
     try {
       const response = await fetch("/api/assessment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!response.ok) throw new Error("Unable to submit.");
-      track("assessment_completed", { findings: findings.length });
-      track("assessment_lead_captured");
-      setStatus("done");
+      return response.ok;
     } catch {
-      setStatus("error");
+      return false;
     }
+  }
+
+  /** A safe retry of the same submission; the stable id keeps it from double creating. */
+  async function retrySend() {
+    if (!payloadRef.current || retrying) return;
+    setRetrying(true);
+    const delivered = await deliver(payloadRef.current);
+    if (delivered) track("assessment_lead_captured");
+    setDeliveryFailed(!delivered);
+    setRetrying(false);
   }
 
   if (status === "done") {
@@ -278,6 +306,10 @@ export function AssessmentForm() {
         findings={findings}
         resultRef={resultRef}
         pricingHref={pricingPathForPersona(persona)}
+        deliveryFailed={deliveryFailed}
+        retrying={retrying}
+        onRetry={retrySend}
+        fallbackHref={fallbackHref}
       />
     );
   }
@@ -410,17 +442,8 @@ export function AssessmentForm() {
             className="absolute left-[-9999px] h-px w-px opacity-0"
           />
 
-          {status === "error" ? (
-            <div role="alert" className="border border-gold-dark/40 bg-gold-light/12 p-5 text-[0.92rem]">
-              <p>
-                We could not send your answers. Please email {contact.email} or call{" "}
-                {contact.phoneDisplay}.
-              </p>
-              <a href={fallbackHref} className="mt-2 inline-block border-b border-ink/30">
-                Open email fallback
-              </a>
-            </div>
-          ) : null}
+          {/* A failed send no longer blocks the result: the snapshot is shown
+              either way, with a retry and an email fallback in the Results view. */}
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line-light pt-6">
             <button
@@ -449,15 +472,44 @@ function Results({
   findings,
   resultRef,
   pricingHref,
+  deliveryFailed,
+  retrying,
+  onRetry,
+  fallbackHref,
 }: {
   findings: readonly { id: string; title: string; body: string }[];
   resultRef: React.RefObject<HTMLDivElement | null>;
   pricingHref: string;
+  deliveryFailed: boolean;
+  retrying: boolean;
+  onRetry: () => void;
+  fallbackHref: string;
 }) {
   const { results } = assessmentCopy;
 
   return (
     <div ref={resultRef} tabIndex={-1} role="status" className="mx-auto max-w-[56rem]">
+      {deliveryFailed ? (
+        <div role="alert" className="mb-4 border border-gold-dark/40 bg-gold-light/12 p-5 text-[0.92rem]">
+          <p>
+            Here is your snapshot. We could not save your answers yet, so no one at Genesis has
+            them. You can try again, or email {contact.email} or call {contact.phoneDisplay}.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={onRetry}
+              disabled={retrying}
+              className="inline-flex min-h-11 items-center gap-2 border-b border-ink/40 font-bold transition-colors duration-200 hover:text-gold-dark disabled:opacity-60"
+            >
+              {retrying ? "Sending…" : "Try again"}
+            </button>
+            <a href={fallbackHref} className="inline-flex min-h-11 items-center border-b border-ink/30">
+              Email it to us instead
+            </a>
+          </div>
+        </div>
+      ) : null}
       <Card>
         <Eyebrow>{results.eyebrow}</Eyebrow>
         <p className="mt-4 max-w-[60ch] text-[1.05rem] leading-relaxed">

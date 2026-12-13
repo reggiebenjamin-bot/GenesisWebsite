@@ -122,7 +122,7 @@ export const ministryHero = {
 export const ministryTeamNote = {
   eyebrow: "The same Genesis team",
   title: "Hope is your front desk online.",
-  body: "Genesis Ministry runs on the same team of AI employees as the rest of Genesis. Hope greets guests on your website and answers from the facts you approve. Behind it, the team sets the next step, drafts the welcome and lines up the care, and a person on your staff approves every note before it goes out.",
+  body: "Genesis Ministry runs on the same team of AI employees as the rest of Genesis. Hope is the church's name for Ava, your front desk: she greets guests on your website and answers from the facts you approve. Behind her, Hawk sets the next step, Darius drafts the welcome and Susan lines up the care, and a person on your staff approves every note before it goes out.",
 } as const;
 
 export type MinistryPackageItem = {
@@ -142,7 +142,7 @@ export const ministryPackage = {
       no: "01",
       title: "A website in your own look",
       body: "One of four looks, filled with your times, your address, your ministries and your photos. Built for the phone first, because that is where a guest finds you.",
-      points: ["One of four looks", "Your content and photos", "Clear on every phone"],
+      points: ["One of four looks", "Your content and photos", "Built for the phone first"],
     },
     {
       no: "02",

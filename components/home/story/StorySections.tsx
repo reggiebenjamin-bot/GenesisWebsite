@@ -69,12 +69,12 @@ export function StoryOpening() {
       <Sheet surface="paper" rise aria-labelledby="story-os-title" className="site-section">
         <SectionIntro
           layout="split"
-          eyebrow="Chapter three. Genesis OS"
-          title="One platform. A chapter for every kind of business."
+          eyebrow="Chapter three. Your AI team, your way of working"
+          title="Genesis, your AI team. A chapter for every kind of business."
           titleId="story-os-title"
           aside={
             <p className="max-w-[44ch] text-[0.95rem] leading-relaxed text-muted-dark">
-              Genesis OS connects your calls, inbox, CRM, calendar and pipeline, with AI employees working inside it. Choose the edition built for you.
+              The same team of AI employees works inside your calls, inbox, CRM, calendar and pipeline. Each edition below sets it up for how your kind of business runs. Choose the one built for you.
             </p>
           }
         />

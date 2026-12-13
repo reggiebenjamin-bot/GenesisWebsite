@@ -1,8 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { mirrorToGenesis } from "@/lib/genesis-lead";
 import { sendLeadBackupAlert } from "@/lib/leadAlert";
-import { persistLeadDurably } from "@/lib/leadStore";
+import { leadStoreConfigured, persistLeadDurably, submissionId } from "@/lib/leadStore";
 import { MINISTRY_OPERATION_TYPE, ministryContact } from "@/lib/ministryPage";
 import { managedPlans } from "@/lib/offers";
 
@@ -81,32 +80,6 @@ export async function POST(request: Request) {
     const src =
       operationType === MINISTRY_OPERATION_TYPE ? "geai.us:ministry" : "geai.us:consultation";
 
-    // Genesis is the primary destination and feeds Reginald's speed to lead
-    // alert. The GoHighLevel webhook has been removed.
-    const mirrored = await mirrorToGenesis(
-      {
-        name: String(data.name),
-        phone: String(data.phone),
-        email,
-        company: String(data.company),
-        message: [
-          notes,
-          interest ? `Interest: ${interest}` : "",
-          plan ? `Plan: ${plan}` : "",
-          context,
-        ]
-          .filter(Boolean)
-          .join("\n"),
-        want: "other",
-      },
-      src,
-    );
-
-    // If Genesis did not accept the lead, persist it durably, then post a
-    // Teams backup, so a valid submission is never dropped. The visitor is only
-    // told it worked once something has actually captured the lead; otherwise
-    // they see an error and can retry or email, rather than losing it behind an
-    // {ok:true}.
     const contextLine = [
       interest ? `Interest: ${interest}` : "",
       plan ? `Plan: ${plan}` : "",
@@ -116,34 +89,70 @@ export async function POST(request: Request) {
       .filter(Boolean)
       .join(" ");
 
-    let captured = mirrored;
-    if (!captured) {
-      captured = await persistLeadDurably({
-        id: randomUUID(),
-        source: src,
-        name: String(data.name),
-        email,
-        phone: String(data.phone),
-        company: String(data.company),
-        details: contextLine,
-      });
+    // One idempotency key for the whole submission, taken from the client when
+    // it sends one, so a retry after a transport failure reuses the same key
+    // and cannot double create the lead.
+    const id = submissionId(data.submission_id);
+    const stored = {
+      id,
+      source: src,
+      name: String(data.name),
+      email,
+      phone: String(data.phone),
+      company: String(data.company),
+      details: contextLine,
+    };
+
+    // The Genesis mirror feeds Reginald's speed to lead alert. The GoHighLevel
+    // webhook has been removed.
+    const mirror = () =>
+      mirrorToGenesis(
+        {
+          name: String(data.name),
+          phone: String(data.phone),
+          email,
+          company: String(data.company),
+          message: [notes, interest ? `Interest: ${interest}` : "", plan ? `Plan: ${plan}` : "", context]
+            .filter(Boolean)
+            .join("\n"),
+          want: "other",
+        },
+        src,
+      );
+
+    // Capture the validated submission in the durable queue first, before any
+    // downstream call that could stall or fail. Once it is captured, the
+    // visitor is acknowledged and the speed to lead alert runs without holding
+    // them open; it reuses the submission id, so it cannot double create.
+    let captured = false;
+    if (leadStoreConfigured()) captured = await persistLeadDurably(stored);
+
+    if (captured) {
+      void mirror();
+    } else {
+      // No durable store took it: deliver to the Genesis mirror synchronously,
+      // then fall back to a Teams backup. The visitor is told it worked only
+      // once something has actually captured the lead, never behind a false
+      // {ok:true}.
+      captured = await mirror();
+      if (!captured) {
+        captured = await sendLeadBackupAlert({
+          source: src,
+          name: String(data.name),
+          email,
+          phone: String(data.phone),
+          company: String(data.company),
+          context: contextLine,
+        });
+      }
     }
+
     if (!captured) {
-      captured = await sendLeadBackupAlert({
-        source: src,
-        name: String(data.name),
-        email,
-        phone: String(data.phone),
-        company: String(data.company),
-        context: contextLine,
-      });
-    }
-    if (!captured) {
-      console.error("Consultation lead not delivered: Genesis mirror, durable store and Teams backup all failed");
+      console.error("Consultation lead not delivered: durable store, Genesis mirror and Teams backup all failed");
       return NextResponse.json({ error: "Unable to capture submission" }, { status: 503 });
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, id });
   } catch {
     return NextResponse.json({ error: "Unable to process request" }, { status: 500 });
   }

@@ -124,10 +124,10 @@ export const genesisPositioning = {
   /** The core belief, and the Custom Infrastructure hero's headline. */
   belief: "Texas service businesses lose work in the gap between the call and the follow up.",
   summary:
-    "Genesis gives service businesses, real estate teams and funding offices a team of AI employees that answers the phone, follows up on leads, books the work, and keeps the office moving.",
+    "Genesis is your AI team. It answers the phone, follows up on leads, books the work, and keeps the office moving for service businesses, real estate teams and funding offices.",
   /** The brand in one sentence: the footer, and the organization record. */
   brandDescription:
-    "Genesis gives service businesses, real estate teams and funding offices a team of AI employees that answers the phone, follows up on leads, books the work, and keeps the office moving.",
+    "Genesis is your AI team. It answers the phone, follows up on leads, books the work, and keeps the office moving for service businesses, real estate teams and funding offices.",
   domains: [
     "Communication",
     "Sales",
@@ -637,13 +637,13 @@ export const managedPlans: readonly ManagedPlan[] = [
     setupUsd: 500,
     setupDisplay: "$500",
     setupLine: "plus $500 setup",
-    scope: "A focused start inside one part of the operation.",
+    scope: "Calls answered from approved info, missed calls texted back, and quotes followed up for one owner.",
     ladder: "Genesis assists the operator.",
-    automationLevel: "Answering and follow up for one owner.",
+    automationLevel: "New leads answered and quotes followed up for one inbox.",
     points: ["Answering and follow up", "One owner per step"],
     summary:
-      "For an operator or small team putting the daily answering and follow up on a steady footing.",
-    fit: "For an operator starting with answering, follow up, and scheduling in one place.",
+      "For one owner putting the daily answering, missed call text back, and quote follow up on a steady footing.",
+    fit: "For one owner who wants answering, missed call text back, and follow up in one place.",
     ...undefinedEntitlements,
   },
   {
@@ -658,13 +658,13 @@ export const managedPlans: readonly ManagedPlan[] = [
     setupUsd: 1500,
     setupDisplay: "$1,500",
     setupLine: "plus $1,500 setup",
-    scope: "Connected work across the team.",
+    scope: "Adds appointment confirmations and review requests, with follow up and handoffs tracked for up to 5 people.",
     ladder: "Genesis connects and assists the team.",
-    automationLevel: "Follow up and handoffs across the team.",
-    points: ["Connected team workflows", "Follow up that runs"],
+    automationLevel: "Follow up and handoffs tracked across up to 5 people and the tools they use.",
+    points: ["Follow up across the team", "A clear owner per step"],
     summary:
-      "For a team where answering, follow up, and handoffs cross several people and systems.",
-    fit: "For a team that wants follow up and handoffs tracked across several people and systems.",
+      "For a team of up to 5 whose follow up and handoffs cross several people and the tools they already use.",
+    fit: "For a team of up to 5 that wants follow up and handoffs tracked, not left to memory.",
     ...undefinedEntitlements,
   },
   {
@@ -679,14 +679,14 @@ export const managedPlans: readonly ManagedPlan[] = [
     setupUsd: 10000,
     setupDisplay: "$10,000",
     setupLine: "plus $10,000 setup",
-    scope: "Genesis runs work across the whole operation.",
+    scope: "Adds scheduling and reporting across teams, with deeper connections into your systems, for up to 25 people.",
     ladder: "Genesis runs the operation across teams.",
     automationLevel:
-      "Answering, follow up, and scheduling across teams, with deeper system connections.",
+      "Answering, follow up, and scheduling across teams of up to 25, with deeper system connections.",
     points: ["Work across your teams", "Deeper system connections"],
     summary:
-      "For a business that wants Genesis answering, following up, and scheduling across teams and connected systems.",
-    fit: "For a business running answering, follow up, and scheduling across the whole operation.",
+      "For a business of up to 25 that wants Genesis answering, following up, and scheduling across teams and connected systems.",
+    fit: "For a business running answering, follow up, and scheduling across teams of up to 25.",
     ...undefinedEntitlements,
   },
 ];

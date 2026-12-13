@@ -44,13 +44,15 @@ export default function Home() {
 
       <HawkHero />
 
-      <HawkInAction />
-
+      {/* The strongest hands-on evidence comes first: the visitor works a real
+          missed call before the film or the approval explanation. */}
       <DemoSection
         scenarioId="home"
         eyebrow="Try the demo"
         title="A missed call at 7 PM, worked by the morning."
       />
+
+      <HawkInAction />
 
       <StoryOpening />
       <StoryTeamDay />

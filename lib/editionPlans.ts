@@ -148,6 +148,9 @@ export function pricingPathForPersona(persona: string | undefined): string {
     case "Brokerage":
     case "Investor / Acquisitions":
       return editionPricing.real_estate.pricingPath;
+    case "Church / ministry":
+      /* A church sees the Genesis Ministry plans, not the business levels. */
+      return "/ministry#levels";
     default:
       return "/pricing";
   }

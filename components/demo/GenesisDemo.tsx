@@ -78,6 +78,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
 
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLOListElement>(null);
   const inView = useInViewOnce(rootRef, 0.4);
   const reduced = useReducedMotion();
 
@@ -122,6 +123,19 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
   useEffect(() => {
     if (finished) setPlaying(false);
   }, [finished]);
+
+  /* Keep the active employee in view as the steps change, scrolling the rail
+     itself rather than the page, so later employees do not sit off screen on a
+     narrow phone. */
+  useEffect(() => {
+    const rail = railRef.current;
+    const active = rail?.children[index] as HTMLElement | undefined;
+    if (!rail || !active) return;
+    const railRect = rail.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    const delta = activeRect.left - railRect.left - (rail.clientWidth - active.clientWidth) / 2;
+    rail.scrollBy({ left: delta, behavior: reduced ? "auto" : "smooth" });
+  }, [index, reduced]);
 
   /* Announce the new step, and move focus to the stage when approval removes
      its button so a keyboard visitor is not stranded on nothing. */
@@ -211,6 +225,18 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
   }, [takeControl]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
+    /* Arrow keys inside the draft textarea, or any input, move the cursor; they
+       must not bubble up and change the demo step. */
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "TEXTAREA" ||
+        target.tagName === "INPUT" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
     if (event.key === "ArrowRight") {
       event.preventDefault();
       goTo(index + 1);
@@ -238,14 +264,6 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
       aria-label={`Interactive Genesis demo: ${scenario.label}`}
       className={cn("mx-auto w-full max-w-[52rem]", className)}
       onKeyDown={onKeyDown}
-      /* Pause while the pointer rests here or focus is inside, so a visitor is
-         never read over or scrolled past mid read. */
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
-      }}
     >
       <p className="sr-only" aria-live="polite" role="status">
         {announcement}
@@ -265,9 +283,21 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
             </span>
           </div>
 
+          {/* The reading area pauses on hover and on keyboard focus so a visitor
+              is never read over mid read. The playback controls below sit
+              outside it, so focusing or clicking Play is an explicit act that
+              starts playback rather than being held paused by its own focus. */}
+          <div
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocusCapture={() => setPaused(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+            }}
+          >
           {/* persona rail: each step keeps a readable width and the row scrolls
               sideways on a narrow phone rather than squeezing the labels. */}
-          <ol className="flex gap-1.5 overflow-x-auto border-b border-line-light px-3 py-3" aria-label="Demo steps">
+          <ol ref={railRef} className="flex gap-1.5 overflow-x-auto border-b border-line-light px-3 py-3" aria-label="Demo steps">
             {steps.map((railStep, railIndex) => {
               const done = railIndex < index || (railStep.approve ? approved && railIndex <= index : false);
               const current = railIndex === index;
@@ -297,7 +327,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                         <span
                           aria-hidden="true"
                           className={cn(
-                            "font-display text-[0.66rem] font-semibold tabular-nums",
+                            "font-display text-[0.72rem] font-semibold tabular-nums",
                             current ? "text-gold-light" : "text-muted-dark",
                           )}
                         >
@@ -310,7 +340,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                     </span>
                     <span
                       className={cn(
-                        "text-[0.68rem] tracking-[0.04em] uppercase",
+                        "text-[0.72rem] tracking-[0.04em] uppercase",
                         current ? "text-ivory/75" : "text-muted-dark",
                       )}
                     >
@@ -337,7 +367,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               <div className="min-w-0">
                 <p className="text-[0.95rem] font-semibold tracking-[-0.01em]">
                   {actorName[step.actor]}
-                  <span className="ml-2 font-display text-[0.68rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
+                  <span className="ml-2 font-display text-[0.72rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
                     {step.action}
                   </span>
                 </p>
@@ -361,6 +391,7 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                 onToggleChecklist={toggleChecklist}
               />
             </div>
+          </div>
           </div>
 
           {/* controls */}
@@ -510,7 +541,7 @@ function ThreadArtifact({
 }) {
   return (
     <div className="rounded-[8px] border border-line-light bg-white p-4">
-      <p className="font-display text-[0.68rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+      <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
         {artifact.channel}
       </p>
       <div className="mt-3 grid gap-2.5">
@@ -529,7 +560,7 @@ function ThreadArtifact({
             >
               {message.text}
             </div>
-            <span className="mt-1 text-[0.68rem] text-muted-dark">
+            <span className="mt-1 text-[0.72rem] text-muted-dark">
               {message.name}
               {message.time ? ` · ${message.time}` : ""}
             </span>
@@ -538,7 +569,7 @@ function ThreadArtifact({
       </div>
       {artifact.offer ? (
         <div className="mt-4 border-t border-line-light pt-3">
-          <p className="font-display text-[0.66rem] font-semibold tracking-[0.14em] text-gold-dark uppercase">
+          <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-gold-dark uppercase">
             {artifact.offer.label}
           </p>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={artifact.offer.label}>
@@ -582,7 +613,7 @@ function TaskArtifact({
   return (
     <div className="rounded-[8px] border border-line-light bg-white p-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="font-display text-[0.68rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+        <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
           Task card
         </p>
         <span className="rounded-full border border-gold/50 bg-gold/10 px-2.5 py-0.5 text-[0.7rem] font-semibold text-gold-dark">
@@ -592,11 +623,11 @@ function TaskArtifact({
       <p className="mt-2.5 text-[0.98rem] leading-snug font-medium tracking-[-0.01em]">{artifact.title}</p>
       <dl className="mt-3 grid grid-cols-2 gap-2 text-[0.82rem]">
         <div className="rounded-[6px] border border-line-light bg-paper px-3 py-2">
-          <dt className="text-[0.68rem] tracking-[0.1em] text-muted-dark uppercase">Owner</dt>
+          <dt className="text-[0.72rem] tracking-[0.1em] text-muted-dark uppercase">Owner</dt>
           <dd className="mt-0.5 font-medium">{artifact.owner}</dd>
         </div>
         <div className="rounded-[6px] border border-line-light bg-paper px-3 py-2">
-          <dt className="text-[0.68rem] tracking-[0.1em] text-muted-dark uppercase">Due</dt>
+          <dt className="text-[0.72rem] tracking-[0.1em] text-muted-dark uppercase">Due</dt>
           <dd className="mt-0.5 font-medium">{artifact.due}</dd>
         </div>
       </dl>
@@ -654,7 +685,7 @@ function DraftArtifact({
   return (
     <div className="rounded-[8px] border border-line-light bg-white p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-display text-[0.68rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+        <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
           Draft · {artifact.channel}
         </p>
         {approveStep && approved ? (
@@ -682,7 +713,7 @@ function DraftArtifact({
       </div>
       {editable ? (
         <label className="mt-3 block">
-          <span className="font-display text-[0.66rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
+          <span className="font-display text-[0.72rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
             Edit the draft
           </span>
           <textarea
@@ -722,7 +753,7 @@ const stageDot: Record<"done" | "current" | "todo", string> = {
 function PipelineArtifact({ artifact }: { artifact: ArtifactOf<"pipeline"> }) {
   return (
     <div className="rounded-[8px] border border-line-light bg-white p-4">
-      <p className="font-display text-[0.68rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+      <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
         Pipeline card
       </p>
       <div className="mt-2.5 rounded-[6px] border border-line-light bg-paper px-3.5 py-3">
@@ -750,7 +781,7 @@ function PipelineArtifact({ artifact }: { artifact: ArtifactOf<"pipeline"> }) {
             >
               {stage.label}
               {stage.state === "current" ? (
-                <span className="ml-2 font-display text-[0.64rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
+                <span className="ml-2 font-display text-[0.7rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
                   now
                 </span>
               ) : null}
@@ -770,13 +801,13 @@ function PipelineArtifact({ artifact }: { artifact: ArtifactOf<"pipeline"> }) {
 function BoardArtifact({ artifact }: { artifact: ArtifactOf<"board"> }) {
   return (
     <div className="rounded-[8px] border border-line-light bg-white p-4">
-      <p className="font-display text-[0.68rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
+      <p className="font-display text-[0.72rem] font-semibold tracking-[0.14em] text-muted-dark uppercase">
         Live deal board
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {artifact.lanes.map((lane) => (
           <div key={lane.name} className="rounded-[6px] border border-line-light bg-paper p-3">
-            <p className="font-display text-[0.66rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
+            <p className="font-display text-[0.72rem] font-semibold tracking-[0.12em] text-gold-dark uppercase">
               {lane.name}
             </p>
             <ul className="mt-2 grid gap-2">

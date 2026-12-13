@@ -13,6 +13,19 @@
  * No path aliases in this file: tests import it directly under Node.
  */
 
+import { randomUUID } from "node:crypto";
+
+/**
+ * A stable idempotency key for a submission: reuse the one the client sent, so
+ * a retry of the same submission carries the same key and cannot double create
+ * downstream. Mint a fresh one only when the client did not send a usable id.
+ */
+export function submissionId(value: unknown): string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(value.trim())
+    ? value.trim()
+    : randomUUID();
+}
+
 export type StoredLead = {
   /** Idempotency key, stable across a client retry of the same submission. */
   id: string;

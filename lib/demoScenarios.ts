@@ -758,7 +758,7 @@ const ministry: DemoScenario = {
     {
       actor: "ava",
       action: "Welcomes the guest",
-      caption: "Hope greets guests on your website; here the front desk replies from the facts your church approved and offers a time to connect. This routine reply follows the rules you set.",
+      caption: "Hope, the church's name for Ava at your front desk, greets guests on your website and replies from the facts your church approved, offering a time to connect. This routine reply follows the rules you set.",
       artifact: {
         kind: "thread",
         channel: "Text message",

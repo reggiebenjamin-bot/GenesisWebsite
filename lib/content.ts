@@ -274,7 +274,7 @@ export const pricingFaqs = [
   {
     question: "What changes between the managed levels?",
     answer:
-      "The implementation becomes broader across workflows, integrations, people, automation, and the level of support required to run the system.",
+      "Each level covers more people and more of the work: Level 01 is one owner, Level 02 adds appointment confirmations and review requests for up to 5 people, and Level 03 adds scheduling and reporting across teams of up to 25 with deeper system connections.",
   },
   {
     question: "Are third-party software costs included?",
@@ -314,7 +314,7 @@ export const productPillars: ProductPillar[] = [
     figure: "0.3",
     title: "Run as a managed service",
     description:
-      "The system is monitored, maintained, and refined by Genesis, so keeping it useful never becomes the operator’s job.",
+      "When ongoing management is included, Genesis monitors the system, applies updates and fixes, and refines the workflows as the business changes. You keep ownership of your accounts and content and the final say on what goes out.",
   },
 ];
 

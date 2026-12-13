@@ -58,7 +58,10 @@ const bottomLinks = [
 export function Footer() {
   return (
     <footer className="border-t border-line-dark bg-ink pt-20 pb-6 text-ivory">
-      <div className="shell grid gap-x-[clamp(32px,5vw,80px)] gap-y-12 pb-[70px] sm:grid-cols-2 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
+      {/* On phones the link groups sit two across rather than one tall stack,
+          so the full sitemap does not dominate a short page like /check. The
+          brand spans both columns; every link keeps a 44px tap target. */}
+      <div className="shell grid grid-cols-2 gap-x-[clamp(20px,5vw,80px)] gap-y-12 pb-[70px] lg:grid-cols-[1.6fr_repeat(4,1fr)]">
         <div className="max-lg:col-span-full">
           <Logo light />
           <p className="mt-6 font-display text-[0.75rem] leading-[1.5] tracking-[0.16em] text-gold uppercase">

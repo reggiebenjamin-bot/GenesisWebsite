@@ -48,6 +48,7 @@ export const assessmentSteps: readonly Step[] = [
             "Funding office",
             "Investor / Acquisitions",
             "Developer",
+            "Church / ministry",
             "Other",
           ),
         ],

@@ -73,8 +73,9 @@ export default function PricingPage() {
           </h1>
           <div className="mt-5 grid max-w-[58ch] gap-3 text-[1.02rem] text-muted-dark md:text-[1.08rem]">
             <p>
-              Genesis Managed AI connects the systems, people, data, communication, and workflows
-              across the business. Choose the level that matches the scope of the operation.
+              Genesis is your AI team: it answers the phone, follows up on leads, and keeps the
+              work moving. Each level below is how much of that work Genesis manages for you.
+              Choose the one that matches the size of the operation.
             </p>
           </div>
         </div>
