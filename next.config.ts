@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      /* The assessment is now the free business check at /check. Permanent so
+         search engines and old links follow it, and UTM params carry through. */
+      { source: "/assessment", destination: "/check", statusCode: 301 },
       /* Public tool pages are retired. 301 tells search engines the move is permanent. */
       { source: "/mini", destination: "/pricing", statusCode: 301 },
       { source: "/mini/:path*", destination: "/pricing", statusCode: 301 },

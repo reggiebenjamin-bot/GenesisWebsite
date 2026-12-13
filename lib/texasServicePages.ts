@@ -80,7 +80,7 @@ const CITIES = [
 ] as const;
 
 const CTAS = [
-  { label: "Start a consultation", href: "/assessment" },
+  { label: "Get your free business check", href: "/check" },
   { label: "See pricing", href: "/pricing" },
   { label: "See Genesis Business", href: "/business" },
 ] as const;

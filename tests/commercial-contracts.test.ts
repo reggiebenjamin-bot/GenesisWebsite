@@ -38,7 +38,7 @@ test("Mini remains an explicitly provisional catalog", () => {
   );
   assert.deepEqual(
     miniCatalog.plans.map((plan) => plan.priceCentsMonthly),
-    [null, 2_000, 10_000, 20_000],
+    [null, null, null, null],
   );
 });
 

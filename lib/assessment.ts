@@ -38,13 +38,14 @@ export const assessmentSteps: readonly Step[] = [
         kind: "single",
         label: "Which best describes your business?",
         options: [
-          ...choices("Agent / Solo Operator", "Real Estate Team", "Brokerage"),
-          /* Value stays "Lender" so the result still opens the lending pricing path. */
-          { value: "Lender", label: "Financing team" },
           ...choices(
+            "Service business / trades (HVAC and more)",
+            "Agent / Solo Operator",
+            "Real Estate Team",
+            "Real estate office",
+            "Funding office",
             "Investor / Acquisitions",
             "Developer",
-            "Service business / trades (HVAC and more)",
             "Other",
           ),
         ],
@@ -410,33 +411,33 @@ export function reviewAreas(findings: readonly ResultCategory[]): readonly strin
 /* ── the words on the page ───────────────────────────────────────────── */
 
 export const assessmentCopy = {
-  eyebrow: "Free Genesis Infrastructure Assessment",
-  headline: "See where your operation is carrying unnecessary work.",
+  eyebrow: "Free Business Check",
+  headline: "See where your calls and leads are falling through.",
   summary: [
     "Answer a few questions about how leads, deals, communication, documents, and handoffs move through your business.",
     "Genesis will identify where your operation may be relying too heavily on manual coordination, disconnected systems, or people remembering what happens next.",
   ],
-  cta: "Assess My Business",
+  cta: "Get your free business check",
   note: "No purchase required.",
   /** The eighth step. */
   contact: {
-    heading: "Where should we send your assessment?",
-    submit: "Show My Assessment",
+    heading: "Where should we send your business check?",
+    submit: "Show My Business Check",
     consent: "I'd like Genesis to review my results with me.",
   },
   results: {
-    eyebrow: "Genesis Infrastructure Snapshot",
+    eyebrow: "Business Check Snapshot",
     intro:
       "Based on your answers, these are the areas where your operation appears to be carrying the most manual coordination.",
     /** Shown when the answers describe an operation that is already connected. */
     clear:
       "Your answers do not point strongly at any one area. That usually means the operation is holding together well today, and the useful conversation is about what happens as volume grows.",
     caveat:
-      "This is a directional snapshot, not a finalized Genesis architecture.",
+      "This is a directional snapshot, not a finalized plan.",
     ctaHeadline: "Want us to map what should change?",
     ctaBody:
-      "A Genesis Infrastructure Review looks at your assessment with you, understands how the work actually moves today, and identifies where Genesis could create the most useful operating leverage.",
-    ctaPrimary: "Book My Infrastructure Review",
+      "A Genesis review looks at your business check with you, understands how the work actually moves today, and identifies where Genesis could create the most useful operating leverage.",
+    ctaPrimary: "Book a time to review it",
   },
 } as const;
 

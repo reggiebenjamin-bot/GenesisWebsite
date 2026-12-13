@@ -96,7 +96,7 @@ export function InfrastructureMap({ className }: { className?: string }) {
           <div className={styles.core}>
             {/* The margins hold the 44px and 56px slots the old square file used. */}
             <GenesisMark className="mt-1.5 mb-[9px] h-[29px] w-auto sm:mt-[7.5px] sm:mb-[11.5px] sm:h-[37px]" />
-            <span className={styles.coreLabel}>Integrated AI infrastructure</span>
+            <span className={styles.coreLabel}>Integrated AI</span>
           </div>
 
           {after.map((capability, index) => (

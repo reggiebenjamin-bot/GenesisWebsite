@@ -94,28 +94,21 @@ export type CheckoutPlanId = "single" | "duo" | "fleet";
 export type AiEmployeePlan = {
   id: CheckoutPlanId;
   name: string;
-  priceDisplay: string;
-  monthlyPriceUsd: number;
-  cadence: string;
-  /** One-time setup fee, charged once at checkout with the first month. */
-  setupUsd: number;
-  setupDisplay: string;
-  setupLine: string;
   summary: string;
   detail: string;
   action: string;
 };
 
+/*
+ * Retired plans. The legacy monthly and setup prices have been removed; only
+ * the id and name stay so the Stripe webhook, purchase alerts and the welcome
+ * page can still resolve an existing subscriber's plan by id. New buyers check
+ * out at the Genesis Managed AI levels on /pricing.
+ */
 export const aiEmployeePlans: readonly AiEmployeePlan[] = [
   {
     id: "single",
     name: "Single",
-    priceDisplay: "$697",
-    monthlyPriceUsd: 697,
-    cadence: "a month",
-    setupUsd: 500,
-    setupDisplay: "$500",
-    setupLine: "plus $500 setup",
     summary: "One AI employee of your choice, working your pipeline every day.",
     detail: "Choose Hawk, Susan, Darius, or Ava.",
     action: "Choose Single",
@@ -123,12 +116,6 @@ export const aiEmployeePlans: readonly AiEmployeePlan[] = [
   {
     id: "duo",
     name: "Duo",
-    priceDisplay: "$1,497",
-    monthlyPriceUsd: 1497,
-    cadence: "a month",
-    setupUsd: 1000,
-    setupDisplay: "$1,000",
-    setupLine: "plus $1,000 setup",
     summary: "Two AI employees of your choice, working your pipeline every day.",
     detail: "Pair any two, including Ava.",
     action: "Choose Duo",
@@ -136,12 +123,6 @@ export const aiEmployeePlans: readonly AiEmployeePlan[] = [
   {
     id: "fleet",
     name: "Full Fleet",
-    priceDisplay: "$2,997",
-    monthlyPriceUsd: 2997,
-    cadence: "a month",
-    setupUsd: 2000,
-    setupDisplay: "$2,000",
-    setupLine: "plus $2,000 setup",
     summary: "Hawk, Susan, and Darius, working the pipeline together every day.",
     detail: "The lead, the marketing employee, and the sales employee.",
     action: "Choose Full Fleet",
@@ -149,23 +130,14 @@ export const aiEmployeePlans: readonly AiEmployeePlan[] = [
 ];
 
 /*
- * Price fields stay for webhook and historical resolution only. Public pages
- * must not show them. Done For You is offered on /enterprise with no price:
- * "Done For You, scoped on a call".
+ * Done For You is offered on /enterprise with no price: "Done For You, scoped
+ * on a call". The legacy setup and monthly amounts have been removed from code.
  */
 export const aiEmployeesEnterprise = {
   eyebrow: "Enterprise",
   name: "Done For You",
   /** Public title. No price. */
   publicTitle: "Done For You, scoped on a call",
-  /** Kept for webhooks and tests. Never render on marketing pages. */
-  priceLine: "$15,000 setup plus $2,500 a month.",
-  setupDisplay: "$15,000",
-  setupUsd: 15000,
-  setupUnit: "setup",
-  monthlyDisplay: "$2,500",
-  monthlyPriceUsd: 2500,
-  cadence: "a month",
   summary: "Genesis sets the employees up inside the operation and keeps them running.",
   formTitle: "Tell us about the operation.",
   nameLabel: "Name",

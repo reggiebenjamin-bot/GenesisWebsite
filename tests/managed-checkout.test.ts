@@ -22,9 +22,9 @@ test("each managed plan names its approved one-time setup fee", () => {
   assert.deepEqual(
     managedPlans.map((plan) => [plan.name, plan.setupUsd, plan.setupLine]),
     [
-      ["Business Recover", 500, "plus $500 setup"],
-      ["Business Grow", 1500, "plus $1,500 setup"],
-      ["Business Operate", 10000, "plus $10,000 setup"],
+      ["Recover", 500, "plus $500 setup"],
+      ["Grow", 1500, "plus $1,500 setup"],
+      ["Operate", 10000, "plus $10,000 setup"],
     ],
   );
   for (const plan of managedPlans) {
@@ -111,11 +111,11 @@ test("plan ids are guarded and resolve to a name across catalogs", () => {
   assert.equal(isManagedPlanId("managed-750"), true);
   assert.equal(isManagedPlanId("single"), false);
   assert.equal(isManagedPlanId("nope"), false);
-  assert.equal(managedPlanById("managed-1750")?.name, "Business Grow");
+  assert.equal(managedPlanById("managed-1750")?.name, "Grow");
 
   assert.deepEqual(resolvePlan("managed-4500"), {
     id: "managed-4500",
-    name: "Business Operate",
+    name: "Operate",
     kind: "managed",
   });
   assert.deepEqual(resolvePlan("duo"), { id: "duo", name: "Duo", kind: "ai-employees" });

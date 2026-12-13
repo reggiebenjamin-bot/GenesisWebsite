@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 import { mirrorToGenesis } from "@/lib/genesis-lead";
+import { sendLeadBackupAlert } from "@/lib/leadAlert";
 import { MINISTRY_OPERATION_TYPE, ministryContact } from "@/lib/ministryPage";
 import { managedPlans } from "@/lib/offers";
-
-const WEBHOOK_URL =
-  process.env.GENESIS_CONSULTATION_WEBHOOK_URL ||
-  "https://services.leadconnectorhq.com/hooks/xFA4eosJIjIpJqvXZJtS/webhook-trigger/018af955-79ee-4cd6-b2c1-2c43c2025716";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const allowedPlans = new Set<string>([
@@ -20,8 +17,10 @@ const allowedPlans = new Set<string>([
 const allowedRoles = new Set([
   "Owner",
   "Principal",
-  "Broker-Owner",
+  "Loan officer",
   "Founder",
+  // Old values still accepted so existing links keep validating.
+  "Broker-Owner",
   // The church roles the form offers on a Genesis Ministry link.
   ...ministryContact.form.roles,
   "Other",
@@ -35,11 +34,13 @@ const allowedTeamSizes = new Set([
   ...ministryContact.form.staffSizes,
 ]);
 const allowedOperationTypes = new Set([
-  "Brokerage",
+  "Service business / trades",
+  "Real estate office",
   "Private Lending",
   "Acquisitions / Builder",
-  "Service business / trades",
   "Other Property-Driven",
+  // Old values still accepted so existing links keep validating.
+  "Brokerage",
   // Sent by the church version of the form.
   MINISTRY_OPERATION_TYPE,
   "Other",
@@ -74,7 +75,13 @@ export async function POST(request: Request) {
 
     const notes = typeof data.notes === "string" ? data.notes.trim() : "";
     const interest = typeof data.interest === "string" ? data.interest.trim() : "";
-    await mirrorToGenesis(
+    const context = `Role: ${role}. Team: ${teamSize}. Type: ${operationType}.`;
+    const src =
+      operationType === MINISTRY_OPERATION_TYPE ? "geai.us:ministry" : "geai.us:consultation";
+
+    // Genesis is the primary destination and feeds Reginald's speed to lead
+    // alert. The GoHighLevel webhook has been removed.
+    const mirrored = await mirrorToGenesis(
       {
         name: String(data.name),
         phone: String(data.phone),
@@ -84,32 +91,31 @@ export async function POST(request: Request) {
           notes,
           interest ? `Interest: ${interest}` : "",
           plan ? `Plan: ${plan}` : "",
-          `Role: ${role}. Team: ${teamSize}. Type: ${operationType}.`,
+          context,
         ]
           .filter(Boolean)
           .join("\n"),
         want: "other",
       },
-      operationType === MINISTRY_OPERATION_TYPE ? "geai.us:ministry" : "geai.us:consultation",
+      src,
     );
 
-    const outbound = new FormData();
-    Object.entries({
-      ...data,
-      source: "Website Infrastructure Consultation",
-      submitted_at: new Date().toISOString(),
-    }).forEach(([key, value]) => {
-      if (key !== "website" && typeof value === "string") outbound.append(key, value);
-    });
-
-    const webhookResponse = await fetch(WEBHOOK_URL, {
-      method: "POST",
-      body: outbound,
-      cache: "no-store",
-    });
-
-    if (!webhookResponse.ok) {
-      return NextResponse.json({ error: "Webhook rejected submission" }, { status: 502 });
+    // If Genesis did not accept the lead, post a backup card to the Teams
+    // channel so the lead is never lost. The visitor still gets ok either way.
+    if (!mirrored) {
+      const backup = await sendLeadBackupAlert({
+        source: src,
+        name: String(data.name),
+        email,
+        phone: String(data.phone),
+        company: String(data.company),
+        context: [interest ? `Interest: ${interest}` : "", plan ? `Plan: ${plan}` : "", context]
+          .filter(Boolean)
+          .join(" "),
+      });
+      if (!backup) {
+        console.error("Consultation lead not delivered: Genesis mirror and Teams backup both failed");
+      }
     }
 
     return NextResponse.json({ ok: true });

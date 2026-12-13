@@ -144,7 +144,7 @@ html[data-offer-path="custom-infrastructure"] [data-offer-panel="agent"] {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-offer-switching] [data-offer-panel],
-  html[data-offer-switching] header a[href="/assessment"],
+  html[data-offer-switching] header a[href="/check"],
   html[data-offer-switching] header a[href="/workspace/account"] {
     animation: 300ms var(--ease-editorial) both offer-panel-enter;
   }

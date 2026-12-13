@@ -17,7 +17,7 @@ export const lendingPage = {
   eyebrow: "Genesis Lending",
   headline: "Software that helps lending teams move faster on every borrower inquiry.",
   lede:
-    "Brokers and lender desks use Genesis to capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting for a reply.",
+    "Funding offices and loan officers use Genesis to capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting for a reply.",
   benefits: [
     "AI follow up that reaches every borrower inquiry quickly and keeps the conversation moving.",
     "Guided intake that gathers what each borrower inquiry needs in one clean pass.",
@@ -25,8 +25,8 @@ export const lendingPage = {
   ],
   ctas: {
     primary: {
-      label: "Assess my business",
-      href: "/assessment",
+      label: "Get your free business check",
+      href: "/check",
     },
     secondary: {
       label: "See Lending Edition pricing",

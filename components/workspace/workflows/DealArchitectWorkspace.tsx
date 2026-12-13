@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Lock } from "@phosphor-icons/react";
-import { getWorkspaceTool } from "@/lib/toolWorkspace";
 import { computeDealArchitect } from "@/lib/toolResults";
 import { useWorkspaceDraft } from "../useWorkspaceDraft";
 import { useToolUnlock } from "../useToolUnlock";
@@ -11,7 +10,6 @@ import { DraftBar, Field, PurchaseReview, WorkspaceAction } from "../WorkspaceCo
 import styles from "../WorkspaceShell.module.css";
 import visual from "./DealArchitectVisual.module.css";
 
-const architectPrice = getWorkspaceTool("deal-architect").price;
 
 type ArchitectDraft = Record<string, unknown> & {
   projectName: string;
@@ -173,7 +171,7 @@ export function DealArchitectWorkspace() {
               ? "Review the one-time purchase before anything is charged."
               : `Finish ${missing.length} ${missing.length === 1 ? "detail" : "details"} above to continue. Start with ${missing[0]}.`}</p>
           </div>
-          <WorkspaceAction label="Purchase Deal Architect result" price={architectPrice} disabled={!ready} onClick={() => setPurchaseOpen(true)} />
+          <WorkspaceAction label="Purchase Deal Architect result" disabled={!ready} onClick={() => setPurchaseOpen(true)} />
         </section>
         </>
         ) : null}
@@ -205,7 +203,7 @@ export function DealArchitectWorkspace() {
         </ResultCard>
       ) : null}
 
-      <PurchaseReview open={unlock.status === "locked" && ready && purchaseOpen} name="Deal Architect" price={architectPrice} unit="analysis" onClose={() => setPurchaseOpen(false)} />
+      <PurchaseReview open={unlock.status === "locked" && ready && purchaseOpen} name="Deal Architect" unit="analysis" onClose={() => setPurchaseOpen(false)} />
     </>
   );
 }

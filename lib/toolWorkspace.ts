@@ -1,5 +1,3 @@
-import { genesisTools } from "./offers.ts";
-
 export const workspaceToolIds = [
   "deal-architect",
   "deal-packager",
@@ -15,18 +13,11 @@ export type WorkspaceTool = {
   name: string;
   shortName: string;
   promise: string;
-  price: number;
   unit: string;
   landingPath: `/tools/${WorkspaceToolId}`;
   workspacePath: `/workspace/${WorkspaceToolId}`;
   heroImage: `/images/products/${string}`;
 };
-
-function priceFor(id: WorkspaceToolId): number {
-  const tool = genesisTools.find((candidate) => candidate.id === id);
-  if (!tool) throw new Error(`Unknown priced tool: ${id}`);
-  return tool.price.amountUsd[0];
-}
 
 export const workspaceTools: readonly WorkspaceTool[] = [
   {
@@ -36,7 +27,6 @@ export const workspaceTools: readonly WorkspaceTool[] = [
     name: "Deal Architect",
     shortName: "Architect",
     promise: "Understand whether the deal holds up before you commit.",
-    price: priceFor("deal-architect"),
     unit: "analysis",
     landingPath: "/tools/deal-architect",
     workspacePath: "/workspace/deal-architect",
@@ -49,7 +39,6 @@ export const workspaceTools: readonly WorkspaceTool[] = [
     name: "Deal Packager",
     shortName: "Packager",
     promise: "Turn scattered deal details into one package people can review.",
-    price: priceFor("deal-packager"),
     unit: "package",
     landingPath: "/tools/deal-packager",
     workspacePath: "/workspace/deal-packager",
@@ -62,7 +51,6 @@ export const workspaceTools: readonly WorkspaceTool[] = [
     name: "Capital Advisor",
     shortName: "Advisor",
     promise: "Review your capital plan before you make the ask.",
-    price: priceFor("capital-advisor"),
     unit: "capital plan",
     landingPath: "/tools/capital-advisor",
     workspacePath: "/workspace/capital-advisor",

@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbSchema, graph } from "@/lib/schema";
 import { AssessmentForm } from "./AssessmentForm";
 
-export const metadata: Metadata = pageMetadata("/assessment");
+export const metadata: Metadata = pageMetadata("/check");
 
 /**
  * The lower-friction way into Custom Infrastructure: answer how the work
@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata("/assessment");
 export default function AssessmentPage() {
   return (
     <>
-      <JsonLd data={graph(breadcrumbSchema("/assessment"))} />
+      <JsonLd data={graph(breadcrumbSchema("/check"))} />
 
       <PageIntro
         eyebrow={assessmentCopy.eyebrow}

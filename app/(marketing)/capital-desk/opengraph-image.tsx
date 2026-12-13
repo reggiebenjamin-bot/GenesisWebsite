@@ -1,14 +1,14 @@
 import { ogCard, ogSize } from "@/components/seo/ogCard";
 
-export const alt = "Capital Desk consult";
+export const alt = "Capital Desk, inside the Lending Edition";
 export const size = ogSize;
 export const contentType = "image/png";
 
 export default async function Image() {
   return ogCard({
     eyebrow: "Capital Desk",
-    title: "A back office consult for brokers.",
-    subtitle: "Request a consult or a demo. This page does not start checkout.",
+    title: "The capital desk inside the Lending Edition.",
+    subtitle: "Guided intake, document follow up, and file status in one view.",
     footer: "Genesis is software",
   });
 }

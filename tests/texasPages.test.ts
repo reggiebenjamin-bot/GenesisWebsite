@@ -37,7 +37,7 @@ test("the Texas landings cover the hub, three use cases and four cities", () => 
     assert.equal(page.disclaimer, FUNDING_LINE);
     assert.equal(page.points.length, 3);
     assert.ok(page.faqs.length >= 2);
-    assert.equal(page.ctas[0]?.href, "/assessment");
+    assert.equal(page.ctas[0]?.href, "/check");
   }
 });
 

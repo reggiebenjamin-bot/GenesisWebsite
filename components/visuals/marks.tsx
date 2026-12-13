@@ -501,7 +501,7 @@ export const agentMarks = {
 
 /* ── the four audience marks ──────────────────────────────────────────── */
 
-/** Broker-owners: several parts of the business, one system across them. */
+/** Owners: several parts of the business, one system across them. */
 function BrokerageMark({ className = "" }: { className?: string }) {
   const xs = [12, 50, 88, 126];
 

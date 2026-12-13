@@ -36,8 +36,8 @@ export function HawkHero() {
         <h1 className="sr-only">Genesis AI: {genesisPositioning.category}</h1>
 
         <HeroCopy path="custom-infrastructure">
-          <ConsultationButton href="/assessment" className="max-sm:w-full">
-            Assess My Business
+          <ConsultationButton href="/check" className="max-sm:w-full">
+            Get your free business check
           </ConsultationButton>
           <Link href="/how-it-works" className={secondaryAction}>
             <span>See How It Works</span>

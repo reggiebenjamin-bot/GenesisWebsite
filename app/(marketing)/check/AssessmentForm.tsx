@@ -228,7 +228,7 @@ export function AssessmentForm() {
     );
     setFallbackHref(
       `mailto:${contact.email}?subject=${encodeURIComponent(
-        "Genesis Infrastructure Assessment",
+        "Free Business Check",
       )}&body=${encodeURIComponent(
         [`${entries.first_name} ${entries.last_name}`, String(entries.email), "", ...lines].join(
           "\n",
@@ -276,7 +276,7 @@ export function AssessmentForm() {
         aria-valuenow={index + 1}
         aria-valuemin={1}
         aria-valuemax={TOTAL}
-        aria-label="Assessment progress"
+        aria-label="Business check progress"
         className="mt-4 h-0.5 w-full bg-line-light"
       >
         <span

@@ -120,14 +120,14 @@ export function offerPathHomeHref(path: OfferPathId): `/#${OfferPathId}` {
 }
 
 export const genesisPositioning = {
-  category: "AI Infrastructure for Growing Businesses",
+  category: "AI for growing businesses",
   /** The core belief, and the Custom Infrastructure hero's headline. */
   belief: "Your business should get smarter as it grows.",
   summary:
-    "Genesis helps operators and real estate teams deploy AI powered infrastructure across communication, sales, deal flow, knowledge, workflow, and execution.",
+    "Genesis gives service businesses, real estate teams and funding offices a team of AI employees that answers the phone, follows up on leads, books the work, and keeps the office moving.",
   /** The brand in one sentence: the footer, and the organization record. */
   brandDescription:
-    "Genesis builds AI infrastructure for operators and real estate professionals by connecting business systems, workflows, communication, deal flow, data, automation, and operational intelligence.",
+    "Genesis gives service businesses, real estate teams and funding offices a team of AI employees that answers the phone, follows up on leads, books the work, and keeps the office moving so the next step never waits on someone remembering it.",
   domains: [
     "Communication",
     "Sales",
@@ -143,9 +143,9 @@ export const genesisThesis = {
   eyebrow: "The Genesis thesis",
   headline: "Growth should create leverage, not more operational drag.",
   body: [
-    "Most real estate businesses do not have a shortage of software. They have work scattered between CRMs, inboxes, documents, spreadsheets, follow-up systems, employees, and processes that still depend on someone remembering what happens next.",
+    "Most service businesses do not have a shortage of software. They have work scattered between calls, texts, inboxes, CRMs, documents, spreadsheets, follow-up systems, employees, and processes that still depend on someone remembering what happens next.",
     "Genesis is built around a different idea: as the business grows, the operation should become more connected, more informed, and more capable of carrying repeatable work.",
-    "That means turning communication, sales activity, deal flow, business knowledge, workflows, and execution into infrastructure the business can keep using and improving.",
+    "That means turning communication, sales activity, deal flow, business knowledge, workflows, and execution into a connected system the business can keep using and improving.",
   ],
   closing: "The goal is not more AI inside the business. The goal is a better-operating business.",
 } as const;
@@ -178,16 +178,14 @@ export const pathHeroes: Readonly<
 export type ToolId = "deal-architect" | "deal-packager" | "capital-advisor";
 export type ToolJob = "Evaluate" | "Present" | "Finance";
 
+/*
+ * The one-time Genesis Tools are retired: /tools and /tools/* redirect to
+ * /pricing. Their legacy per-use prices have been removed from code; only the
+ * unit descriptor stays for the copy that still reads "per analysis".
+ */
 export type ToolPrice = {
-  /** The one-time amount shown throughout the public product pages. */
-  display: string;
-  /** What one price buys. */
+  /** What one run produces, e.g. "analysis". No price. */
   unit: "analysis" | "package" | "capital plan";
-  /** The unit spelled out where the tools page does, e.g. "full analysis". */
-  detail?: string;
-  cadence: "per-use" | "monthly";
-  /** Whole US dollars, [low, high]. Equal unless the mandate states a range. */
-  amountUsd: readonly [number, number];
 };
 
 export type GenesisTool = {
@@ -272,13 +270,7 @@ export const genesisTools: readonly GenesisTool[] = [
       "Help a real estate professional understand an opportunity before deciding how to pursue it.",
     primaryUsers:
       "Investors, wholesalers, agents, acquisition professionals, and operators evaluating a transaction.",
-    price: {
-      display: "$49",
-      unit: "analysis",
-      detail: "full analysis",
-      cadence: "per-use",
-      amountUsd: [49, 49],
-    },
+    price: { unit: "analysis" },
     tagline: "Understand the deal before you pursue it.",
     body: "Bring the opportunity and your assumptions. Deal Architect organizes the transaction, calculates the financial metrics that can be calculated, identifies missing information, and helps you understand what deserves attention next.",
     keyPoints: [
@@ -331,14 +323,14 @@ export const genesisTools: readonly GenesisTool[] = [
     purpose:
       "Help a real estate professional organize deal facts, evidence, and supporting documents into a presentation-ready package.",
     primaryUsers: null,
-    price: { display: "$99", unit: "package", cadence: "per-use", amountUsd: [99, 99] },
+    price: { unit: "package" },
     tagline: "Present the deal with clarity.",
     body: "Organize the property, project, numbers, strategy, and evidence into a polished package for the audience you choose without inventing facts or implying approval.",
     keyPoints: ["Structured deal narrative", "Evidence and assumptions", "Professional shareable package"],
     hub: {
       headline: "Turn scattered deal information into a package people can review.",
       body: [
-        "Deal Packager organizes the property, project, financial story, strategy, and evidence into a clear package for lenders, partners, investors, or buyers.",
+        "Deal Packager organizes the property, project, financial story, strategy, and evidence into a clear package for funding offices, partners, investors, or buyers.",
         "It presents the information you provide. It does not invent evidence, promise approval, or make a recipient's decision.",
       ],
     },
@@ -383,14 +375,9 @@ export const genesisTools: readonly GenesisTool[] = [
     purpose:
       "Help a real estate professional review user-provided financing assumptions, understand capital readiness, and prepare a clear capital request.",
     primaryUsers: null,
-    price: {
-      display: "$79",
-      unit: "capital plan",
-      cadence: "per-use",
-      amountUsd: [79, 79],
-    },
+    price: { unit: "capital plan" },
     tagline: "Review the capital before you request it.",
-    body: "Bring the deal facts and your financing assumptions. Capital Advisor structures sources and uses, surfaces readiness gaps, and prepares a clear request without fabricating rates, terms, or lender interest.",
+    body: "Bring the deal facts and your financing assumptions. Capital Advisor structures sources and uses, surfaces readiness gaps, and prepares a clear request without fabricating rates, terms, or funding interest.",
     keyPoints: [
       "Your capital assumptions in context",
       "Readiness gaps and questions",
@@ -515,7 +502,7 @@ export const neverFabricated = [
   "Comps",
   "Property values",
   "Rates",
-  "Lender terms",
+  "Loan terms",
   "Borrower information",
   "Title information",
   "Liens",
@@ -540,7 +527,7 @@ export const managedOverview = {
   eyebrow: "Custom Infrastructure · Genesis Managed AI",
   headline: "Genesis works across the operation, not just inside one task.",
   summary:
-    "A managed Genesis deployment connects the systems and context behind the work: data, workflows, communication, CRM, automation, AI capabilities, and operational intelligence fitted around how the business actually runs.",
+    "A managed Genesis deployment connects the systems and context behind the work: data, workflows, communication, CRM, automation, and AI capabilities fitted around how the business actually runs.",
   capabilities: [
     "Systems",
     "Data",
@@ -549,7 +536,7 @@ export const managedOverview = {
     "CRM",
     "AI agents",
     "Automation",
-    "Operational intelligence",
+    "Reporting",
   ],
   /** What it does: a short title each, with the sentence behind it. */
   does: [
@@ -644,7 +631,7 @@ export const managedPlans: readonly ManagedPlan[] = [
     userLimit: "1 user",
     enterpriseNote: null,
     step: "01",
-    name: "Business Recover",
+    name: "Recover",
     monthlyPriceUsd: 750,
     priceDisplay: "$750",
     setupUsd: 500,
@@ -665,7 +652,7 @@ export const managedPlans: readonly ManagedPlan[] = [
     userLimit: "Up to 5 users",
     enterpriseNote: null,
     step: "02",
-    name: "Business Grow",
+    name: "Grow",
     monthlyPriceUsd: 1750,
     priceDisplay: "$1,750",
     setupUsd: 1500,
@@ -686,27 +673,23 @@ export const managedPlans: readonly ManagedPlan[] = [
     userLimit: "Up to 25 users",
     enterpriseNote: "More than 25 users? Genesis Enterprise",
     step: "03",
-    name: "Business Operate",
+    name: "Operate",
     monthlyPriceUsd: 4500,
     priceDisplay: "$4,500",
     setupUsd: 10000,
     setupDisplay: "$10,000",
     setupLine: "plus $10,000 setup",
-    scope: "Advanced business-wide AI infrastructure and automation.",
+    scope: "Advanced business wide automation across the operation.",
     ladder: "Genesis helps orchestrate the operation.",
     automationLevel:
-      "Business-wide orchestration, multiple agents, deeper integrations, and more sophisticated automation.",
-    points: ["Business-wide AI infrastructure", "Multi-agent orchestration"],
+      "Business wide automation, multiple AI employees, deeper integrations, and more sophisticated workflows.",
+    points: ["Business wide automation", "Deeper integrations"],
     summary:
       "For businesses that need Genesis operating more broadly across connected systems, workflows, teams, and AI capabilities.",
     fit: "For organizations that need Genesis working broadly across infrastructure, workflows, integrations, and AI capabilities.",
     ...undefinedEntitlements,
   },
 ];
-
-export function toolPriceLabel(price: ToolPrice) {
-  return `${price.display} / ${price.unit}`;
-}
 
 export function isManagedPlanId(value: string): value is ManagedPlanId {
   return managedPlans.some((plan) => plan.id === value);

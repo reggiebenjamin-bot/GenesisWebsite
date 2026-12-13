@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { FileLock, Files, Info } from "@phosphor-icons/react";
-import { getWorkspaceTool } from "@/lib/toolWorkspace";
 import { computeCapitalAdvisor } from "@/lib/toolResults";
 import { useWorkspaceDraft } from "../useWorkspaceDraft";
 import { useToolUnlock } from "../useToolUnlock";
@@ -15,7 +14,6 @@ import {
 } from "../WorkspaceControls";
 import visual from "./CapitalAdvisorVisual.module.css";
 
-const advisorPrice = getWorkspaceTool("capital-advisor").price;
 
 type CapitalDraft = Record<string, unknown> & {
   projectName: string;
@@ -237,7 +235,7 @@ export function CapitalAdvisorWorkspace() {
         <section className={visual.bottomAction} aria-label="Capital plan purchase">
           <div>
             <Info aria-hidden="true" size={19} />
-            <span>Decision support only. Not a lender quote, match, or financing approval.</span>
+            <span>Decision support only. Not a loan quote, match, or financing approval.</span>
           </div>
           {incomplete.length > 0 ? (
             <p className={visual.missingGuidance} aria-live="polite">
@@ -246,7 +244,6 @@ export function CapitalAdvisorWorkspace() {
           ) : null}
           <WorkspaceAction
             label="Get My Capital Plan"
-            price={advisorPrice}
             disabled={incomplete.length > 0}
             onClick={() => setPurchaseOpen(true)}
           />
@@ -283,7 +280,6 @@ export function CapitalAdvisorWorkspace() {
       <PurchaseReview
         open={unlock.status === "locked" && purchaseOpen}
         name="Capital Advisor"
-        price={advisorPrice}
         unit="capital plan"
         onClose={() => setPurchaseOpen(false)}
       />

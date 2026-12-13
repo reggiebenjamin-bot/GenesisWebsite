@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Check, FileText, ImageSquare, LockKey } from "@phosphor-icons/react";
-import { getWorkspaceTool } from "@/lib/toolWorkspace";
 import { computeDealPackager } from "@/lib/toolResults";
 import { useWorkspaceDraft } from "../useWorkspaceDraft";
 import { useToolUnlock } from "../useToolUnlock";
@@ -11,7 +10,6 @@ import { DraftBar, Field, PurchaseReview, WorkspaceAction } from "../WorkspaceCo
 import styles from "../WorkspaceShell.module.css";
 import visual from "./DealPackagerVisual.module.css";
 
-const packagerPrice = getWorkspaceTool("deal-packager").price;
 
 type EvidenceKey = "photosReady" | "budgetReady" | "compsReady" | "contractReady";
 
@@ -142,7 +140,7 @@ export function DealPackagerWorkspace() {
                 <option value="">Select recipient</option>
                 <option value="Buyer or investor">Buyer or investor</option>
                 <option value="Capital partner">Capital partner</option>
-                <option value="Lender presentation">Lender presentation</option>
+                <option value="Funding office presentation">Funding office presentation</option>
               </select>
               {touched.audience && !data.audience ? <span id="packager-audience-error" className={visual.inlineError} role="status">Choose a recipient type.</span> : null}
             </Field>
@@ -403,7 +401,7 @@ export function DealPackagerWorkspace() {
               <p>{missing.join(" · ")}</p>
             </div>
           ) : null}
-          <WorkspaceAction label="Purchase finished package" price={packagerPrice} disabled={missing.length > 0} onClick={() => setPurchaseOpen(true)} />
+          <WorkspaceAction label="Purchase finished package" disabled={missing.length > 0} onClick={() => setPurchaseOpen(true)} />
         </div>
       </section>
       </>
@@ -451,7 +449,7 @@ export function DealPackagerWorkspace() {
         </ResultCard>
       ) : null}
 
-      <PurchaseReview open={unlock.status === "locked" && purchaseOpen} name="Deal Packager" price={packagerPrice} unit="package" onClose={() => setPurchaseOpen(false)} />
+      <PurchaseReview open={unlock.status === "locked" && purchaseOpen} name="Deal Packager" unit="package" onClose={() => setPurchaseOpen(false)} />
     </>
   );
 }

@@ -83,12 +83,13 @@ test("Ministry is software for churches, not funding", () => {
   assert.match(ministryEdition.disclaimer, /^Genesis is software\./);
 });
 
-test("the hero books a consultation, then opens the guided demo", () => {
+test("the hero books a consultation, then offers the free church check", () => {
   assert.equal(ministryHero.primary.label, "Book a Consultation");
   assert.match(ministryHero.primary.href, /^\/contact\b/);
-  assert.equal(ministryHero.secondary.label, "Take the Guided Demo");
-  /* The guided demo starts as Lampstand Church, the sample church in the stills. */
-  assert.equal(ministryHero.secondary.href, "/ministry-demo/platform/index.html?tour=1&church=bold-dark");
+  /* The guided demo is no longer the CTA; the free church check takes its place. */
+  assert.equal(ministryHero.secondary.label, "Get your free church check");
+  assert.equal(ministryHero.secondary.href, "/contact?topic=church-website-check");
+  assert.equal(ministryHero.edition, "Genesis for Churches (Ministry)");
   assert.deepEqual(
     ministryEdition.ctas.map((cta) => cta.href),
     [ministryHero.primary.href, ministryHero.secondary.href],

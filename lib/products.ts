@@ -119,8 +119,8 @@ export const miniCatalog = {
       key: "mini.agent",
       slug: "agent",
       name: "Agent",
-      priceCentsMonthly: 2_000,
-      priceDisplay: "$20/month",
+      priceCentsMonthly: null,
+      priceDisplay: "Pricing not set",
       audience: "For an independent agent who needs a focused revenue-moving workspace.",
       summary: "Prioritize due work, prepare follow-up, and maintain a usable record of what happened.",
       features: [
@@ -153,8 +153,8 @@ export const miniCatalog = {
       key: "mini.pro",
       slug: "pro",
       name: "Pro",
-      priceCentsMonthly: 10_000,
-      priceDisplay: "$100/month",
+      priceCentsMonthly: null,
+      priceDisplay: "Pricing not set",
       audience: "For a high-volume individual operator who needs more capacity and approved connections.",
       summary: "Handle more active opportunities with deeper reporting and metered connected execution.",
       features: [
@@ -190,8 +190,8 @@ export const miniCatalog = {
       key: "mini.team",
       slug: "team",
       name: "Team",
-      priceCentsMonthly: 20_000,
-      priceDisplay: "$200/month",
+      priceCentsMonthly: null,
+      priceDisplay: "Pricing not set",
       audience: "For a small team sharing queues, records, and ownership visibility.",
       summary: "Coordinate due work across a small team without turning Mini into a custom implementation.",
       features: [
@@ -251,7 +251,7 @@ export const infrastructureCatalog = {
         cadence: "one-time",
         amountCents: 150_000,
       },
-      audience: "A brokerage, lending, or acquisitions operation establishing a dependable business foundation.",
+      audience: "A real estate, lending, or acquisitions operation establishing a dependable business foundation.",
       features: [
         "Microsoft 365 foundation",
         "Business email, identity, and documents",
@@ -289,7 +289,7 @@ export const infrastructureCatalog = {
         kind: "scoped",
         cadence: "Scoped after consultation",
       },
-      audience: "Larger, multi-entity, multi-team, lender, brokerage, or otherwise complex operations.",
+      audience: "Larger, multi-entity, multi-team, funding, or otherwise complex operations.",
       features: [
         "Multiple operational workflows",
         "Custom AI agents and integrations",

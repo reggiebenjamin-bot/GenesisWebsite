@@ -42,7 +42,7 @@ const weight = [
 /** What intelligence may do, what it must not pretend to be, and what stays fixed. */
 const judgment = [
   "Genesis can classify, summarize, generate, organize, identify missing information, select defined workflows, and reason over supplied business context.",
-  "It should not pretend an AI model is a lender, appraiser, attorney, database, calculator, or final authority.",
+  "It should not pretend an AI model is a loan officer, appraiser, attorney, database, calculator, or final authority.",
   "Deterministic calculations remain deterministic. Structured facts remain sourced. Missing information remains missing. Decisions requiring professional, regulated, or business judgment remain with the appropriate people.",
 ] as const;
 
@@ -58,7 +58,7 @@ export default function HowItWorksPage() {
           "Before Genesis automates anything, we need to understand how the work actually moves: where information enters, what systems carry it, where context gets lost, which handoffs depend on people, and where human judgment still belongs.",
           "Then we build the infrastructure around that reality.",
         ]}
-        actions={<ConsultationButton href="/assessment">Assess My Business</ConsultationButton>}
+        actions={<ConsultationButton href="/check">Get your free business check</ConsultationButton>}
       />
 
       <Sheet surface="paper" aria-labelledby="ways-title" className="site-section">
@@ -175,7 +175,7 @@ export default function HowItWorksPage() {
       <ClosingBand
         title="Show us one workflow that should work better."
         line="The consultation starts with how that work moves today and whether Genesis is the right infrastructure for improving it."
-        actions={<ConsultationButton href="/assessment">Assess My Business</ConsultationButton>}
+        actions={<ConsultationButton href="/check">Get your free business check</ConsultationButton>}
       />
     </>
   );

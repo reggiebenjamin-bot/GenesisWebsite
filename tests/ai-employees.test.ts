@@ -57,22 +57,20 @@ test("persona cards name the daily work and the outcomes", () => {
   }
 });
 
-test("plan prices match the page and the Stripe price env names", () => {
+test("retired plans keep their ids and names but carry no legacy price", () => {
   assert.deepEqual(
-    aiEmployeePlans.map((plan) => [plan.name, plan.monthlyPriceUsd]),
-    [
-      ["Single", 697],
-      ["Duo", 1497],
-      ["Full Fleet", 2997],
-    ],
+    aiEmployeePlans.map((plan) => plan.name),
+    ["Single", "Duo", "Full Fleet"],
   );
-  assert.equal(aiEmployeesEnterprise.setupUsd, 15000);
-  assert.equal(aiEmployeesEnterprise.monthlyPriceUsd, 2500);
-  assert.match(aiEmployeesEnterprise.priceLine, /\$15,000 setup plus \$2,500 a month/);
+  /* The legacy monthly and setup prices have been removed from code. */
+  const json = JSON.stringify(aiEmployeePlans) + JSON.stringify(aiEmployeesEnterprise);
+  for (const amount of ["697", "1,497", "1497", "2,997", "2997", "15,000", "2,500"]) {
+    assert.equal(json.includes(amount), false, `legacy price ${amount} still in code`);
+  }
   assert.match(aiEmployeePlans[2].summary, /Hawk, Susan, and Darius/);
+  assert.equal("publicTitle" in aiEmployeesEnterprise, true);
 
   for (const plan of aiEmployeePlans) {
-    assert.equal(priceNumber(plan.priceDisplay), plan.monthlyPriceUsd);
     assert.equal(checkoutPriceEnv[plan.id].startsWith("STRIPE_PRICE_AI_EMPLOYEES_"), true);
   }
 });
@@ -142,17 +140,8 @@ test("the person record ties Reginald Benjamin to Genesis", () => {
   assert.equal(seoPage("/ai-employees").label, "AI Employees");
 });
 
-test("each plan charges its approved one-time setup fee at checkout", () => {
-  assert.deepEqual(
-    aiEmployeePlans.map((plan) => [plan.name, plan.setupUsd, plan.setupLine]),
-    [
-      ["Single", 500, "plus $500 setup"],
-      ["Duo", 1000, "plus $1,000 setup"],
-      ["Full Fleet", 2000, "plus $2,000 setup"],
-    ],
-  );
+test("each plan still resolves its Stripe setup price id for existing subscribers", () => {
   for (const plan of aiEmployeePlans) {
-    assert.equal(priceNumber(plan.setupDisplay), plan.setupUsd);
     assert.match(setupPriceId(plan.id, {}), /^price_/);
   }
   assert.equal(setupPriceId("single", {}), "price_1UXrIGFvlby2Ilp1ZxVFRUoL");

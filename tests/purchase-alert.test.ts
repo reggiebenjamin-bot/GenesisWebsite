@@ -40,7 +40,7 @@ test("title names the actual product bought", () => {
     titleOf(purchaseAlertCard(alertFromSession({
       ...session, metadata: { plan: "managed-750", kind: "managed" },
     }))),
-    "New purchase: Genesis Business Recover",
+    "New purchase: Genesis Recover",
   );
   assert.equal(
     titleOf(purchaseAlertCard(alertFromSession({

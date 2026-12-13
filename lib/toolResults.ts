@@ -210,7 +210,7 @@ export type CapitalAdvisorInput = {
   entityDocuments?: boolean;
   exitEvidence?: boolean;
   projectBudget?: boolean;
-  /** Optional lender points, in percent of the requested amount. */
+  /** Optional loan points, in percent of the requested amount. */
   pointsPct?: string | number;
   /** Optional override of the repayment basis. Defaults from the inputs present. */
   repaymentType?: "amortized" | "interestOnly";

@@ -272,7 +272,7 @@ export function ConsultationForm({
               <>
                 <option value="Owner">Owner</option>
                 <option value="Principal">Principal</option>
-                <option value="Broker-Owner">Broker-Owner</option>
+                <option value="Loan officer">Loan officer</option>
                 <option value="Founder">Founder</option>
               </>
             )}
@@ -310,10 +310,10 @@ export function ConsultationForm({
             Operation Type <span aria-hidden="true">*</span>
             <select name="operation_type" defaultValue="" required className={control}>
               <option value="" disabled>Select</option>
-              <option value="Brokerage">Brokerage</option>
-              <option value="Private Lending">Financing</option>
-              <option value="Acquisitions / Builder">Acquisitions / builder</option>
               <option value="Service business / trades">Service business / trades</option>
+              <option value="Real estate office">Real estate office</option>
+              <option value="Private Lending">Funding office</option>
+              <option value="Acquisitions / Builder">Acquisitions / builder</option>
               <option value="Other Property-Driven">Other property-driven</option>
               <option value="Other">Other</option>
             </select>

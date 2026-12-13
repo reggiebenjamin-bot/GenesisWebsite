@@ -34,7 +34,7 @@ export default function BlogPage() {
       <PageIntro
         eyebrow="Blog"
         title="Real estate operations, written plainly."
-        description="Practical notes on email deliverability, client data, deal flow, and putting AI to work inside brokerages, teams, and investor operations."
+        description="Practical notes on email deliverability, client data, deal flow, and putting AI to work inside real estate offices, teams, and investor operations."
       />
 
       <Sheet surface="paper" aria-label="Posts" className="site-section">

@@ -11,7 +11,6 @@ import { Eyebrow } from "@/components/ui/Section";
 import {
   ministryClose,
   ministryDemo,
-  ministryDemoAction,
   ministryFaq,
   ministryHero,
   ministryLevels,
@@ -22,7 +21,6 @@ import {
   ministryProcess,
   ministryProtection,
   ministryWebsiteCheck,
-  type MinistryLink,
 } from "@/lib/ministryPage";
 import { cn } from "@/lib/utils";
 import { BackOfficePoster, DemoPoster, FrontOfficePoster, MemberAppPoster } from "./MinistryPosters";
@@ -45,39 +43,12 @@ import { publicAsset } from "./publicAsset";
  */
 const hasFile = (path: string) => publicAsset(path) !== null;
 
-/** The guided demo when it is published, or a walkthrough request until then. */
-const demoAction = () => ministryDemoAction(hasFile);
-
 const demoActionDark =
   "secondary-action inline-flex min-h-[52px] items-center justify-center gap-3 px-6";
 
 /* The same action on a light surface: the site's outline button. */
 const demoActionLight =
   "inline-flex min-h-[52px] items-center justify-center gap-3 rounded-[6px] border border-ink/30 px-6 text-[0.84rem] leading-[1.1] font-bold tracking-[0.025em] text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory";
-
-/**
- * The guided demo button. The demo is a static page, not an app route, so it
- * gets a plain anchor and the router never tries to prefetch it; the
- * walkthrough request is an app route and gets a Link.
- */
-function DemoLink({ action, light = false }: { action: MinistryLink & { isDemo: boolean }; light?: boolean }) {
-  const className = light ? demoActionLight : demoActionDark;
-  const content = (
-    <>
-      <span>{action.label}</span>
-      {light ? <span aria-hidden="true">&#8599;</span> : null}
-    </>
-  );
-  return action.isDemo ? (
-    <a href={action.href} className={className}>
-      {content}
-    </a>
-  ) : (
-    <Link href={action.href} className={className}>
-      {content}
-    </Link>
-  );
-}
 
 /** The gold arrow link that closes a block on ink. */
 function InkTextLink({ href, children }: { href: string; children: ReactNode }) {
@@ -110,7 +81,6 @@ export function MinistryHero() {
   const film = publicAsset(media.video);
   const poster = publicAsset(media.poster);
   const posterPhone = publicAsset(media.posterPhone);
-  const secondary = demoAction();
   return (
     <section
       aria-labelledby="ministry-title"
@@ -150,7 +120,7 @@ export function MinistryHero() {
           </p>
           <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <ConsultationButton href={ministryHero.primary.href}>{ministryHero.primary.label}</ConsultationButton>
-            <DemoLink action={secondary} />
+            <Link href={ministryHero.secondary.href} className={demoActionDark}><span>{ministryHero.secondary.label}</span></Link>
           </div>
         </div>
 
@@ -177,7 +147,7 @@ export function MinistryHero() {
               Phones have the same action right above the frame. */}
           {film ? null : (
             <div className="mt-6 flex justify-center max-sm:hidden">
-              <DemoLink action={secondary} />
+              <Link href={ministryHero.secondary.href} className={demoActionDark}><span>{ministryHero.secondary.label}</span></Link>
             </div>
           )}
           {/* Said under the frame too, because on a phone the still's own sample strip is too small to read. */}
@@ -376,7 +346,6 @@ const posters = {
 } as const;
 
 export function MinistryPlatform() {
-  const demo = demoAction();
   return (
     <Sheet surface="ivory" rise aria-labelledby="ministry-platform-title">
       <SectionIntro
@@ -437,7 +406,10 @@ export function MinistryPlatform() {
         })}
       </div>
       <div className="mt-[clamp(56px,7vw,88px)] flex justify-center">
-        <DemoLink action={demo} light />
+        <Link href={ministryHero.secondary.href} className={demoActionLight}>
+          <span>{ministryHero.secondary.label}</span>
+          <span aria-hidden="true">&#8599;</span>
+        </Link>
       </div>
     </Sheet>
   );
@@ -605,7 +577,6 @@ export function MinistryCheckAndFaq() {
 /* ── 10. the close ───────────────────────────────────────────────────── */
 
 export function MinistryClose() {
-  const secondary = demoAction();
   return (
     <ClosingBand
       eyebrow={ministryClose.eyebrow}
@@ -615,7 +586,7 @@ export function MinistryClose() {
         /* Stacked to one width on phones, side by side from there up. */
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
           <ConsultationButton href={ministryClose.primary.href}>{ministryClose.primary.label}</ConsultationButton>
-          <DemoLink action={secondary} />
+          <Link href={ministryHero.secondary.href} className={demoActionDark}><span>{ministryHero.secondary.label}</span></Link>
         </div>
       }
       footnote={<p>{ministryClose.footnote}</p>}

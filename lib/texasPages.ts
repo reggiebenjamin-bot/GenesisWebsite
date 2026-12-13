@@ -41,7 +41,7 @@ const FUNDING = {
 
 const USE_CASES = [
   { label: "Texas investors", href: "/texas/investors" },
-  { label: "Texas private lenders", href: "/texas/lenders" },
+  { label: "Texas funding offices", href: "/texas/lenders" },
   { label: "Texas fix and flip", href: "/texas/fix-and-flip" },
 ] as const;
 
@@ -57,7 +57,7 @@ export const texasLandings: readonly TexasLanding[] = [
     path: "/texas",
     title: "AI Software for Texas Real Estate",
     description:
-      "Genesis is software for Texas real estate investors, private lenders and operators. It works the pipeline every day, and nothing goes out without your approval.",
+      "Genesis is software for Texas real estate investors, funding offices and operators. It works the pipeline every day, and nothing goes out without your approval.",
     label: "Texas",
     eyebrow: "Texas",
     headline: "Software for Texas real estate operators.",
@@ -68,7 +68,7 @@ export const texasLandings: readonly TexasLanding[] = [
       "Live deal board",
     ],
     ctas: [
-      { label: "Start a consultation", href: "/assessment" },
+      { label: "Get your free business check", href: "/check" },
       { label: "See pricing", href: "/pricing" },
     ],
     related: [{ label: "Texas service businesses", href: "/texas/service-businesses" }, ...USE_CASES, ...CITIES],
@@ -91,32 +91,32 @@ export const texasLandings: readonly TexasLanding[] = [
       "Live deal board",
     ],
     ctas: [
-      { label: "Start a consultation", href: "/assessment" },
+      { label: "Get your free business check", href: "/check" },
       { label: "See Real Estate Pros", href: "/real-estate" },
       { label: "See pricing", href: "/pricing" },
     ],
-    related: [{ label: "Texas", href: "/texas" }, ...CITIES, { label: "Texas private lenders", href: "/texas/lenders" }, { label: "Texas fix and flip", href: "/texas/fix-and-flip" }],
+    related: [{ label: "Texas", href: "/texas" }, ...CITIES, { label: "Texas funding offices", href: "/texas/lenders" }, { label: "Texas fix and flip", href: "/texas/fix-and-flip" }],
     faqs: [WHAT_IS, COST, FUNDING],
     edition: "real_estate",
     disclaimer: FUNDING_LINE,
   },
   {
     path: "/texas/lenders",
-    title: "AI for Texas Private Lenders",
+    title: "AI for Texas Funding Offices",
     description:
-      "Genesis is software for Texas private lenders and lending teams. Inquiries get a fast first reply, document requests are tracked, and files do not stall quietly.",
-    label: "Private lenders",
+      "Genesis is software for Texas funding offices and lending teams. Inquiries get a fast first reply, document requests are tracked, and files do not stall quietly.",
+    label: "Funding offices",
     parent: "/texas",
-    eyebrow: "Texas private lenders",
+    eyebrow: "Texas funding offices",
     headline: "Software that helps Texas lending teams move every inquiry.",
-    lede: "Brokers and lender desks use Genesis to capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting for a reply.",
+    lede: "Funding offices and loan officers use Genesis to capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting for a reply.",
     points: [
       "Instant first reply",
       "Document follow up",
       "File status in one view",
     ],
     ctas: [
-      { label: "Start a consultation", href: "/assessment" },
+      { label: "Get your free business check", href: "/check" },
       { label: "See the Lending edition", href: "/lending" },
       { label: "See pricing", href: "/pricing" },
     ],
@@ -141,7 +141,7 @@ export const texasLandings: readonly TexasLanding[] = [
       "Live deal board",
     ],
     ctas: [
-      { label: "Start a consultation", href: "/assessment" },
+      { label: "Get your free business check", href: "/check" },
       { label: "See Real Estate Pros", href: "/real-estate" },
       { label: "See pricing", href: "/pricing" },
     ],
@@ -154,7 +154,7 @@ export const texasLandings: readonly TexasLanding[] = [
     path: "/texas/san-antonio",
     title: "AI for San Antonio Real Estate",
     description:
-      "Genesis is software for real estate investors, lenders and teams in San Antonio. Leads get a next step the same day, and nothing goes out without your approval.",
+      "Genesis is software for real estate investors, funding offices and teams in San Antonio. Leads get a next step the same day, and nothing goes out without your approval.",
     label: "San Antonio",
     parent: "/texas",
     eyebrow: "San Antonio",
@@ -166,7 +166,7 @@ export const texasLandings: readonly TexasLanding[] = [
       "Live deal board",
     ],
     ctas: [
-      { label: "Start a consultation", href: "/assessment" },
+      { label: "Get your free business check", href: "/check" },
       { label: "See pricing", href: "/pricing" },
     ],
     related: [{ label: "Texas", href: "/texas" }, ...USE_CASES],
@@ -177,7 +177,7 @@ export const texasLandings: readonly TexasLanding[] = [
     path: "/texas/dfw",
     title: "AI for DFW Real Estate Operators",
     description:
-      "Genesis is software for real estate investors, lenders and teams in Dallas Fort Worth. The pipeline stays in view, and follow up waits for your approval.",
+      "Genesis is software for real estate investors, funding offices and teams in Dallas Fort Worth. The pipeline stays in view, and follow up waits for your approval.",
     label: "Dallas Fort Worth",
     parent: "/texas",
     eyebrow: "Dallas Fort Worth",
@@ -189,7 +189,7 @@ export const texasLandings: readonly TexasLanding[] = [
       "Live deal board",
     ],
     ctas: [
-      { label: "Start a consultation", href: "/assessment" },
+      { label: "Get your free business check", href: "/check" },
       { label: "See pricing", href: "/pricing" },
     ],
     related: [{ label: "Texas", href: "/texas" }, ...USE_CASES],
@@ -200,7 +200,7 @@ export const texasLandings: readonly TexasLanding[] = [
     path: "/texas/houston",
     title: "AI for Houston Real Estate Teams",
     description:
-      "Genesis is software for real estate investors, lenders and teams in Houston. Every inquiry gets a next step, and drafts stay with you until you approve them.",
+      "Genesis is software for real estate investors, funding offices and teams in Houston. Every inquiry gets a next step, and drafts stay with you until you approve them.",
     label: "Houston",
     parent: "/texas",
     eyebrow: "Houston",
@@ -212,7 +212,7 @@ export const texasLandings: readonly TexasLanding[] = [
       "Live deal board",
     ],
     ctas: [
-      { label: "Start a consultation", href: "/assessment" },
+      { label: "Get your free business check", href: "/check" },
       { label: "See pricing", href: "/pricing" },
     ],
     related: [{ label: "Texas", href: "/texas" }, ...USE_CASES],
@@ -223,7 +223,7 @@ export const texasLandings: readonly TexasLanding[] = [
     path: "/texas/austin",
     title: "AI for Austin Real Estate Teams",
     description:
-      "Genesis is software for real estate investors, lenders and teams in Austin. New leads are worked the same day, and the deal board stays current.",
+      "Genesis is software for real estate investors, funding offices and teams in Austin. New leads are worked the same day, and the deal board stays current.",
     label: "Austin",
     parent: "/texas",
     eyebrow: "Austin",
@@ -235,7 +235,7 @@ export const texasLandings: readonly TexasLanding[] = [
       "Live deal board",
     ],
     ctas: [
-      { label: "Start a consultation", href: "/assessment" },
+      { label: "Get your free business check", href: "/check" },
       { label: "See pricing", href: "/pricing" },
     ],
     related: [{ label: "Texas", href: "/texas" }, ...USE_CASES],

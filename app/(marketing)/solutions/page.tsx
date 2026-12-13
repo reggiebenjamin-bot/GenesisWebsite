@@ -101,7 +101,7 @@ export default function SolutionsPage() {
         line="We’ll look at the workflows, systems, data, communication, and handoffs your team carries now and determine where Genesis should connect the operation first."
         actions={
           <>
-            <ConsultationButton href="/assessment">Assess My Business</ConsultationButton>
+            <ConsultationButton href="/check">Get your free business check</ConsultationButton>
             <TextLink light href="/pricing#custom-infrastructure">
               See the Levels
             </TextLink>

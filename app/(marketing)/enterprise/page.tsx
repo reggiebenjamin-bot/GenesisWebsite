@@ -32,8 +32,8 @@ export default function EnterprisePage() {
             {aiEmployeesEnterprise.summary}
           </p>
           <div className="mt-9 flex justify-center">
-            <Link href="/contact" className={primaryCta}>
-              Talk to us
+            <Link href="/check" className={primaryCta}>
+              Get your free business check
             </Link>
           </div>
         </div>

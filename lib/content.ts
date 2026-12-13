@@ -74,7 +74,7 @@ export const navigation: NavEntry[] = [
     items: [
       { label: "About", href: "/about", description: "Our principles." },
       { label: "Results", href: "/results", description: "The proof standard." },
-      { label: "Contact", href: "/contact", description: "Book a consultation." },
+      { label: "Contact", href: "/contact", description: "Get in touch." },
     ],
   },
 ];
@@ -89,7 +89,7 @@ export const systemLayers: SystemLayer[] = [
   },
   {
     number: "02",
-    title: "Applied AI & Data Synthesis",
+    title: "Applied AI in your workflows",
     shortTitle: "Intelligence",
     description: "Genesis turns scattered operational signals into usable context and applies AI inside the workflows where interpretation, coordination, generation, or follow-up can move the work forward.",
     details: ["Cross-system context synthesis", "Follow-up and routing workflows", "Document and information handling", "Human approval where judgment matters"],
@@ -173,10 +173,10 @@ export const audiences = [
     ],
   },
   {
-    title: "Brokerages",
-    outcome: "Stop making the broker-owner the integration layer.",
+    title: "Real estate offices",
+    outcome: "Stop making the owner the integration layer.",
     body: [
-      "Connect lead routing, producer follow-up, pipeline visibility, communication, documents, team handoffs, and operations so information can move through the brokerage without every exception eventually landing on one person.",
+      "Connect lead routing, producer follow-up, pipeline visibility, communication, documents, team handoffs, and operations so information can move through the office without every exception eventually landing on one person.",
       "The objective is not more dashboards. It is clearer ownership, better context, and fewer operational gaps between systems and people.",
     ],
   },
@@ -220,10 +220,10 @@ export const toolFaqs = [
   {
     question: "Does Deal Packager invent evidence or guarantee a response?",
     answer:
-      "No. Deal Packager organizes the facts, evidence, and assumptions you provide. It does not invent support, promise approval, or make a lender, partner, investor, or buyer's decision.",
+      "No. Deal Packager organizes the facts, evidence, and assumptions you provide. It does not invent support, promise approval, or make a funding office, partner, investor, or buyer's decision.",
   },
   {
-    question: "Does Capital Advisor provide live lender terms or loan approval?",
+    question: "Does Capital Advisor provide live loan terms or loan approval?",
     answer:
       "No. Capital Advisor reviews the assumptions you provide and helps prepare a capital request. It does not quote live rates, promise terms, approve financing, or replace a licensed financial professional.",
   },
@@ -234,7 +234,7 @@ export const faqs: readonly Faq[] = [
   {
     question: "What is Genesis?",
     answer:
-      "Genesis is AI infrastructure for real estate professionals. It connects business systems, workflows, communication, data, automation, and AI capabilities around the way the operation actually works.",
+      "Genesis is your AI team. It answers the phone, follows up on leads, books the work, and connects your systems, communication, data, and workflows around the way a service business, real estate team, or funding office actually works.",
     paths: ["agent", "custom-infrastructure"],
   },
   {
@@ -274,7 +274,7 @@ export const pricingFaqs = [
   {
     question: "What changes between the managed levels?",
     answer:
-      "The implementation becomes broader across workflows, integrations, people, automation, operational intelligence, and the level of support required to run the system.",
+      "The implementation becomes broader across workflows, integrations, people, automation, and the level of support required to run the system.",
   },
   {
     question: "Are third-party software costs included?",

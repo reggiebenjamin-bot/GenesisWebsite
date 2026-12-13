@@ -32,8 +32,8 @@ export default function PricingPage() {
         <p className="max-w-[44ch] text-[0.9rem] text-muted-dark">{managedOverview.pricing.closing}</p>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <TextLink href="/solutions">See how it is built</TextLink>
-          <Button href="/assessment" variant="outline" className="shrink-0">
-            Assess My Business
+          <Button href="/check" variant="outline" className="shrink-0">
+            Get your free business check
           </Button>
         </div>
       </div>
@@ -101,7 +101,7 @@ export default function PricingPage() {
       <ClosingBand
         title="Not sure which level fits the operation?"
         line="Use the business assessment to find the clearest place to begin."
-        actions={<Button href="/assessment">Assess My Business</Button>}
+        actions={<Button href="/check">Get your free business check</Button>}
       />
     </>
   );

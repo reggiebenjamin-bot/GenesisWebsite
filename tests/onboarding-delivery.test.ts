@@ -58,7 +58,7 @@ test("the onboarding card carries the checklist, day 1 deliverables and the chec
   const json = JSON.stringify(card);
   assert.equal(card.attachments[0].contentType, "application/vnd.microsoft.card.adaptive");
   assert.match(json, /Onboarding checklist started/);
-  assert.match(json, /Business Grow/);
+  assert.match(json, /Grow/);
   for (const item of onboardingChecklist) assert.match(json, new RegExp(item));
   for (const item of dayOneDeliverablesFor("managed-1750")) assert.match(json, new RegExp(item));
   assert.match(json, /seven day check in call by 2026-11-10/);

@@ -48,7 +48,8 @@ test("retired tool pages stay out of the sitemap", () => {
   const paths = seoPages.map((page) => page.path);
   assert.ok(!paths.includes("/mini"), "/mini redirects, so it must not be listed");
   assert.ok(!paths.includes("/tools"), "/tools redirects, so it must not be listed");
-  assert.ok(paths.includes("/assessment"), "the infrastructure assessment must be indexable");
+  assert.ok(paths.includes("/check"), "the free business check must be indexable");
+  assert.ok(!paths.includes("/assessment"), "/assessment redirects to /check, so it must not be listed");
   assert.ok(paths.includes("/lending"), "the Lending edition page must be in the sitemap");
   for (const tool of genesisTools) {
     assert.ok(!paths.includes(`/tools/${tool.id}`), `${tool.name} redirects and must not be listed`);
@@ -108,10 +109,10 @@ test("structured data never claims ratings or reviews Genesis does not have", ()
 });
 
 test("every structured-data price is the price printed on the page", () => {
+  /* The retired tools carry no price, so their structured data carries no offer. */
   for (const tool of genesisTools) {
     const schema = softwareApplicationSchema(tool);
-    assert.equal(schema.offers.price, priceNumber(tool.price.display), tool.name);
-    assert.equal(schema.offers.priceCurrency, "USD");
+    assert.equal("offers" in schema, false, tool.name);
     assert.equal(schema.url, absoluteUrl(`/tools/${tool.id}`));
   }
 
@@ -142,12 +143,13 @@ test("legal page titles do not say Draft", () => {
   }
 });
 
-test("consult pages are indexable and do not start checkout", () => {
+test("the folded feature pages are indexable and point to the free business check", () => {
   for (const path of ["/capital-desk", "/leadscout"]) {
     const page = seoPages.find((candidate) => candidate.path === path);
     assert.ok(page, path);
-    assert.match(page.description, /consult/);
-    assert.match(page.description, /checkout/);
+    assert.match(page.description, /free business check/);
+    /* The consult or demo wording is gone. */
+    assert.doesNotMatch(page.description, /consult|demo/i);
     assert.equal(page.description.toLowerCase().includes("draft"), false);
   }
 });
@@ -157,14 +159,14 @@ test("the organization record carries what search engines need to recognise Gene
   assert.equal(organization.name, "Genesis AI");
   assert.equal(organization.url, siteUrl);
   assert.ok(organization.logo.url.endsWith(".png"));
-  assert.ok(organization.description.startsWith("AI Infrastructure for Growing Businesses"));
+  assert.ok(organization.description.startsWith("AI for growing businesses"));
   assert.ok(organization.sameAs.every((url) => url.startsWith("https://")));
   assert.equal(organization.email, "info@geai.us");
   assert.equal(organization.telephone, "+14695572658");
   assert.deepEqual(organization.areaServed, { "@type": "State", name: "Texas" });
 });
 
-test("each tool page answers what it is, who makes it, and what it costs", () => {
+test("each tool page answers what it is and who makes it", () => {
   for (const tool of genesisTools) {
     const page = toolPages[tool.id];
     assert.ok(page.definition.startsWith(`${tool.name} is `), `${tool.name} definition`);
@@ -172,7 +174,8 @@ test("each tool page answers what it is, who makes it, and what it costs", () =>
 
     const facts = Object.fromEntries(page.facts.map((fact) => [fact.label, fact.value]));
     assert.equal(facts["Made by"], "Genesis AI");
-    assert.ok(facts.Price.startsWith(tool.price.display), `${tool.name} price fact`);
+    /* The retired tools no longer print a price fact. */
+    assert.equal("Price" in facts, false, `${tool.name} still shows a price`);
     assert.ok(page.facts.every((fact) => fact.value.trim().length > 0), `${tool.name} empty fact`);
     assert.ok(page.faqs.length >= 2);
   }
@@ -184,10 +187,11 @@ test("each tool page answers what it is, who makes it, and what it costs", () =>
   assert.match(capitalAdvisor?.value ?? "", /Quote live rates/);
 });
 
-test("tool search snippets stay aligned with the live catalog and shared prices", () => {
+test("tool search snippets stay aligned with the live catalog", () => {
   for (const tool of genesisTools) {
     const snippet = toolSeo[tool.id];
-    assert.ok(snippet.description.includes(`${tool.price.display} per ${tool.price.unit}`), `${tool.name} snippet price`);
+    /* The retired tools carry no price, so the snippet must not print one. */
+    assert.doesNotMatch(snippet.description, /\$\d/, `${tool.name} snippet price`);
   }
 
   const searchCopy = seoPages.map((page) => `${fullTitle(page)} ${page.description}`).join(" ");

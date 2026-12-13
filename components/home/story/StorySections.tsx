@@ -16,7 +16,7 @@ const problems = [
   { title: "Scattered tools", body: "CRM, inbox, texts, spreadsheets and calendar never talk, so the next step falls through." },
 ];
 
-const team = aiEmployeePersonas.filter((p) => p.id !== "ava");
+const team = aiEmployeePersonas;
 
 /** Chapters one to three: the problem, why Genesis exists, and Genesis OS with its editions. */
 export function StoryOpening() {
@@ -103,7 +103,7 @@ export function StoryTeamDay() {
         title="A day with your AI employees."
         titleId="story-team-title"
       />
-      <ul className="grid gap-4 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {team.map((p) => (
           <Card as="li" key={p.id}>
             <p className="text-[1.7rem] font-light tracking-[-0.035em]">{p.name}</p>
@@ -134,12 +134,12 @@ export function StoryClose() {
     <ClosingBand
       eyebrow="The close"
       title="The next call is coming. Who will answer it?"
-      line="Give your business a team that never misses a lead, never forgets a follow up and never sleeps."
+      line="Give your business a team that answers the phone, follows up on leads, and keeps the work moving."
       actions={
         /* One width for both: stacked full width on phones, two equal
            columns from sm up. */
         <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-2 sm:gap-4">
-          <ConsultationButton href="/assessment" className="w-full">Assess My Business</ConsultationButton>
+          <ConsultationButton href="/check" className="w-full">Get your free business check</ConsultationButton>
           <Button href="/ai-employees" variant="ghost" className="min-h-[53px] w-full">Meet the team</Button>
         </div>
       }

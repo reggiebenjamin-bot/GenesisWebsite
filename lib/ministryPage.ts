@@ -96,14 +96,14 @@ export const ministryMedia = {
 } as const;
 
 export const ministryHero = {
-  edition: `Edition ${ministryEdition.no}`,
+  edition: "Genesis for Churches (Ministry)",
   eyebrow: ministryEdition.eyebrow,
   headline: ministryEdition.headline,
   /** The part of the headline set in gold. */
   accent: "Care for every person.",
   lede: ministryEdition.body,
   primary: { label: "Book a Consultation", href: consult("ministry") },
-  secondary: { label: "Take the Guided Demo", href: ministryDemo.tour },
+  secondary: { label: "Get your free church check", href: consult("church-website-check") },
   filmLabel:
     "A guided film of Genesis Ministry: the church website, Hope, the guest pipeline, the care inbox and the member app, shown with a made up sample church.",
   /** Describes the poster image when it is shown without the film. Keep it true to the still. */
@@ -511,7 +511,7 @@ export const ministryFaq = {
 export const ministryClose = {
   eyebrow: "Genesis Ministry",
   title: "Be ready for whoever walks in this Sunday.",
-  line: "Book a consultation and we will walk through your church, the look that fits and the plan to start with.",
+  line: "Get a free church check and we will walk through your church, the look that fits and the plan to start with.",
   primary: ministryHero.primary,
   secondary: ministryHero.secondary,
   footnote: ministryEdition.disclaimer,
