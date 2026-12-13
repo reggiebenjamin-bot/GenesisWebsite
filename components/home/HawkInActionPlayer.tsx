@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/components/hooks/useMotionPreference";
 import { track } from "@/lib/analytics";
 
-const BASE = "/video/hawk";
+const BASE = "/video/941pm";
 type Shape = "wide" | "vertical";
 
 /** Wide from 768px up, vertical below. Null until the browser has answered. */
@@ -21,7 +21,7 @@ function useShape(): Shape | null {
 }
 
 const frame =
-  "relative mx-auto aspect-[9/16] w-full max-w-[21rem] overflow-hidden rounded-[6px] border border-line-dark bg-ink-soft shadow-[0_30px_80px_rgb(0_0_0/0.45)] md:aspect-video md:max-w-[64rem]";
+  "relative mx-auto aspect-video w-full max-w-[64rem] overflow-hidden rounded-[6px] border border-line-dark bg-ink-soft shadow-[0_30px_80px_rgb(0_0_0/0.45)]";
 
 export function HawkInActionPlayer() {
   const shape = useShape();
@@ -46,7 +46,7 @@ export function HawkInActionPlayer() {
   }, [shape, reduced]);
 
   const openSpot = useCallback(() => {
-    track("hawk_demo_played", { shape: shape ?? "wide" });
+    track("hawk_demo_played", { shape: shape ?? "wide", film: "941pm" });
     setOpen(true);
     dialogRef.current?.showModal();
   }, [shape]);
@@ -59,17 +59,13 @@ export function HawkInActionPlayer() {
     <div>
       <div className={frame}>
         {/* Before the script runs, and for anyone who prefers no motion, the poster is the film. */}
-        <picture className="absolute inset-0 block size-full">
-          <source media="(min-width: 768px)" srcSet={`${BASE}/hawk_hero_poster_wide.webp`} type="image/webp" />
-          <source srcSet={`${BASE}/hawk_hero_poster_vertical.webp`} type="image/webp" />
-          <img
-            src={`${BASE}/hawk_hero_poster_vertical.jpg`}
-            alt="Hawk answering a question inside the Genesis workspace, shown with sample data."
-            className="size-full object-cover"
-            width={720}
-            height={1280}
-          />
-        </picture>
+        <img
+          src={`${BASE}/hero_loop_poster.jpg`}
+          alt="Hands on a phone late at night, with the words: Still answering customers at 9:41 PM?"
+          className="absolute inset-0 size-full object-cover"
+          width={1280}
+          height={720}
+        />
 
         {shape && !reduced ? (
           <video
@@ -81,11 +77,11 @@ export function HawkInActionPlayer() {
             loop
             playsInline
             preload="auto"
-            aria-label="Looping product film, no sound. Hawk answers a question, one tap calls a lead, and Hawk drafts a reply that waits for approval."
-            poster={`${BASE}/hawk_hero_poster_${shape}.jpg`}
+            aria-label="Looping film, no sound. A business owner is still answering customers at 9:41 PM. Genesis drafts the reply, he changes one word, and he sends it himself. Shown with sample data."
+            poster={`${BASE}/hero_loop_poster.jpg`}
           >
-            <source src={`${BASE}/hawk_hero_loop_${shape}.webm`} type="video/webm" />
-            <source src={`${BASE}/hawk_hero_loop_${shape}.mp4`} type="video/mp4" />
+            <source src={`${BASE}/hero_loop.webm`} type="video/webm" />
+            <source src={`${BASE}/hero_loop.mp4`} type="video/mp4" />
           </video>
         ) : null}
       </div>
@@ -99,13 +95,13 @@ export function HawkInActionPlayer() {
           <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-current">
             <path d="M3 1.5v13l11-6.5z" />
           </svg>
-          Watch the 60 second film with sound
+          Watch the film with sound
         </button>
       </div>
 
       <dialog
         ref={dialogRef}
-        aria-label="Hawk runs your revenue desk, full film"
+        aria-label="Never send what you have not read, full film"
         onClose={() => setOpen(false)}
         onClick={(e) => {
           if (e.target === dialogRef.current) closeSpot();
@@ -131,8 +127,8 @@ export function HawkInActionPlayer() {
               autoPlay
               playsInline
               preload="auto"
-              poster={`${BASE}/hawk_full_spot_poster_${shape ?? "wide"}.jpg`}
-              src={`${BASE}/hawk_full_spot_${shape ?? "wide"}.mp4`}
+              poster={`${BASE}/full_film_poster_${shape ?? "wide"}.jpg`}
+              src={`${BASE}/full_film_${shape ?? "wide"}.mp4`}
             />
           ) : null}
           <p className="mt-3 text-center text-[0.75rem] text-muted-light/80">

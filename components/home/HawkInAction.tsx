@@ -4,14 +4,14 @@ import { HawkInActionPlayer } from "@/components/home/HawkInActionPlayer";
 import { FUNDING_LINE } from "@/lib/legal";
 
 const beats = [
-  { label: "Ask", body: "Hawk reads your book and tells you who to call first." },
-  { label: "Act", body: "One tap to call, or open the lead." },
-  { label: "Approve", body: "Hawk drafts it, then waits. Nothing goes out without your approval." },
+  { label: "Draft", body: "Genesis drafts the reply. Nothing sends on its own." },
+  { label: "Read", body: "You read it first, and change what is wrong." },
+  { label: "Send", body: "Then you send it. Yourself." },
 ];
 
 /**
- * "See Hawk in action": a muted, looping product film and a click to play
- * full spot with sound. It sits directly under the Hawk hero, which is left
+ * "See Genesis at work": a muted, looping story film (the 9:41 PM story) and a
+ * click to play full film with sound. It sits directly under the Hawk hero, which is left
  * exactly as it is. The film is real footage of the Genesis workspace with
  * sample data, with its captions burned in, so it needs no sound to follow.
  */
@@ -27,8 +27,8 @@ export function HawkInAction() {
       ].join(" ")}>
       <SectionIntro
         layout="center"
-        eyebrow="See Hawk in action"
-        title="Ask. Act. Stay in control."
+        eyebrow="See Genesis at work"
+        title="Never send what you haven't read."
         titleId="hawk-in-action-title"
       />
 
