@@ -115,7 +115,7 @@ export const ministryEdition: Edition = {
   href: "/ministry",
   name: "Genesis Ministry",
   eyebrow: "Genesis Ministry",
-  headline: "Welcome your guests and care for your people.",
+  headline: "Welcome your guests and help your team follow up.",
   body: "Software for churches of about 100 to 1,000 people: a website in your own look, Hope, the assistant that answers guests on it, and a platform where your team records and follows up with guests.",
   points: ["Guests recorded and followed up", "Prayer kept with your pastors", "A person approves every draft"],
   ctas: [

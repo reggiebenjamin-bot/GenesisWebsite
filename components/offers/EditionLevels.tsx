@@ -69,12 +69,17 @@ export function EditionLevels({ edition }: { edition: EditionKey }) {
             ))}
           </ul>
 
-          <form action="/api/managed/checkout" method="POST" className="mt-auto flex items-end pt-8">
+          <form action="/api/managed/checkout" method="POST" className="mt-auto flex flex-col gap-2 pt-8">
             <input type="hidden" name="plan" value={plan.id} />
             <input type="hidden" name="edition" value={edition} />
             <SubmitButton variant="outline" className="w-full">
               Start Level {plan.step}
             </SubmitButton>
+            {/* The immediate commitment, next to the button: the first month and
+                the one time setup fee are charged together at checkout. */}
+            <p className="text-center text-[0.8rem] leading-snug text-muted-dark">
+              Checkout charges your first month and the one time setup fee together.
+            </p>
           </form>
         </Card>
       ))}

@@ -525,11 +525,14 @@ export const assessmentCopy = {
   eyebrow: "Free Business Check",
   headline: "See where your calls and leads are falling through.",
   summary: [
-    "Answer a few quick questions about how leads, deals, communication, documents, and handoffs move through your business. Most are optional.",
-    "You get a plain written snapshot of where calls and leads look like they slip, and the Level that fits. We ask for your contact details only at the end, and there is no account to create.",
+    "Answer a few quick questions, most of them optional, and get a plain written snapshot of where calls and leads look like they slip, plus the Level that fits.",
   ],
   cta: "Get your free business check",
   note: "No purchase required.",
+  /** Shown by the progress indicator so the fast path is clear before starting:
+      only two answers are required and the rest can be skipped. */
+  shortRoute:
+    "Only your business type and team size are required. You can skip the rest and jump straight to your results.",
   /** The eighth step. */
   contact: {
     heading: "Where should we send your business check?",

@@ -458,6 +458,12 @@ export function AssessmentForm() {
         />
       </div>
 
+      {/* The fast path, stated up front by the progress bar: only two answers are
+          required, and the rest can be skipped straight to the results. */}
+      {step ? (
+        <p className="mt-3 text-[0.85rem] leading-snug text-muted-dark">{assessmentCopy.shortRoute}</p>
+      ) : null}
+
       {step ? (
         <div className="mt-8">
           <h2

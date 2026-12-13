@@ -22,7 +22,9 @@ export function BusinessCheck() {
         title={assessmentCopy.headline}
         description={assessmentCopy.summary}
       />
-      <Sheet surface="paper" rise className="site-section">
+      {/* A tighter top than a normal section so the first question is not pushed
+          far down the mobile screen, which the review flagged. */}
+      <Sheet surface="paper" rise className="site-section pt-[clamp(36px,7vw,72px)]!">
         <AssessmentForm />
       </Sheet>
     </>

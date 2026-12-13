@@ -227,7 +227,7 @@ test("each plan keeps exactly what its draft level included", () => {
         ],
       ],
       [
-        "Care for every person, over time.",
+        "Follow up with guests and members, over time.",
         [
           "Everything in Shepherd",
           "Person pages",

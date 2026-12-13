@@ -40,10 +40,42 @@ const REPLACE: FaqItem = {
     "Usually not. Genesis reviews your current setup first and keeps the systems that work. Whether it connects to your current phone or CRM depends on the tools you run, and compatibility is confirmed during the free business check so you know before you commit.",
 };
 
+const AFTER_PAYMENT: FaqItem = {
+  question: "What happens right after I pay?",
+  answer:
+    "You get a welcome email with a short intake form, and you pick a time for a kickoff call where we confirm your goals and the tools you use. Within one business day we put the first pieces of your setup in place, and we check in with you at the end of the first week.",
+};
+
+const SETUP_PROCESS: FaqItem = {
+  question: "How does setup work?",
+  answer:
+    "After the kickoff we connect your phone, messages, and calendar, load the facts Genesis may answer from, and set the rules for what replies automatically and what waits for your approval. You review it before it goes live, and we adjust from there.",
+};
+
+const CANCELLATION: FaqItem = {
+  question: "Can I cancel?",
+  answer:
+    "Yes. The monthly plan runs month to month, so you can cancel the subscription. The one time setup fee is charged once and does not recur. We confirm the exact terms with you in writing before you start.",
+};
+
 /**
- * The five objection answers every funnel page carries, in order. The lead in
+ * The objection answers every funnel page carries, in order. The lead in
  * question is tuned to the vertical so the first question reads naturally.
+ * Setup cost comes first, then the material questions before a substantial
+ * setup payment: what happens right after payment, how setup proceeds, who
+ * can use it, third party costs, who approves what goes out, whether you can
+ * cancel, and whether Genesis replaces the phone or CRM.
  */
 export function funnelFaqs(opening?: FaqItem): readonly FaqItem[] {
-  return [...(opening ? [opening] : []), SETUP, USERS, THIRD_PARTY, APPROVAL, REPLACE];
+  return [
+    ...(opening ? [opening] : []),
+    SETUP,
+    AFTER_PAYMENT,
+    SETUP_PROCESS,
+    USERS,
+    THIRD_PARTY,
+    APPROVAL,
+    CANCELLATION,
+    REPLACE,
+  ];
 }

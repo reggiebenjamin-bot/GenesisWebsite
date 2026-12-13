@@ -386,22 +386,6 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
             </span>
           </div>
 
-          {/* A compact, always visible summary of the four AI employees, so the
-              whole team is understandable on a phone before scrolling the rail
-              or reaching the employee past the approval gate. Shown only on
-              phones; from sm up the rail carries the team. */}
-          <ul
-            aria-label="The four AI employees in this demo"
-            className="grid grid-cols-2 gap-px border-b border-line-light bg-line-light sm:hidden"
-          >
-            {demoPersonas.map((persona) => (
-              <li key={persona.id} className="bg-paper px-3.5 py-2.5">
-                <p className="text-[0.95rem] font-semibold tracking-[-0.01em]">{persona.name}</p>
-                <p className="text-[0.82rem] text-muted-dark">{persona.role}</p>
-              </li>
-            ))}
-          </ul>
-
           {/* The reading area pauses on hover and on keyboard focus so a visitor
               is never read over mid read. The playback controls below sit
               outside it, so focusing or clicking Play is an explicit act that
@@ -595,9 +579,10 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
               onClick={() => goTo(index - 1)}
               disabled={index === 0}
               aria-label="Previous step"
-              className="grid size-11 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-line-light px-3 text-[0.8rem] font-semibold text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <ArrowLeft aria-hidden="true" size={17} />
+              <ArrowLeft aria-hidden="true" size={16} />
+              Back
             </button>
             <button
               type="button"
@@ -609,15 +594,16 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                   ? "Reduced motion is on. Step through with the arrows or the steps above."
                   : undefined
               }
-              className="grid size-11 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-line-light px-3 text-[0.8rem] font-semibold text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink"
             >
               {finished ? (
-                <ArrowClockwise aria-hidden="true" size={17} />
+                <ArrowClockwise aria-hidden="true" size={16} />
               ) : playing && !paused ? (
-                <Pause aria-hidden="true" size={16} weight="fill" />
+                <Pause aria-hidden="true" size={15} weight="fill" />
               ) : (
-                <Play aria-hidden="true" size={16} weight="fill" />
+                <Play aria-hidden="true" size={15} weight="fill" />
               )}
+              {finished ? "Replay" : playing && !paused ? "Pause" : "Play demo"}
             </button>
             {atApproveGate ? (
               <button
@@ -634,9 +620,10 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
                 onClick={() => goTo(index + 1)}
                 disabled={finished}
                 aria-label="Next step"
-                className="grid size-11 place-items-center rounded-[6px] border border-line-light text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-line-light px-3 text-[0.8rem] font-semibold text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ArrowRight aria-hidden="true" size={17} />
+                Next step
+                <ArrowRight aria-hidden="true" size={16} />
               </button>
             )}
             {index > 0 && !atApproveGate ? (
@@ -667,7 +654,9 @@ export function GenesisDemo({ scenarioId, className }: { scenarioId: string; cla
         )}
       >
         <p className="text-[1.05rem] font-light tracking-[-0.02em]">
-          {finished ? "That is the whole loop. Four AI employees, one human approval." : fillTime(scenario.outcome, pickedTime)}
+          {finished
+            ? "That was the loop, as sample data. You approved the message that goes to the customer, and the follow up Susan prepared is still waiting for your approval. Nothing here was actually sent."
+            : fillTime(scenario.outcome, pickedTime)}
         </p>
         <div className="mt-4 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <Link

@@ -9,47 +9,21 @@ import {
 import { editions, ministryEdition } from "@/lib/editions";
 import { FUNDING_LINE } from "@/lib/legal";
 
-const problems = [
-  { title: "Missed calls", body: "The phone rings during a job or after hours, and the caller often tries the next name on the list." },
-  { title: "Slow follow up", body: "When a reply waits until the next morning, the lead has often already moved on." },
-  { title: "Scattered tools", body: "When your CRM, inbox, texts, spreadsheets and calendar are not connected, the next step can fall through." },
-];
-
 /** The four editions plus Ministry, so the church edition is in the selection. */
 const editionCards = [...editions, ministryEdition];
 
 const team = aiEmployeePersonas;
 
-/** Chapters one to three: the problem, why Genesis exists, and Genesis OS with its editions. */
+/** The homepage story after the demo and pricing: why Genesis exists, then
+    Genesis, your AI team, with its editions. The problem is already shown by the
+    hero and the interactive demo, so it is not re-explained here. */
 export function StoryOpening() {
   return (
     <>
-      <Sheet surface="paper" rise aria-labelledby="story-problem-title">
-        <SectionIntro
-          layout="split"
-          eyebrow="Chapter one. The problem"
-          title="A missed call can be a job that goes to someone else."
-          titleId="story-problem-title"
-          aside={
-            <p className="max-w-[42ch] text-[0.95rem] leading-relaxed text-muted-dark">
-              When no one picks up, a caller often tries the next name on the list. A single booked visit can be worth a few hundred dollars, so a few missed calls a week can add up over a month.
-            </p>
-          }
-        />
-        <ul className="grid gap-4 md:grid-cols-3">
-          {problems.map((p) => (
-            <Card as="li" key={p.title}>
-              <p className="text-[1.45rem] font-light tracking-[-0.03em]">{p.title}</p>
-              <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-dark">{p.body}</p>
-            </Card>
-          ))}
-        </ul>
-      </Sheet>
-
       <Sheet surface="ink" rise aria-labelledby="story-origin-title" className="site-section">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-end">
           <SectionIntro
-            eyebrow="Chapter two. Why Genesis exists"
+            eyebrow="Chapter one. Why Genesis exists"
             title={<>I lived this problem before I <span className="text-gold-light">built the fix.</span></>}
             titleId="story-origin-title"
             className="mb-0"
@@ -68,7 +42,7 @@ export function StoryOpening() {
       <Sheet surface="paper" rise aria-labelledby="story-os-title" className="site-section">
         <SectionIntro
           layout="split"
-          eyebrow="Chapter three. Your AI team, your way of working"
+          eyebrow="Chapter two. Your AI team, your way of working"
           title="Genesis, your AI team. One team, configured for your kind of business."
           titleId="story-os-title"
           aside={
@@ -95,13 +69,13 @@ export function StoryOpening() {
   );
 }
 
-/** Chapter four: a day with the team, from the existing persona copy. */
+/** Chapter three: a day with the team, from the existing persona copy. */
 export function StoryTeamDay() {
   return (
     <Sheet surface="paper" rise aria-labelledby="story-team-title" className="site-section">
       <SectionIntro
         layout="center"
-        eyebrow="Chapter four. Meet the team"
+        eyebrow="Chapter three. Meet the team"
         title="A day with your AI employees."
         titleId="story-team-title"
       />
@@ -118,7 +92,8 @@ export function StoryTeamDay() {
   );
 }
 
-/** The close. The levels and checkout sit above it, in PlanCards. The proof
+/** The close. The levels and checkout sit above it, in the price strip after
+    the demo. The proof
     standard rides along here, so the home page keeps it without a separate
     process section, which /how-it-works already carries in full. */
 export function StoryClose() {

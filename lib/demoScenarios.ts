@@ -229,7 +229,7 @@ const business: DemoScenario = {
   id: "business",
   label: "Service business, quote follow up",
   hook: "A customer asks for a quote, gets it, and then both sides go quiet because no one owns the next message.",
-  outcome: "The quote gets followed up, the appointment gets confirmed, and a review request goes out after the job.",
+  outcome: "The quote gets followed up, the appointment gets confirmed, and a review request is prepared for approval.",
   steps: [
     {
       actor: "ava",

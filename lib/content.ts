@@ -234,37 +234,37 @@ export const faqs: readonly Faq[] = [
   {
     question: "What is Genesis?",
     answer:
-      "Genesis is your AI team. It answers the phone, follows up on leads, books the work, and connects your systems, communication, data, and workflows around the way a service business, real estate team, or funding office actually works.",
+      "Genesis is your AI team. It answers the phone, texts back missed calls, follows up on leads, and books the work, and it keeps your calls, messages, and appointments in one place for a service business, real estate team, or funding office.",
     paths: ["agent", "custom-infrastructure"],
   },
   {
     question: "Is Genesis another CRM?",
     answer:
-      "No. CRM can be one part of the system, and Genesis CRM is optional. The broader job is connecting how work moves between communication, data, documents, workflows, deal activity, automation, and the people responsible for decisions.",
+      "No. A CRM can be one part of it, and Genesis CRM is optional. The main job is keeping calls, messages, appointments, documents, and follow up moving, with a person on your team approving new messages before they go out.",
     paths: ["custom-infrastructure"],
   },
   {
     question: "Do we have to replace our current systems?",
     answer:
-      "Not automatically. Genesis reviews the existing environment first and keeps useful systems where appropriate. The objective is a better-connected operation, not replacement for its own sake.",
+      "Not automatically. Genesis looks at the tools you already use first and keeps the ones that work. The goal is calls, messages, and follow up that connect, not replacement for its own sake.",
     paths: ["custom-infrastructure"],
   },
   {
-    question: "Is Genesis mainly a collection of AI agents?",
+    question: "Is Genesis just another AI tool?",
     answer:
-      "No. AI agents are one capability inside Genesis. The larger value comes from how systems, data, context, workflows, automation, and human responsibilities are structured around them.",
+      "No. Genesis does everyday work: it answers calls and messages, offers times and books appointments, and drafts follow up for a person on your team to approve. The value is in that work getting done, not in the technology behind it.",
     paths: ["custom-infrastructure"],
   },
   {
     question: "Does Genesis replace human judgment?",
     answer:
-      "No. Genesis can organize information, surface context, automate defined work, and support decisions. Human users remain responsible for decisions that require human judgment, professional responsibility, or regulated authority.",
+      "No. Genesis answers routine questions, drafts messages, and keeps the work organized, and a person on your team approves anything new that goes to a customer. Decisions that need professional or regulated judgment stay with the people responsible.",
     paths: ["custom-infrastructure"],
   },
   {
     question: "Are third-party software costs included?",
     answer:
-      "Plan prices cover Genesis. Third-party software, licenses, model or API usage, telephony, CRM, Microsoft 365, and similar external costs are separate unless explicitly stated otherwise.",
+      "Plan prices cover Genesis. Outside software and services you choose, such as phone and texting, a CRM, and Microsoft 365, are billed by those providers and are separate unless we say otherwise.",
     paths: ["custom-infrastructure"],
   },
 ];

@@ -48,18 +48,18 @@ export function PriceStrip() {
               </p>
               {/* Who the level covers, so the first look names the tier choice, not
                   only the price. */}
-              <p className="mt-1.5 text-[0.82rem] font-semibold tracking-[0.02em] text-ink/70">
+              <p className="mt-1.5 text-[0.92rem] font-semibold tracking-[0.02em] text-ink/70">
                 {coverage[index]}
               </p>
               <p className="mt-3 text-[clamp(2rem,3.2vw,2.6rem)] leading-none tracking-[-0.04em] tabular-nums">
                 {plan.priceDisplay}
-                <span className="ml-1 align-middle text-[0.8rem] tracking-normal text-muted-dark">a month</span>
+                <span className="ml-1 align-middle text-[0.85rem] tracking-normal text-muted-dark">a month</span>
               </p>
-              <p className="mt-2 text-[0.88rem] text-ink/70">{plan.setupLine}</p>
-              <p className="mt-2 text-[0.88rem] font-semibold text-gold-dark">{plan.userLimit}</p>
+              <p className="mt-2 text-[0.95rem] text-ink/75">{plan.setupLine}</p>
+              <p className="mt-2 text-[0.95rem] font-semibold text-gold-dark">{plan.userLimit}</p>
               {/* What each level actually does, so the comparison shows value, not
                   only cost and head count. */}
-              <ul className="mt-4 grid gap-1.5 border-t border-line-light pt-4 text-left text-[0.88rem] leading-snug text-ink/75">
+              <ul className="mt-4 grid gap-1.5 border-t border-line-light pt-4 text-left text-[0.95rem] leading-snug text-ink/80">
                 {plan.points.map((point) => (
                   <li key={point} className="flex items-start gap-2">
                     <span aria-hidden="true" className="mt-[0.5em] size-1 shrink-0 rounded-full bg-gold-dark" />
@@ -83,6 +83,12 @@ export function PriceStrip() {
             </li>
           ))}
         </ol>
+
+        {/* The immediate commitment, stated next to the Start buttons: checkout
+            charges the first month and the one time setup fee together. */}
+        <p className="mt-4 text-center text-[0.9rem] leading-snug text-muted-dark">
+          Choosing Start opens secure checkout and charges your first month and the one time setup fee together.
+        </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link

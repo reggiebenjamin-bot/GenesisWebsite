@@ -107,7 +107,7 @@ export const ministryHero = {
   eyebrow: ministryEdition.eyebrow,
   headline: ministryEdition.headline,
   /** The part of the headline set in gold. */
-  accent: "Care for every person.",
+  accent: "help your team follow up.",
   lede: ministryEdition.body,
   /* The free church check is the primary action and leads the funnel, routed
      into /check like every other path. The consultation is the secondary. */
@@ -401,7 +401,7 @@ export const ministryLevels = {
       name: "Plus",
       monthlyPriceUsd: 499,
       priceDisplay: "$499",
-      summary: "Care for every person, over time.",
+      summary: "Follow up with guests and members, over time.",
       bullets: [
         "Everything in Shepherd",
         "Person pages",
