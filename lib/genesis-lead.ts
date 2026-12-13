@@ -46,13 +46,17 @@ export function buildGenesisPayload(lead: GenesisLead, src: string) {
 }
 
 /** True only when the Genesis intake accepted the lead. Never throws. */
-export async function mirrorToGenesis(lead: GenesisLead, src: string): Promise<boolean> {
+export async function mirrorToGenesis(
+  lead: GenesisLead,
+  src: string,
+  doFetch: typeof fetch = fetch,
+): Promise<boolean> {
   const payload = buildGenesisPayload(lead, src);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const response = await fetch(LEAD_URL, {
+    const response = await doFetch(LEAD_URL, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),

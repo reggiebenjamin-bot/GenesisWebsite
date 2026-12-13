@@ -1,42 +1,59 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { crmAnswer, crmChoice, crmFromSession, needsGhl } from "../lib/crm.ts";
-import { tagSubscriptionWithCrm } from "../lib/crmTag.ts";
+import {
+  SYSTEMS_QUESTION,
+  systemsAnswer,
+  systemsCheckoutField,
+  systemsChoice,
+  systemsFromSession,
+  systemsLabel,
+  systemsOptions,
+} from "../lib/crm.ts";
+import { recordSubscriptionSystems } from "../lib/crmTag.ts";
 import { assessmentQuestions } from "../lib/assessment.ts";
 
-test("crmChoice reads keys and labels", () => {
-  assert.equal(crmChoice("ghl"), "ghl");
-  assert.equal(crmChoice("GoHighLevel"), "ghl");
-  assert.equal(crmChoice("Another CRM"), "other");
-  assert.equal(crmChoice("None"), "none");
-  assert.equal(crmChoice("Salesforce"), "");
-  assert.equal(crmChoice(undefined), "");
+test("systemsChoice reads keys and labels", () => {
+  assert.equal(systemsChoice("crm"), "crm");
+  assert.equal(systemsChoice("A CRM"), "crm");
+  assert.equal(systemsChoice("Spreadsheets or email"), "spreadsheets");
+  assert.equal(systemsChoice("Nothing formal yet"), "none");
+  assert.equal(systemsChoice("Salesforce"), "");
+  assert.equal(systemsChoice(undefined), "");
 });
 
-test("only another CRM or none needs GHL", () => {
-  assert.equal(needsGhl("ghl"), false);
-  assert.equal(needsGhl("other"), true);
-  assert.equal(needsGhl("none"), true);
-  assert.equal(needsGhl(""), false);
-});
-
-test("the assessment asks the same CRM question as a required single choice", () => {
-  const question = assessmentQuestions.find((item) => item.id === "crm");
-  assert.ok(question && question.kind === "single");
-  assert.equal(question.label, "What CRM do you use today?");
+test("the current systems options name no single vendor", () => {
+  const blob = JSON.stringify(systemsOptions);
+  assert.doesNotMatch(blob, /gohighlevel|ghl/i);
   assert.deepEqual(
-    question.options.map((option) => option.value),
-    ["GoHighLevel", "Another CRM", "None"],
+    systemsOptions.map((option) => option.value),
+    ["crm", "spreadsheets", "none"],
   );
 });
 
-test("crmFromSession reads the dropdown custom field", () => {
+test("the assessment asks an optional, vendor neutral current systems question", () => {
+  const question = assessmentQuestions.find((item) => item.id === "systems");
+  assert.ok(question && question.kind === "single");
+  assert.equal(question.optional, true);
+  assert.equal(question.label, SYSTEMS_QUESTION);
+  assert.doesNotMatch(JSON.stringify(question.options), /gohighlevel|ghl/i);
+});
+
+test("systemsFromSession reads the dropdown custom field", () => {
   assert.equal(
-    crmFromSession({ custom_fields: [{ key: "crm", type: "dropdown", dropdown: { value: "none" } }] }),
+    systemsFromSession({ custom_fields: [{ key: "systems", type: "dropdown", dropdown: { value: "none" } }] }),
     "none",
   );
-  assert.equal(crmFromSession({ custom_fields: [] }), "");
-  assert.equal(crmFromSession({}), "");
+  assert.equal(systemsFromSession({ custom_fields: [] }), "");
+  assert.equal(systemsFromSession({}), "");
+});
+
+test("the checkout systems field is optional and names no vendor", () => {
+  const field = systemsCheckoutField();
+  assert.equal(field.key, "systems");
+  assert.equal(field.type, "dropdown");
+  assert.equal(field.optional, true);
+  assert.equal(field.label.custom, SYSTEMS_QUESTION);
+  assert.doesNotMatch(JSON.stringify(field), /gohighlevel|ghl/i);
 });
 
 function fakeStripe() {
@@ -50,37 +67,33 @@ function fakeStripe() {
 const sale = (value: string) => ({
   subscription: "sub_123",
   metadata: { plan: "managed-750", kind: "managed" },
-  custom_fields: [{ key: "crm", type: "dropdown", dropdown: { value } }],
+  custom_fields: [{ key: "systems", type: "dropdown", dropdown: { value } }],
 });
 
-test("subscription metadata carries crm and the Needs GHL tag for other or none", async () => {
+test("subscription metadata records the systems answer and no provisioning tag", async () => {
   const stripe = fakeStripe();
-  assert.equal(await tagSubscriptionWithCrm(stripe.client as never, sale("other")), true);
-  assert.deepEqual(stripe.calls[0], [
-    "sub_123",
-    { metadata: { crm: "other", needs_ghl: "true", tag: "Needs GHL" } },
-  ]);
-  await tagSubscriptionWithCrm(stripe.client as never, sale("ghl"));
-  assert.deepEqual(stripe.calls[1], ["sub_123", { metadata: { crm: "ghl" } }]);
+  assert.equal(await recordSubscriptionSystems(stripe.client as never, sale("spreadsheets")), true);
+  assert.deepEqual(stripe.calls[0], ["sub_123", { metadata: { systems: "spreadsheets" } }]);
+  assert.doesNotMatch(JSON.stringify(stripe.calls), /needs_ghl|Needs GHL/i);
 });
 
-test("the tag skips tools, missing answers and Stripe errors", async () => {
+test("the record skips tools, missing answers and Stripe errors", async () => {
   const stripe = fakeStripe();
   assert.equal(
-    await tagSubscriptionWithCrm(stripe.client as never, { ...sale("none"), metadata: { plan: "deal-architect", kind: "tool" } }),
+    await recordSubscriptionSystems(stripe.client as never, { ...sale("none"), metadata: { plan: "deal-architect", kind: "tool" } }),
     false,
   );
-  assert.equal(await tagSubscriptionWithCrm(stripe.client as never, { subscription: "sub_1", metadata: { kind: "managed" } }), false);
+  assert.equal(await recordSubscriptionSystems(stripe.client as never, { subscription: "sub_1", metadata: { kind: "managed" } }), false);
   assert.equal(stripe.calls.length, 0);
   const broken = { subscriptions: { update: async () => { throw new Error("denied"); } } };
-  assert.equal(await tagSubscriptionWithCrm(broken as never, sale("none")), false);
+  assert.equal(await recordSubscriptionSystems(broken as never, sale("none")), false);
 });
 
-test("crmAnswer turns a key or a label into the label the form offers", () => {
-  assert.equal(crmAnswer("none"), "None");
-  assert.equal(crmAnswer("None"), "None");
-  assert.equal(crmAnswer("other"), "Another CRM");
-  assert.equal(crmAnswer("ghl"), "GoHighLevel");
-  assert.equal(crmAnswer("Salesforce"), "");
-  assert.equal(crmAnswer(undefined), "");
+test("systemsAnswer turns a key or a label into the label the form offers", () => {
+  assert.equal(systemsAnswer("none"), "Nothing formal yet");
+  assert.equal(systemsAnswer("A CRM"), "A CRM");
+  assert.equal(systemsAnswer("crm"), "A CRM");
+  assert.equal(systemsAnswer("Salesforce"), "");
+  assert.equal(systemsAnswer(undefined), "");
+  assert.equal(systemsLabel(""), "");
 });

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { GenesisDemo } from "@/components/demo/GenesisDemo";
 import { ProcessTimeline } from "@/components/home/ProcessTimeline";
 import { MinistryLevels } from "@/components/offers/MinistryLevels";
 import { Card, ClosingBand, Points, SectionIntro, Sheet } from "@/components/ui/Blocks";
@@ -11,7 +12,6 @@ import { Eyebrow } from "@/components/ui/Section";
 import {
   ministryClose,
   ministryDemo,
-  ministryDemoAction,
   ministryFaq,
   ministryHero,
   ministryLevels,
@@ -21,8 +21,8 @@ import {
   ministryPlatform,
   ministryProcess,
   ministryProtection,
+  ministryTeamNote,
   ministryWebsiteCheck,
-  type MinistryLink,
 } from "@/lib/ministryPage";
 import { cn } from "@/lib/utils";
 import { BackOfficePoster, DemoPoster, FrontOfficePoster, MemberAppPoster } from "./MinistryPosters";
@@ -45,39 +45,12 @@ import { publicAsset } from "./publicAsset";
  */
 const hasFile = (path: string) => publicAsset(path) !== null;
 
-/** The guided demo when it is published, or a walkthrough request until then. */
-const demoAction = () => ministryDemoAction(hasFile);
-
 const demoActionDark =
   "secondary-action inline-flex min-h-[52px] items-center justify-center gap-3 px-6";
 
 /* The same action on a light surface: the site's outline button. */
 const demoActionLight =
   "inline-flex min-h-[52px] items-center justify-center gap-3 rounded-[6px] border border-ink/30 px-6 text-[0.84rem] leading-[1.1] font-bold tracking-[0.025em] text-ink transition-colors duration-200 hover:bg-ink hover:text-ivory";
-
-/**
- * The guided demo button. The demo is a static page, not an app route, so it
- * gets a plain anchor and the router never tries to prefetch it; the
- * walkthrough request is an app route and gets a Link.
- */
-function DemoLink({ action, light = false }: { action: MinistryLink & { isDemo: boolean }; light?: boolean }) {
-  const className = light ? demoActionLight : demoActionDark;
-  const content = (
-    <>
-      <span>{action.label}</span>
-      {light ? <span aria-hidden="true">&#8599;</span> : null}
-    </>
-  );
-  return action.isDemo ? (
-    <a href={action.href} className={className}>
-      {content}
-    </a>
-  ) : (
-    <Link href={action.href} className={className}>
-      {content}
-    </Link>
-  );
-}
 
 /** The gold arrow link that closes a block on ink. */
 function InkTextLink({ href, children }: { href: string; children: ReactNode }) {
@@ -110,7 +83,6 @@ export function MinistryHero() {
   const film = publicAsset(media.video);
   const poster = publicAsset(media.poster);
   const posterPhone = publicAsset(media.posterPhone);
-  const secondary = demoAction();
   return (
     <section
       aria-labelledby="ministry-title"
@@ -149,15 +121,20 @@ export function MinistryHero() {
             {ministryHero.lede}
           </p>
           <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            {/* Lead with the free church check: it is a genuine check (send your
+                site, get a written review) and now routes into /check like every
+                other path, so it, not the consultation, is the hero's filled
+                call to action. */}
             <ConsultationButton href={ministryHero.primary.href}>{ministryHero.primary.label}</ConsultationButton>
-            <DemoLink action={secondary} />
+            <Link href={ministryHero.secondary.href} className={demoActionDark}><span>{ministryHero.secondary.label}</span></Link>
           </div>
         </div>
 
-        {/* No scroll reveal here: the frame is part of the first screen. On a
-            phone, a drawn placeholder is too small to read, so the frame waits
-            there for a real poster or film. */}
-        <div className={cn("mx-auto mt-[clamp(48px,6vw,80px)] max-w-[68rem]", !film && !poster && "max-sm:hidden")}>
+        {/* No scroll reveal here: the frame is part of the first screen. Until a
+            real film ships the still is a large, hard to read panel on a phone,
+            so the frame shows only from desktop up, where the poster is legible,
+            and the phone leads with the headline and the calls to action. */}
+        <div className={cn("mx-auto mt-[clamp(48px,6vw,80px)] max-w-[68rem]", !film && "max-sm:hidden")}>
           <div className="rounded-[10px] border border-line-dark bg-ink-soft/60 p-1.5 shadow-[0_40px_100px_rgb(0_0_0/0.5)] sm:p-2">
             <MinistryVideo
               mode="feature"
@@ -177,7 +154,7 @@ export function MinistryHero() {
               Phones have the same action right above the frame. */}
           {film ? null : (
             <div className="mt-6 flex justify-center max-sm:hidden">
-              <DemoLink action={secondary} />
+              <Link href={ministryHero.primary.href} className={demoActionDark}><span>{ministryHero.primary.label}</span></Link>
             </div>
           )}
           {/* Said under the frame too, because on a phone the still's own sample strip is too small to read. */}
@@ -329,6 +306,24 @@ export function MinistryLooks() {
   const galleryReady = hasFile(ministryLooks.gallery.href);
   const linked = ministryLooks.items.map((look) => hasFile(ministryDemo.template(look.slug)));
   const aside = linked.some(Boolean) ? `${ministryLooks.aside} ${ministryLooks.asideOpen}` : ministryLooks.aside;
+  /* One look card, used for both the desktop grid and the phone expander. */
+  const card = (look: (typeof ministryLooks.items)[number], index: number) => (
+    <Reveal delay={(index % 2) * 0.08} className="h-full">
+      {linked[index] ? (
+        <a
+          href={ministryDemo.template(look.slug)}
+          aria-label={`Open the ${look.name} preview, shown as ${look.sampleChurch}, a made up church`}
+          className="group flex h-full flex-col rounded-[6px] border border-line-dark bg-ink-soft p-3 transition-colors duration-300 hover:border-gold/60 sm:p-4"
+        >
+          <LookCardBody look={look} index={index} linked />
+        </a>
+      ) : (
+        <div className="flex h-full flex-col rounded-[6px] border border-line-dark bg-ink-soft p-3 sm:p-4">
+          <LookCardBody look={look} index={index} linked={false} />
+        </div>
+      )}
+    </Reveal>
+  );
   return (
     <Sheet surface="ink" rise aria-labelledby="ministry-looks-title">
       <SectionIntro
@@ -337,27 +332,28 @@ export function MinistryLooks() {
         titleId="ministry-looks-title"
         aside={<p className="max-w-[52ch] text-[0.95rem] leading-relaxed text-muted-light">{aside}</p>}
       />
-      <ul className="grid gap-4 md:grid-cols-2">
+      {/* From md up, the full grid. */}
+      <ul className="hidden gap-4 md:grid md:grid-cols-2">
         {ministryLooks.items.map((look, index) => (
-          <li key={look.slug}>
-            <Reveal delay={(index % 2) * 0.08} className="h-full">
-              {linked[index] ? (
-                <a
-                  href={ministryDemo.template(look.slug)}
-                  aria-label={`Open the ${look.name} preview, shown as ${look.sampleChurch}, a made up church`}
-                  className="group flex h-full flex-col rounded-[6px] border border-line-dark bg-ink-soft p-3 transition-colors duration-300 hover:border-gold/60 sm:p-4"
-                >
-                  <LookCardBody look={look} index={index} linked />
-                </a>
-              ) : (
-                <div className="flex h-full flex-col rounded-[6px] border border-line-dark bg-ink-soft p-3 sm:p-4">
-                  <LookCardBody look={look} index={index} linked={false} />
-                </div>
-              )}
-            </Reveal>
-          </li>
+          <li key={look.slug}>{card(look, index)}</li>
         ))}
       </ul>
+      {/* On a phone, the first look, with the other three behind an expander so
+          the plans are reachable without scrolling past all four. */}
+      <div className="md:hidden">
+        {card(ministryLooks.items[0], 0)}
+        <details className="group mt-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[6px] border border-line-dark bg-ink-soft px-4 py-3 text-[0.9rem] font-bold text-ivory transition-colors duration-200 hover:border-gold/60 [&::-webkit-details-marker]:hidden">
+            See the other three looks
+            <span aria-hidden="true" className="text-gold transition-transform duration-200 group-open:rotate-45">+</span>
+          </summary>
+          <ul className="mt-4 grid gap-4">
+            {ministryLooks.items.slice(1).map((look, index) => (
+              <li key={look.slug}>{card(look, index + 1)}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
       {galleryReady ? (
         <div className="mt-10 flex justify-center">
           <InkTextLink href={ministryLooks.gallery.href}>{ministryLooks.gallery.label}</InkTextLink>
@@ -376,7 +372,65 @@ const posters = {
 } as const;
 
 export function MinistryPlatform() {
-  const demo = demoAction();
+  /* One platform row, used for both the desktop stack and the phone expander. */
+  const renderRow = (row: (typeof ministryPlatform.rows)[number], index: number) => {
+    const media = ministryMedia[row.id];
+    const film = publicAsset(media.video);
+    const poster = publicAsset(media.poster);
+    const posterPhone = publicAsset(media.posterPhone);
+    /* On a narrow phone a static platform still is a large, hard to read
+       panel, and stacking three of them reads as empty dark frames. Keep
+       the frame on phones only once a real silent loop ships; until then
+       it stays at desktop size, where the poster is legible, and collapses
+       on phones so the rows read as text rather than empty frames. */
+    const showFrameOnPhone = Boolean(film);
+    return (
+      <article
+        key={row.id}
+        aria-labelledby={`ministry-${row.id}-title`}
+        className={cn(
+          "grid items-center gap-10 lg:gap-[clamp(48px,6vw,96px)]",
+          /* The film keeps the wider column on whichever side it sits. */
+          index % 2 === 1
+            ? "lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)]"
+            : "lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]",
+        )}
+      >
+        <div className={cn(index % 2 === 1 && "lg:order-last")}>
+          <p className="font-display text-[0.75rem] leading-[1.4] font-semibold tracking-[0.18em] text-gold-dark uppercase">
+            <span aria-hidden="true" className="text-muted-dark">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="mx-3 inline-block h-px w-6 translate-y-[-3px] bg-gold" aria-hidden="true" />
+            {row.eyebrow}
+          </p>
+          <h3
+            id={`ministry-${row.id}-title`}
+            className="mt-4 max-w-[18ch] text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[1.04] tracking-[-0.04em] text-balance"
+          >
+            {row.title}
+          </h3>
+          <p className="mt-5 max-w-[46ch] text-[1rem] leading-relaxed text-muted-dark">{row.body}</p>
+          <Points items={row.points} className="mt-6" />
+        </div>
+        <Reveal className={cn(!showFrameOnPhone && "max-sm:hidden")}>
+          <div className="rounded-[10px] border border-line-light bg-white/60 p-1.5 shadow-[0_30px_70px_rgb(8_9_14/0.16)]">
+            <MinistryVideo
+              mode="loop"
+              src={film}
+              poster={poster}
+              posterPhone={posterPhone}
+              label={row.filmLabel}
+              stillAlt={row.stillAlt}
+              placeholder={posters[row.id]}
+              sizes="(min-width: 1024px) 720px, 92vw"
+            />
+          </div>
+        </Reveal>
+      </article>
+    );
+  };
+
   return (
     <Sheet surface="ivory" rise aria-labelledby="ministry-platform-title">
       <SectionIntro
@@ -386,59 +440,51 @@ export function MinistryPlatform() {
         titleId="ministry-platform-title"
         aside={<p className="mx-auto max-w-[44ch] text-[1rem] leading-relaxed text-muted-dark">{ministryPlatform.aside}</p>}
       />
-      <div className="grid gap-[clamp(64px,9vw,128px)]">
-        {ministryPlatform.rows.map((row, index) => {
-          const media = ministryMedia[row.id];
-          return (
-            <article
-              key={row.id}
-              aria-labelledby={`ministry-${row.id}-title`}
-              className={cn(
-                "grid items-center gap-10 lg:gap-[clamp(48px,6vw,96px)]",
-                /* The film keeps the wider column on whichever side it sits. */
-                index % 2 === 1
-                  ? "lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)]"
-                  : "lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]",
-              )}
-            >
-              <div className={cn(index % 2 === 1 && "lg:order-last")}>
-                <p className="font-display text-[0.75rem] leading-[1.4] font-semibold tracking-[0.18em] text-gold-dark uppercase">
-                  <span aria-hidden="true" className="text-muted-dark">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="mx-3 inline-block h-px w-6 translate-y-[-3px] bg-gold" aria-hidden="true" />
-                  {row.eyebrow}
-                </p>
-                <h3
-                  id={`ministry-${row.id}-title`}
-                  className="mt-4 max-w-[18ch] text-[clamp(1.9rem,3.2vw,2.8rem)] leading-[1.04] tracking-[-0.04em] text-balance"
-                >
-                  {row.title}
-                </h3>
-                <p className="mt-5 max-w-[46ch] text-[1rem] leading-relaxed text-muted-dark">{row.body}</p>
-                <Points items={row.points} className="mt-6" />
-              </div>
-              <Reveal>
-                <div className="rounded-[10px] border border-line-light bg-white/60 p-1.5 shadow-[0_30px_70px_rgb(8_9_14/0.16)]">
-                  <MinistryVideo
-                    mode="loop"
-                    src={publicAsset(media.video)}
-                    poster={publicAsset(media.poster)}
-                    posterPhone={publicAsset(media.posterPhone)}
-                    label={row.filmLabel}
-                    stillAlt={row.stillAlt}
-                    placeholder={posters[row.id]}
-                    sizes="(min-width: 1024px) 720px, 92vw"
-                  />
-                </div>
-              </Reveal>
-            </article>
-          );
-        })}
+      {/* From md up, the full platform stack. */}
+      <div className="hidden gap-[clamp(64px,9vw,128px)] md:grid">
+        {ministryPlatform.rows.map((row, index) => renderRow(row, index))}
+      </div>
+      {/* On a phone, the front office, then the back office and member app
+          behind an expander, so the plans sit a shorter scroll away. */}
+      <div className="grid gap-12 md:hidden">
+        {renderRow(ministryPlatform.rows[0], 0)}
+        <details className="group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-[6px] border border-line-light bg-white/60 px-4 py-3 text-[0.9rem] font-bold text-ink transition-colors duration-200 hover:border-gold-dark [&::-webkit-details-marker]:hidden">
+            See the rest of the platform
+            <span aria-hidden="true" className="text-gold-dark transition-transform duration-200 group-open:rotate-45">+</span>
+          </summary>
+          <div className="mt-12 grid gap-12">
+            {ministryPlatform.rows.slice(1).map((row, index) => renderRow(row, index + 1))}
+          </div>
+        </details>
       </div>
       <div className="mt-[clamp(56px,7vw,88px)] flex justify-center">
-        <DemoLink action={demo} light />
+        <Link href={ministryHero.primary.href} className={demoActionLight}>
+          <span>{ministryHero.primary.label}</span>
+          <span aria-hidden="true">&#8599;</span>
+        </Link>
       </div>
+    </Sheet>
+  );
+}
+
+/* ── interactive demo: Hope and the team welcome a first time guest ──── */
+
+export function MinistryDemo() {
+  return (
+    <Sheet surface="paper" rise aria-labelledby="ministry-demo-title" className="site-section">
+      <SectionIntro
+        layout="center"
+        eyebrow={ministryTeamNote.eyebrow}
+        title={ministryTeamNote.title}
+        titleId="ministry-demo-title"
+        aside={
+          <p className="mx-auto max-w-[56ch] text-[0.98rem] leading-relaxed text-muted-dark">
+            {ministryTeamNote.body}
+          </p>
+        }
+      />
+      <GenesisDemo scenarioId="ministry" />
     </Sheet>
   );
 }
@@ -605,7 +651,6 @@ export function MinistryCheckAndFaq() {
 /* ── 10. the close ───────────────────────────────────────────────────── */
 
 export function MinistryClose() {
-  const secondary = demoAction();
   return (
     <ClosingBand
       eyebrow={ministryClose.eyebrow}
@@ -615,7 +660,7 @@ export function MinistryClose() {
         /* Stacked to one width on phones, side by side from there up. */
         <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
           <ConsultationButton href={ministryClose.primary.href}>{ministryClose.primary.label}</ConsultationButton>
-          <DemoLink action={secondary} />
+          <Link href={ministryClose.secondary.href} className={demoActionDark}><span>{ministryClose.secondary.label}</span></Link>
         </div>
       }
       footnote={<p>{ministryClose.footnote}</p>}

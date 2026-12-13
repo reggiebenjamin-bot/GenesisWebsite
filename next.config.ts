@@ -40,11 +40,27 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      /* The assessment is now the free business check at /check. Permanent so
+         search engines and old links follow it, and UTM params carry through. */
+      { source: "/assessment", destination: "/check", statusCode: 301 },
       /* Public tool pages are retired. 301 tells search engines the move is permanent. */
       { source: "/mini", destination: "/pricing", statusCode: 301 },
       { source: "/mini/:path*", destination: "/pricing", statusCode: 301 },
       { source: "/tools", destination: "/pricing", statusCode: 301 },
       { source: "/tools/:path*", destination: "/pricing", statusCode: 301 },
+      /* Pages renamed to drop broker/lender wording from the URL. Permanent so
+         search engines and old links follow the neutral slugs. */
+      { source: "/texas/lenders", destination: "/texas/funding-offices", statusCode: 301 },
+      {
+        source: "/blog/real-estate-brokerage-domain-ownership-expiration",
+        destination: "/blog/real-estate-office-domain-ownership-expiration",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/brokerage-client-data-security",
+        destination: "/blog/real-estate-client-data-security",
+        statusCode: 301,
+      },
       /*
        * The Genesis Ministry demo is static files whose links are relative,
        * so a folder address (typed, or trimmed from a shared link) is sent to

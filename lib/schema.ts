@@ -118,18 +118,6 @@ export function softwareApplicationSchema(tool: GenesisTool) {
     ...(tool.primaryUsers
       ? { audience: { "@type": "Audience", audienceType: tool.primaryUsers } }
       : {}),
-    offers: {
-      "@type": "Offer",
-      url,
-      price: priceNumber(tool.price.display),
-      priceCurrency: "USD",
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: priceNumber(tool.price.display),
-        priceCurrency: "USD",
-        unitText: `per ${tool.price.unit}`,
-      },
-    },
     publisher: organizationRef,
   };
 }
@@ -161,7 +149,7 @@ export function managedServiceSchema() {
     "@type": "Service",
     "@id": `${absoluteUrl("/solutions")}#service`,
     name: managedOverview.product,
-    serviceType: "AI infrastructure for real estate businesses",
+    serviceType: "Managed AI for service, real estate and funding businesses",
     description: managedOverview.summary,
     url: absoluteUrl("/solutions"),
     provider: organizationRef,

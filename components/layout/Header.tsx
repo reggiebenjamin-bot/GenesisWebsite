@@ -75,7 +75,7 @@ function ChurchPageFromUrl({ pathname, children }: { pathname: string; children:
 function primaryFor(church: ChurchPage) {
   if (church === "ministry") return { href: "/contact?topic=ministry", label: "Book a Consultation" };
   if (church === "contact") return { href: "/ministry", label: "See Genesis Ministry" };
-  return { href: "/assessment", label: "Assess My Business" };
+  return { href: "/check", label: "Get your free business check" };
 }
 
 const CHURCH_PLANS: NavLink = { label: "Plans", href: "/ministry#levels" };

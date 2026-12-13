@@ -1,19 +1,23 @@
-import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { assessmentAnswerLines, assessmentQuestions } from "@/lib/assessment";
-import { NEEDS_GHL_TAG, crmAnswer, crmChoice, needsGhl } from "@/lib/crm";
-import { mirrorToGenesis } from "@/lib/genesis-lead";
+import { captureLead, finishEnqueued } from "@/lib/leadDelivery";
+import { submissionId } from "@/lib/leadStore";
 
 /*
- * The assessment's answers, forwarded only to its dedicated lead destination.
- * Every answer is sent as its own field so the operation
- * behind it can be queried later — which problems show up together, and for
- * whom — rather than arriving as one block of text nobody can group by.
+ * The assessment's answers, captured in the durable lead queue and then
+ * delivered to its dedicated intake and mirrored to the Genesis speed to lead
+ * alert. Every answer is sent as its own field so the operation behind it can
+ * be queried later (which problems show up together, and for whom) rather than
+ * arriving as one block of text nobody can group by.
+ *
+ * A valid submission is never dropped silently and the visitor never sees a
+ * delivery error. The completed assessment is enqueued durably before the
+ * visitor is acknowledged, and delivery (intake, Genesis mirror, Teams backup)
+ * runs with after() so a stalled downstream never holds them open. If no
+ * durable backend is configured, delivery runs directly and the worst case is
+ * a pending acknowledgement, never a 5xx. The submission id is the idempotency
+ * key, so a retry cannot double create.
  */
-
-const WEBHOOK_URL = process.env.GENESIS_ASSESSMENT_WEBHOOK_URL;
-/* The shared secret the intake endpoint checks, sent as a header. */
-const INTAKE_SECRET = process.env.GENESIS_INTAKE_SECRET;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -56,14 +60,6 @@ export async function POST(request: Request) {
         continue;
       }
 
-      /* The CRM answer arrives as a label from the form, or as a key (ghl,
-         other, none) from another client. Both normalise to the label. */
-      if (question.id === "crm") {
-        const label = crmAnswer(Array.isArray(raw) ? raw[0] : raw);
-        if (label) answers.crm = label;
-        continue;
-      }
-
       const permitted = allowed.get(question.id);
       const values = (Array.isArray(raw) ? raw : [raw])
         .map(asString)
@@ -71,63 +67,46 @@ export async function POST(request: Request) {
       if (values.length) answers[question.id] = values.join(", ");
     }
 
-    /* The CRM answer, stored as a key too, and the Needs GHL tag for a lead
-       who uses another CRM or none. */
-    const crm = crmChoice(answers.crm);
-    const tagged = needsGhl(crm);
+    /* One idempotency key for the whole submission, taken from the client when
+       it sends one so a retry reuses it, and shared by the intake webhook and
+       the durable store so a retry cannot double create. */
+    const id = submissionId(data.submission_id);
+    const name = `${firstName} ${lastName}`;
+    /* The complete assessment as readable lines, not just contact details, so
+       the durable copy is the whole thing. */
+    const detailLines = [
+      "Assessment completed.",
+      asString(data.assessment_result_categories)
+        ? `Results: ${asString(data.assessment_result_categories)}`
+        : "",
+      data.consultation_requested ? "Asked for a consultation." : "",
+      ...assessmentAnswerLines(answers),
+    ].filter(Boolean);
+    const details = detailLines.join("\n");
+
+    const webhookUrl = process.env.GENESIS_ASSESSMENT_WEBHOOK_URL;
 
     /* Local review should exercise the complete form without sending a real
-       lead. Production fails closed until its dedicated destination exists. */
-    if (!WEBHOOK_URL) {
-      if (process.env.NODE_ENV !== "production") {
-        return NextResponse.json({ ok: true, preview: true, crm, needsGhl: tagged });
-      }
-
-      return NextResponse.json(
-        { error: "Assessment delivery is not configured" },
-        { status: 503 },
-      );
+       lead. When no dedicated intake destination is configured, production does
+       not fail closed: the Genesis mirror and the durable queue still capture
+       it. Only non production returns the preview shortcut. */
+    if (!webhookUrl && process.env.NODE_ENV !== "production") {
+      return NextResponse.json({ ok: true, preview: true });
     }
 
-    /* Obvious test identities (example.com) are stored and alerted by the
-       intake endpoint but are not mirrored as a Genesis lead. */
-    if (!/@example\.(com|org|net)$/i.test(email)) {
-      await mirrorToGenesis(
-        {
-          name: `${firstName} ${lastName}`,
-          phone: asString(data.phone),
-          email,
-          company: asString(data.company),
-          message: [
-            "Assessment completed.",
-            asString(data.assessment_result_categories)
-              ? `Results: ${asString(data.assessment_result_categories)}`
-              : "",
-            data.consultation_requested ? "Asked for a consultation." : "",
-            ...assessmentAnswerLines(answers),
-          ]
-            .filter(Boolean)
-            .join("\n"),
-          want: "other",
-        },
-        "geai.us:assessment",
-      );
-    }
-
-    const outbound: Record<string, string> = {};
+    /* The dedicated intake fields, one per answer, sent as the assessment
+       destination's body. Empty values are dropped. */
+    const webhook: Record<string, string> = {};
     Object.entries({
-      assessment_id: randomUUID(),
+      assessment_id: id,
       ...answers,
       first_name: firstName,
       last_name: lastName,
-      name: `${firstName} ${lastName}`,
+      name,
       email,
       phone: asString(data.phone),
       company: asString(data.company),
       assessment_result_categories: asString(data.assessment_result_categories),
-      crm_choice: crm,
-      needs_ghl: tagged ? "true" : "",
-      tags: tagged ? NEEDS_GHL_TAG : "",
       assessment_completed: "true",
       consultation_requested: data.consultation_requested ? "true" : "false",
       source: "Genesis Infrastructure Assessment",
@@ -142,25 +121,37 @@ export async function POST(request: Request) {
       fbclid: asString(data.fbclid),
       submitted_at: new Date().toISOString(),
     }).forEach(([key, value]) => {
-      if (value) outbound[key] = value;
+      if (value) webhook[key] = value;
     });
 
-    const webhookResponse = await fetch(WEBHOOK_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(INTAKE_SECRET ? { "X-Genesis-Intake-Secret": INTAKE_SECRET } : {}),
-      },
-      body: JSON.stringify(outbound),
-      cache: "no-store",
-    });
+    const payload = {
+      id,
+      // The Genesis mirror source tag for an assessment lead.
+      source: "geai.us:assessment",
+      name,
+      email,
+      phone: asString(data.phone),
+      company: asString(data.company),
+      details,
+      want: "other" as const,
+      context: asString(data.assessment_result_categories),
+      webhook,
+    };
 
-    if (!webhookResponse.ok) {
-      return NextResponse.json({ error: "Webhook rejected submission" }, { status: 502 });
+    /* Enqueue durably and acknowledge, delivering with after(); or deliver
+       directly when there is no backend. The visitor never sees a delivery
+       error, so a lead that is not yet captured is 202 pending, not 503. */
+    const outcome = await captureLead(payload);
+
+    if (outcome.kind === "enqueued") {
+      after(() => finishEnqueued(outcome));
+      return NextResponse.json({ ok: true, id });
     }
-
-    return NextResponse.json({ ok: true });
+    if (outcome.kind === "captured") {
+      return NextResponse.json({ ok: true, id });
+    }
+    return NextResponse.json({ status: "pending", id }, { status: 202 });
   } catch {
-    return NextResponse.json({ error: "Unable to process request" }, { status: 500 });
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 }

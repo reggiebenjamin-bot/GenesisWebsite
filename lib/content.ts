@@ -74,7 +74,7 @@ export const navigation: NavEntry[] = [
     items: [
       { label: "About", href: "/about", description: "Our principles." },
       { label: "Results", href: "/results", description: "The proof standard." },
-      { label: "Contact", href: "/contact", description: "Book a consultation." },
+      { label: "Contact", href: "/contact", description: "Get in touch." },
     ],
   },
 ];
@@ -89,7 +89,7 @@ export const systemLayers: SystemLayer[] = [
   },
   {
     number: "02",
-    title: "Applied AI & Data Synthesis",
+    title: "AI inside your workflows",
     shortTitle: "Intelligence",
     description: "Genesis turns scattered operational signals into usable context and applies AI inside the workflows where interpretation, coordination, generation, or follow-up can move the work forward.",
     details: ["Cross-system context synthesis", "Follow-up and routing workflows", "Document and information handling", "Human approval where judgment matters"],
@@ -105,7 +105,7 @@ export const systemLayers: SystemLayer[] = [
     number: "04",
     title: "Fully Managed, ongoing",
     shortTitle: "Managed",
-    description: "When included in the engagement, Genesis monitors, supports, maintains, and improves the agreed platform so managing the infrastructure does not become the operator’s next job.",
+    description: "When included in the engagement, Genesis monitors, supports, maintains, and improves the agreed platform so managing the system does not become the operator’s next job.",
     details: ["Monitoring and support", "System maintenance", "Workflow refinement", "Continuous improvement"],
   },
 ];
@@ -173,10 +173,10 @@ export const audiences = [
     ],
   },
   {
-    title: "Brokerages",
-    outcome: "Stop making the broker-owner the integration layer.",
+    title: "Real estate offices",
+    outcome: "Stop making the owner the integration layer.",
     body: [
-      "Connect lead routing, producer follow-up, pipeline visibility, communication, documents, team handoffs, and operations so information can move through the brokerage without every exception eventually landing on one person.",
+      "Connect lead routing, producer follow-up, pipeline visibility, communication, documents, team handoffs, and operations so information can move through the office without every exception eventually landing on one person.",
       "The objective is not more dashboards. It is clearer ownership, better context, and fewer operational gaps between systems and people.",
     ],
   },
@@ -220,10 +220,10 @@ export const toolFaqs = [
   {
     question: "Does Deal Packager invent evidence or guarantee a response?",
     answer:
-      "No. Deal Packager organizes the facts, evidence, and assumptions you provide. It does not invent support, promise approval, or make a lender, partner, investor, or buyer's decision.",
+      "No. Deal Packager organizes the facts, evidence, and assumptions you provide. It does not invent support, promise approval, or make a funding office, partner, investor, or buyer's decision.",
   },
   {
-    question: "Does Capital Advisor provide live lender terms or loan approval?",
+    question: "Does Capital Advisor provide live loan terms or loan approval?",
     answer:
       "No. Capital Advisor reviews the assumptions you provide and helps prepare a capital request. It does not quote live rates, promise terms, approve financing, or replace a licensed financial professional.",
   },
@@ -234,37 +234,37 @@ export const faqs: readonly Faq[] = [
   {
     question: "What is Genesis?",
     answer:
-      "Genesis is AI infrastructure for real estate professionals. It connects business systems, workflows, communication, data, automation, and AI capabilities around the way the operation actually works.",
+      "Genesis is your AI team. It answers the phone, texts back missed calls, follows up on leads, and books the work, and it keeps your calls, messages, and appointments in one place for a service business, real estate team, or funding office.",
     paths: ["agent", "custom-infrastructure"],
   },
   {
     question: "Is Genesis another CRM?",
     answer:
-      "No. CRM can be one part of the system, and Genesis CRM is optional. The broader job is connecting how work moves between communication, data, documents, workflows, deal activity, automation, and the people responsible for decisions.",
+      "No. A CRM can be one part of it, and Genesis CRM is optional. The main job is keeping calls, messages, appointments, documents, and follow up moving, with a person on your team approving new messages before they go out.",
     paths: ["custom-infrastructure"],
   },
   {
     question: "Do we have to replace our current systems?",
     answer:
-      "Not automatically. Genesis reviews the existing environment first and keeps useful systems where appropriate. The objective is a better-connected operation, not replacement for its own sake.",
+      "Not automatically. Genesis looks at the tools you already use first and keeps the ones that work. The goal is calls, messages, and follow up that connect, not replacement for its own sake.",
     paths: ["custom-infrastructure"],
   },
   {
-    question: "Is Genesis mainly a collection of AI agents?",
+    question: "Is Genesis just another AI tool?",
     answer:
-      "No. AI agents are one capability inside Genesis. The larger value comes from how systems, data, context, workflows, automation, and human responsibilities are structured around them.",
+      "No. Genesis does everyday work: it answers calls and messages, offers times and books appointments, and drafts follow up for a person on your team to approve. The value is in that work getting done, not in the technology behind it.",
     paths: ["custom-infrastructure"],
   },
   {
     question: "Does Genesis replace human judgment?",
     answer:
-      "No. Genesis can organize information, surface context, automate defined work, and support decisions. Human users remain responsible for decisions that require human judgment, professional responsibility, or regulated authority.",
+      "No. Genesis answers routine questions, drafts messages, and keeps the work organized, and a person on your team approves anything new that goes to a customer. Decisions that need professional or regulated judgment stay with the people responsible.",
     paths: ["custom-infrastructure"],
   },
   {
     question: "Are third-party software costs included?",
     answer:
-      "Plan prices cover Genesis. Third-party software, licenses, model or API usage, telephony, CRM, Microsoft 365, and similar external costs are separate unless explicitly stated otherwise.",
+      "Plan prices cover Genesis. Outside software and services you choose, such as phone and texting, a CRM, and Microsoft 365, are billed by those providers and are separate unless we say otherwise.",
     paths: ["custom-infrastructure"],
   },
 ];
@@ -274,7 +274,7 @@ export const pricingFaqs = [
   {
     question: "What changes between the managed levels?",
     answer:
-      "The implementation becomes broader across workflows, integrations, people, automation, operational intelligence, and the level of support required to run the system.",
+      "Each level covers more people and more of the work: Level 01 is one owner, Level 02 adds appointment confirmations and review requests for up to 5 people, and Level 03 adds scheduling and reporting across teams of up to 25 with deeper system connections.",
   },
   {
     question: "Are third-party software costs included?",
@@ -306,7 +306,7 @@ export const productPillars: ProductPillar[] = [
   },
   {
     figure: "0.2",
-    title: "Applied AI inside the work",
+    title: "AI inside the work",
     description:
       "Intelligence sits in the workflows where files stall, not in a separate window somebody has to remember to open.",
   },
@@ -314,7 +314,7 @@ export const productPillars: ProductPillar[] = [
     figure: "0.3",
     title: "Run as a managed service",
     description:
-      "The system is monitored, maintained, and refined by Genesis, so keeping it useful never becomes the operator’s job.",
+      "When ongoing management is included, Genesis monitors the system, applies updates and fixes, and refines the workflows as the business changes. You keep ownership of your accounts and content and the final say on what goes out.",
   },
 ];
 

@@ -22,9 +22,9 @@ test("each managed plan names its approved one-time setup fee", () => {
   assert.deepEqual(
     managedPlans.map((plan) => [plan.name, plan.setupUsd, plan.setupLine]),
     [
-      ["Business Recover", 500, "plus $500 setup"],
-      ["Business Grow", 1500, "plus $1,500 setup"],
-      ["Business Operate", 10000, "plus $10,000 setup"],
+      ["Recover", 500, "plus $500 setup"],
+      ["Grow", 1500, "plus $1,500 setup"],
+      ["Operate", 10000, "plus $10,000 setup"],
     ],
   );
   for (const plan of managedPlans) {
@@ -111,11 +111,11 @@ test("plan ids are guarded and resolve to a name across catalogs", () => {
   assert.equal(isManagedPlanId("managed-750"), true);
   assert.equal(isManagedPlanId("single"), false);
   assert.equal(isManagedPlanId("nope"), false);
-  assert.equal(managedPlanById("managed-1750")?.name, "Business Grow");
+  assert.equal(managedPlanById("managed-1750")?.name, "Grow");
 
   assert.deepEqual(resolvePlan("managed-4500"), {
     id: "managed-4500",
-    name: "Business Operate",
+    name: "Operate",
     kind: "managed",
   });
   assert.deepEqual(resolvePlan("duo"), { id: "duo", name: "Duo", kind: "ai-employees" });
@@ -132,29 +132,30 @@ test("managed checkout asks an optional company name that the provisioner reads"
   assert.equal(companyNameField().length, 1);
 });
 
-test("managed checkout asks a required CRM dropdown after the company name", async () => {
+test("managed checkout asks an optional, vendor neutral systems dropdown after the company name", async () => {
   const { managedCheckoutFields } = await import("../lib/managedCheckout.ts");
   const fields = managedCheckoutFields();
   assert.equal(fields.length, 2);
   assert.ok(fields.length <= 3, "Stripe allows at most three custom fields");
   assert.equal(fields[0].key, "company");
-  const crm = fields[1] as {
+  const systems = fields[1] as {
     key: string;
     type: string;
     optional: boolean;
     label: { custom: string };
     dropdown: { options: { label: string; value: string }[] };
   };
-  assert.equal(crm.key, "crm");
-  assert.equal(crm.type, "dropdown");
-  assert.equal(crm.optional, false);
-  assert.equal(crm.label.custom, "What CRM do you use today?");
+  assert.equal(systems.key, "systems");
+  assert.equal(systems.type, "dropdown");
+  assert.equal(systems.optional, true);
+  assert.equal(systems.label.custom, "How do you manage leads and customers today?");
   assert.deepEqual(
-    crm.dropdown.options.map((option) => [option.value, option.label]),
+    systems.dropdown.options.map((option) => [option.value, option.label]),
     [
-      ["ghl", "GoHighLevel"],
-      ["other", "Another CRM"],
-      ["none", "None"],
+      ["crm", "A CRM"],
+      ["spreadsheets", "Spreadsheets or email"],
+      ["none", "Nothing formal yet"],
     ],
   );
+  assert.doesNotMatch(JSON.stringify(fields), /gohighlevel|ghl/i);
 });

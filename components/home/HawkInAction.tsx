@@ -4,9 +4,9 @@ import { HawkInActionPlayer } from "@/components/home/HawkInActionPlayer";
 import { FUNDING_LINE } from "@/lib/legal";
 
 const beats = [
-  { label: "Draft", body: "Genesis drafts the reply. Nothing sends on its own." },
-  { label: "Read", body: "You read it first, and change what is wrong." },
-  { label: "Send", body: "Then you send it. Yourself." },
+  { label: "Routine replies", body: "Genesis can answer approved routine questions and confirm a booked time using only the rules and information you set." },
+  { label: "New outreach", body: "A first message to a customer is drafted and held. It does not send until a person approves it." },
+  { label: "You approve", body: "You read the draft, change what is wrong, and approve it. Then it sends in your name." },
 ];
 
 /**
@@ -17,18 +17,11 @@ const beats = [
  */
 export function HawkInAction() {
   return (
-    <Sheet surface="ink" aria-labelledby="hawk-in-action-title" className={[
-        "site-section pt-[clamp(40px,5vw,72px)]!",
-        /* Phones only: the hero keeps a tall empty margin below its buttons, so pull this section up
-           into it by about half the screen height, and let its top 72px fade in from transparent so
-           no edge shows. Wider screens are not affected. */
-        "max-sm:-mt-[calc(50svh-200px)]!",
-        "max-sm:bg-transparent! max-sm:bg-[linear-gradient(to_bottom,transparent,var(--color-ink)_72px)]!",
-      ].join(" ")}>
+    <Sheet surface="ink" aria-labelledby="hawk-in-action-title" className="site-section">
       <SectionIntro
         layout="center"
         eyebrow="See Genesis at work"
-        title="Never send what you haven't read."
+        title="New outreach waits for you. Routine replies follow your rules."
         titleId="hawk-in-action-title"
       />
 

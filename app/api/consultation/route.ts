@@ -1,11 +1,8 @@
-import { NextResponse } from "next/server";
-import { mirrorToGenesis } from "@/lib/genesis-lead";
+import { NextResponse, after } from "next/server";
+import { captureLead, finishEnqueued } from "@/lib/leadDelivery";
+import { submissionId } from "@/lib/leadStore";
 import { MINISTRY_OPERATION_TYPE, ministryContact } from "@/lib/ministryPage";
 import { managedPlans } from "@/lib/offers";
-
-const WEBHOOK_URL =
-  process.env.GENESIS_CONSULTATION_WEBHOOK_URL ||
-  "https://services.leadconnectorhq.com/hooks/xFA4eosJIjIpJqvXZJtS/webhook-trigger/018af955-79ee-4cd6-b2c1-2c43c2025716";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const allowedPlans = new Set<string>([
@@ -20,8 +17,10 @@ const allowedPlans = new Set<string>([
 const allowedRoles = new Set([
   "Owner",
   "Principal",
-  "Broker-Owner",
+  "Loan officer",
   "Founder",
+  // Old values still accepted so existing links keep validating.
+  "Broker-Owner",
   // The church roles the form offers on a Genesis Ministry link.
   ...ministryContact.form.roles,
   "Other",
@@ -35,11 +34,13 @@ const allowedTeamSizes = new Set([
   ...ministryContact.form.staffSizes,
 ]);
 const allowedOperationTypes = new Set([
-  "Brokerage",
+  "Service business / trades",
+  "Real estate office",
   "Private Lending",
   "Acquisitions / Builder",
-  "Service business / trades",
   "Other Property-Driven",
+  // Old values still accepted so existing links keep validating.
+  "Brokerage",
   // Sent by the church version of the form.
   MINISTRY_OPERATION_TYPE,
   "Other",
@@ -74,46 +75,55 @@ export async function POST(request: Request) {
 
     const notes = typeof data.notes === "string" ? data.notes.trim() : "";
     const interest = typeof data.interest === "string" ? data.interest.trim() : "";
-    await mirrorToGenesis(
-      {
-        name: String(data.name),
-        phone: String(data.phone),
-        email,
-        company: String(data.company),
-        message: [
-          notes,
-          interest ? `Interest: ${interest}` : "",
-          plan ? `Plan: ${plan}` : "",
-          `Role: ${role}. Team: ${teamSize}. Type: ${operationType}.`,
-        ]
-          .filter(Boolean)
-          .join("\n"),
-        want: "other",
-      },
-      operationType === MINISTRY_OPERATION_TYPE ? "geai.us:ministry" : "geai.us:consultation",
-    );
+    const context = `Role: ${role}. Team: ${teamSize}. Type: ${operationType}.`;
+    const src =
+      operationType === MINISTRY_OPERATION_TYPE ? "geai.us:ministry" : "geai.us:consultation";
 
-    const outbound = new FormData();
-    Object.entries({
-      ...data,
-      source: "Website Infrastructure Consultation",
-      submitted_at: new Date().toISOString(),
-    }).forEach(([key, value]) => {
-      if (key !== "website" && typeof value === "string") outbound.append(key, value);
-    });
+    const contextLine = [
+      interest ? `Interest: ${interest}` : "",
+      plan ? `Plan: ${plan}` : "",
+      context,
+      notes ? `Notes: ${notes.slice(0, 500)}` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
 
-    const webhookResponse = await fetch(WEBHOOK_URL, {
-      method: "POST",
-      body: outbound,
-      cache: "no-store",
-    });
+    // One idempotency key for the whole submission, taken from the client when
+    // it sends one, so a retry after a transport failure reuses the same key
+    // and cannot double create the lead.
+    const id = submissionId(data.submission_id);
+    const payload = {
+      id,
+      source: src,
+      name: String(data.name),
+      email,
+      phone: String(data.phone),
+      company: String(data.company),
+      details: [notes, interest ? `Interest: ${interest}` : "", plan ? `Plan: ${plan}` : "", context]
+        .filter(Boolean)
+        .join("\n"),
+      want: "other" as const,
+      context: contextLine,
+    };
 
-    if (!webhookResponse.ok) {
-      return NextResponse.json({ error: "Webhook rejected submission" }, { status: 502 });
+    // Capture the validated submission in the durable queue first, awaited
+    // before the visitor is acknowledged, then deliver it with after() so a
+    // stalled downstream never holds the visitor open. If no durable backend is
+    // configured, deliver directly instead. The submission id is the
+    // idempotency key, so a retry cannot double create.
+    const outcome = await captureLead(payload);
+
+    if (outcome.kind === "enqueued") {
+      after(() => finishEnqueued(outcome));
+      return NextResponse.json({ ok: true, id });
     }
-
-    return NextResponse.json({ ok: true });
+    if (outcome.kind === "captured") {
+      return NextResponse.json({ ok: true, id });
+    }
+    // Nothing captured it yet: the client keeps the submission and retries. The
+    // visitor never sees a delivery error, so this is 202 pending, not 503.
+    return NextResponse.json({ status: "pending", id }, { status: 202 });
   } catch {
-    return NextResponse.json({ error: "Unable to process request" }, { status: 500 });
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 }

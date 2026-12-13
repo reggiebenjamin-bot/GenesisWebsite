@@ -27,7 +27,7 @@ const companyFacts = [
   {
     label: "Who it is for",
     value:
-      "Real estate agents and teams, brokerages, lenders, investors, acquisition teams, and development operators.",
+      "Service businesses first, then real estate agents and teams, funding offices, investors, acquisition teams, and development operators.",
   },
   {
     label: managedOverview.product,
@@ -76,14 +76,14 @@ export default function AboutPage() {
 
       <PageIntro
         eyebrow="About Genesis"
-        title="Build the operating layer, not another AI demo."
-        description="Genesis AI builds infrastructure for real estate professionals around a simple belief: as the business grows, its systems should become more useful, not more fragmented."
+        title="A real team that answers your phones, not another AI demo."
+        description="Genesis AI gives service businesses, real estate teams and funding offices a team of AI employees, around a simple belief: as the business grows, its systems should become more useful, not more fragmented."
       />
 
       <Sheet surface="paper" aria-labelledby="why-title" className="site-section">
         <SectionIntro
           eyebrow="Why Genesis exists"
-          title="Real estate businesses rarely have a software shortage."
+          title="Growing businesses rarely have a software shortage."
           titleId="why-title"
         />
 
@@ -160,7 +160,7 @@ export default function AboutPage() {
       <ClosingBand
         title="Your infrastructure should learn from the business it supports."
         line="Start by showing us how the operation works today."
-        actions={<Button href="/assessment">Assess My Business</Button>}
+        actions={<Button href="/check">Get your free business check</Button>}
       />
     </>
   );

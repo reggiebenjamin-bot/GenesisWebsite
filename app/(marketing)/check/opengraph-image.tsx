@@ -1,7 +1,7 @@
 import { ogCard, ogSize } from "@/components/seo/ogCard";
 import { assessmentCopy } from "@/lib/assessment";
 
-export const alt = "The free Genesis Infrastructure Assessment";
+export const alt = "The free Genesis business check";
 export const size = ogSize;
 export const contentType = "image/png";
 

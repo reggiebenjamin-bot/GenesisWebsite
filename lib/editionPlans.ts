@@ -47,21 +47,24 @@ export const editionPricing: Record<EditionKey, EditionPricing> = {
     eyebrow: "Business Edition pricing",
     headline: "Software that answers the call and follows up for your business.",
     lede:
-      "For any service business: contractors, clinics, law offices, home services and agencies. Calls answered, quotes followed up, appointments confirmed. Pick the Level that fits your team.",
+      "For any service business: contractors, clinics, law offices, home services and agencies. Each Level adds more of the work Genesis carries. Pick the Level that fits your team.",
     footer: FUNDING_LINE,
     bullets: {
-      "managed-750": ["Calls answered", "Quotes followed up", "Appointments confirmed"],
+      "managed-750": [
+        "Calls answered from approved info",
+        "Missed call text back",
+        "Quotes followed up",
+        "Lead capture and routing",
+      ],
       "managed-1750": [
         "Everything in Level 01",
-        "Calls answered",
-        "Quotes followed up",
         "Appointments confirmed",
+        "Google review requests",
       ],
       "managed-4500": [
         "Everything in Level 02",
-        "Calls answered",
-        "Quotes followed up",
-        "Appointments confirmed",
+        "Guided follow up drafted for approval",
+        "Team roles and routing",
       ],
     },
   },
@@ -71,25 +74,23 @@ export const editionPricing: Record<EditionKey, EditionPricing> = {
     landingPath: "/real-estate",
     pricingPath: "/packs/real_estate/pricing",
     eyebrow: "Real Estate Edition pricing",
-    headline: "One closed listing pays for the plan.",
+    headline: "Software that keeps your buyer and seller leads moving.",
     lede:
-      "You run the deals. Genesis captures and routes every buyer and seller lead the moment it lands, so speed to lead is on your side. Pick the Level that fits your team.",
+      "You run the deals. Genesis captures and routes buyer and seller leads as they come in, so speed to lead is on your side. Pick the Level that fits your team.",
     footer: "Genesis is software. We do not buy, sell or list property.",
     bullets: {
       "managed-750": [
-        "Every buyer and seller lead captured",
-        "Guided first touch and follow up",
-        "Same day lead response",
+        "Leads captured and routed",
+        "Buyer and seller lanes",
+        "Guided follow up drafted for approval",
       ],
       "managed-1750": [
         "Everything in Level 01",
-        "Clean buyer and seller lanes",
-        "Call scripts for every stage",
-        "Team roles and routing rules",
+        "Call scripts",
+        "Team roles and routing",
       ],
       "managed-4500": [
         "Everything in Level 02",
-        "Priority onboarding and configuration",
         "Showings booked",
         "Live deal board",
       ],
@@ -101,24 +102,24 @@ export const editionPricing: Record<EditionKey, EditionPricing> = {
     landingPath: "/lending",
     pricingPath: "/packs/lending/pricing",
     eyebrow: "Lending Edition pricing",
-    headline: "Software that helps lending teams move faster on every borrower inquiry.",
+    headline: "Software that helps lending teams move faster on borrower inquiries.",
     lede:
-      "Brokers and lender desks use Genesis to capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting for a reply. Pick the Level that fits your desk.",
+      "Funding offices and loan officers use Genesis to capture, qualify and follow up with borrower inquiries faster. Pick the Level that fits your desk.",
     footer: "Genesis is software. We do not lend, place or arrange funding.",
     bullets: {
       "managed-750": [
-        "Instant first reply",
-        "Guided intake for every borrower inquiry",
+        "Fast first reply",
+        "Guided intake for borrower inquiries",
       ],
       "managed-1750": [
         "Everything in Level 01",
         "Document follow up",
-        "Every borrower inquiry has a clear owner and a clear next step",
+        "Borrower inquiries get a clear owner and a clear next step",
       ],
       "managed-4500": [
         "Everything in Level 02",
         "File status in one view",
-        "AI follow up that keeps every borrower conversation moving",
+        "AI follow up that keeps borrower conversations moving",
       ],
     },
   },
@@ -134,16 +135,43 @@ export function editionLevels(key: EditionKey): readonly EditionLevel[] {
   return managedPlans.map((plan) => ({ plan, bullets: editionPricing[key].bullets[plan.id] }));
 }
 
+/**
+ * The edition a business persona belongs to, so a recommendation can build the
+ * right checkout link. Churches are not a business edition and are handled
+ * separately; everything unmatched falls to Business.
+ */
+export function editionKeyForPersona(persona: string | undefined): EditionKey {
+  switch (persona) {
+    case "Funding office":
+    case "Lender":
+      return "lending";
+    case "Agent / Solo Operator":
+    case "Real Estate Team":
+    case "Real estate office":
+    case "Brokerage":
+    case "Investor / Acquisitions":
+      return "real_estate";
+    default:
+      return "business";
+  }
+}
+
 /** The edition pricing page that matches an assessment persona. */
 export function pricingPathForPersona(persona: string | undefined): string {
   switch (persona) {
+    case "Funding office":
+    /* Old values stay accepted so existing links and stored answers still route. */
     case "Lender":
       return editionPricing.lending.pricingPath;
     case "Agent / Solo Operator":
     case "Real Estate Team":
+    case "Real estate office":
     case "Brokerage":
     case "Investor / Acquisitions":
       return editionPricing.real_estate.pricingPath;
+    case "Church / ministry":
+      /* A church sees the Genesis Ministry plans, not the business levels. */
+      return "/ministry#levels";
     default:
       return "/pricing";
   }

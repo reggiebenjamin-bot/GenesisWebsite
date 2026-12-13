@@ -39,11 +39,6 @@ function tool(id: ToolId): GenesisTool {
   return found;
 }
 
-const price = (item: GenesisTool) =>
-  `${item.price.display} per ${item.price.detail ?? item.price.unit}${
-    item.price.cadence === "monthly" ? ", recurring" : ""
-  }`;
-
 const list = (items: readonly string[]) => items.join(", ");
 
 const dealArchitect = tool("deal-architect");
@@ -60,7 +55,6 @@ export const toolPages: Readonly<Record<ToolId, ToolPage>> = {
       { label: "Made by", value: "Genesis AI" },
       { label: "Category", value: "Real estate deal analysis" },
       { label: "For", value: dealArchitect.primaryUsers ?? "" },
-      { label: "Price", value: price(dealArchitect) },
       { label: "Primary job", value: dealArchitect.purpose },
       {
         label: "Calculated with formulas",
@@ -86,7 +80,6 @@ export const toolPages: Readonly<Record<ToolId, ToolPage>> = {
       { label: "Product", value: "Deal Packager" },
       { label: "Made by", value: "Genesis AI" },
       { label: "Category", value: "Real estate deal presentation" },
-      { label: "Price", value: price(dealPackager) },
       { label: "Primary job", value: dealPackager.purpose },
       { label: "Can produce", value: list(dealPackager.outputs ?? dealPackager.highlights) },
       { label: "Does not", value: "Invent evidence, promise approval, or make the recipient's decision." },
@@ -101,13 +94,12 @@ export const toolPages: Readonly<Record<ToolId, ToolPage>> = {
       { label: "Product", value: "Capital Advisor" },
       { label: "Made by", value: "Genesis AI" },
       { label: "Category", value: "Real estate capital planning" },
-      { label: "Price", value: price(capitalAdvisor) },
       { label: "Primary job", value: capitalAdvisor.purpose },
       { label: "Can produce", value: list(capitalAdvisor.outputs ?? capitalAdvisor.highlights) },
       { label: capitalAdvisor.structure.label, value: list(capitalAdvisor.structure.steps) },
       { label: "Does not", value: "Quote live rates, promise terms, approve financing, or replace a licensed professional." },
     ],
-    faqs: [faq("Does Capital Advisor provide live lender terms or loan approval?"), sameAsManaged, whatIsGenesis],
+    faqs: [faq("Does Capital Advisor provide live loan terms or loan approval?"), sameAsManaged, whatIsGenesis],
   },
 };
 

@@ -23,6 +23,11 @@ import { StatusNotice } from "./StatusNotice";
 const goldButton =
   "secondary-action inline-flex min-h-[52px] items-center justify-center px-6";
 
+/* An outline button for the ink hero, used for the in-page jumps that sit
+   behind the primary free business check call to action. */
+const outlineButtonDark =
+  "inline-flex min-h-[52px] items-center justify-center rounded-[6px] border border-ivory/35 px-6 text-[0.84rem] leading-[1.1] font-bold tracking-[0.025em] text-ivory transition-colors duration-200 hover:border-gold-light hover:text-gold-light";
+
 function TitleWithAccent({ title, accent }: { title: string; accent: string }) {
   const at = title.lastIndexOf(accent);
   if (at < 0) return title;
@@ -91,10 +96,15 @@ export function AiEmployeesPage() {
             {aiEmployeesHero.summary}
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <a className={goldButton} href="#team">
+            {/* The free business check is the primary action; the in-page jumps
+                sit behind it as outline buttons. */}
+            <Link className={goldButton} href="/check">
+              <span>{aiEmployeesHero.checkAction}</span>
+            </Link>
+            <a className={outlineButtonDark} href="#team">
               <span>{aiEmployeesHero.teamAction}</span>
             </a>
-            <a className={goldButton} href="#plans">
+            <a className={outlineButtonDark} href="#plans">
               <span>{aiEmployeesHero.pricingAction}</span>
             </a>
           </div>

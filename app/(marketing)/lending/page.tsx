@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { DemoSection } from "@/components/demo/DemoSection";
 import { EditionLevels } from "@/components/offers/EditionLevels";
+import { EditionFaq } from "@/components/offers/EditionFaq";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Sheet } from "@/components/ui/Blocks";
+import { ConsultationButton } from "@/components/ui/ConsultationButton";
 import { Eyebrow } from "@/components/ui/Section";
 import { lendingPage } from "@/lib/lendingPage";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbSchema, graph } from "@/lib/schema";
+
+/* An outline button on the ink hero, for the secondary (pricing) action. */
+const heroSecondary =
+  "inline-flex min-h-[52px] items-center justify-center rounded-[6px] border border-ivory/35 px-6 text-[0.84rem] leading-[1.1] font-bold tracking-[0.025em] text-ivory transition-colors duration-200 hover:border-gold-light hover:text-gold-light";
 
 export const metadata: Metadata = pageMetadata("/lending");
 
@@ -42,6 +49,17 @@ export default function LendingPage() {
           <p className="mx-auto mt-6 max-w-[48ch] text-[1.08rem] leading-relaxed text-ivory/74">
             {lendingPage.lede}
           </p>
+
+          {/* The free business check sits with the hero promise, on the first
+              screen at 390px. Pricing stays secondary. */}
+          <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <ConsultationButton href={lendingPage.ctas.primary.href} className="max-sm:w-full">
+              {lendingPage.ctas.primary.label}
+            </ConsultationButton>
+            <Link href={lendingPage.ctas.secondary.href} className={heroSecondary}>
+              {lendingPage.ctas.secondary.label}
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -73,7 +91,20 @@ export default function LendingPage() {
         </div>
 
         <div className="mt-16">
+          <DemoSection
+            scenarioId="lending"
+            bare
+            eyebrow="Try the demo"
+            title="A borrower inquiry, moving in one view."
+          />
           <EditionLevels edition="lending" />
+          <EditionFaq
+            opening={{
+              question: "Does a person stay in control of what goes to a borrower inquiry?",
+              answer:
+                "Yes. Genesis drafts the intake reply and the document request, and a person on your team approves each one before it goes out. Routine answers from information you approve can send under rules you set.",
+            }}
+          />
         </div>
 
         <p className="mx-auto mt-12 max-w-[56ch] text-center text-[0.875rem] text-muted-dark">

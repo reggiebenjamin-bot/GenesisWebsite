@@ -145,7 +145,7 @@ export function OperatingThesis({ current }: { current: OfferPathId }) {
                 {outcome.product}
               </span>
               <Link
-                href="/assessment"
+                href="/check"
                 className="w-fit text-[0.92rem] text-muted-light underline decoration-gold/70 underline-offset-4 transition-colors duration-200 hover:text-ivory"
               >
                 {outcome.distinction}

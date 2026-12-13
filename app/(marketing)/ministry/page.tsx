@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   MinistryCheckAndFaq,
   MinistryClose,
+  MinistryDemo,
   MinistryHero,
   MinistryLevelsSection,
   MinistryLooks,
@@ -36,6 +37,10 @@ export default function MinistryPage() {
       />
 
       <MinistryHero />
+      {/* Hands-on proof comes first: the visitor works the Hope demo before the
+          four looks, the platform tour and the plans, so a phone reaches
+          something interactive without a long scroll. */}
+      <MinistryDemo />
       <MinistryPackage />
       <MinistryLooks />
       <MinistryPlatform />

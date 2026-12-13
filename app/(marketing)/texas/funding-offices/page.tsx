@@ -3,7 +3,7 @@ import { TexasLanding } from "@/components/sections/TexasLanding";
 import { pageMetadata } from "@/lib/metadata";
 import { texasLanding } from "@/lib/texasPages";
 
-const PATH = "/texas/lenders";
+const PATH = "/texas/funding-offices";
 
 export const metadata: Metadata = pageMetadata(PATH);
 

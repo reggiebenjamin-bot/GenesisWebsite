@@ -8,7 +8,7 @@
   flex-direction: column;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 58% 64% at 50% 56%, rgb(201 165 94 / 0.11), transparent 72%),
+    radial-gradient(ellipse 58% 64% at 50% 56%, rgb(201 165 94 / 0.16), transparent 72%),
     var(--color-ink-soft, #0d111a);
 }
 
@@ -56,12 +56,12 @@
 .label {
   overflow: hidden;
   font-family: var(--font-display, ui-monospace, monospace);
-  font-size: 0.6rem;
+  font-size: 0.68rem;
   letter-spacing: 0.16em;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
-  color: rgb(244 239 232 / 0.55);
+  color: rgb(244 239 232 / 0.72);
 }
 
 .stage {

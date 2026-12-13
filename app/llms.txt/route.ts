@@ -27,7 +27,7 @@ export function GET() {
     `## ${managed.label}`,
     "",
     link("/solutions"),
-    link("/assessment"),
+    link("/check"),
     link("/how-it-works"),
     link("/pricing"),
     "",

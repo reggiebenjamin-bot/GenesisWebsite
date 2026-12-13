@@ -169,7 +169,7 @@ export default function ResultsPage() {
       <ClosingBand
         title="Define what success should look like before the build."
         line="A Genesis consultation can identify the current workflow, the proposed system change, and the operational signals worth measuring."
-        actions={<ConsultationButton href="/assessment">Assess My Business</ConsultationButton>}
+        actions={<ConsultationButton href="/check">Get your free business check</ConsultationButton>}
       />
     </>
   );

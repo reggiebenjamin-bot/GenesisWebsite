@@ -4,12 +4,6 @@ import { Check, Info, Trash } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import styles from "./WorkspaceShell.module.css";
 
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-
 export function DraftBar({ status, onClear }: { status: string; onClear: () => void }) {
   const [confirming, setConfirming] = useState(false);
 
@@ -61,13 +55,11 @@ export function Field({
 export function PurchaseReview({
   open,
   name,
-  price,
   unit,
   onClose,
 }: {
   open: boolean;
   name: string;
-  price: number;
   unit: string;
   onClose: () => void;
 }) {
@@ -87,8 +79,8 @@ export function PurchaseReview({
     <dialog ref={dialogRef} className={styles.purchaseDialog} onClose={onClose} onCancel={onClose} aria-labelledby="purchase-title">
       <section className={styles.purchaseReview}>
         <div>
-          <span className={styles.purchaseKicker}>One-time purchase</span>
-          <h3 id="purchase-title">Your {unit} · {currency.format(price)} once</h3>
+          <span className={styles.purchaseKicker}>Your result</span>
+          <h3 id="purchase-title">Your {unit}</h3>
           <p>
             Your brief has the essential details. The example is free to watch; the personalized {unit} would be the paid result.
           </p>
@@ -110,19 +102,16 @@ export function PurchaseReview({
 
 export function WorkspaceAction({
   label,
-  price,
   onClick,
   disabled = false,
 }: {
   label: string;
-  price: number;
   onClick: () => void;
   disabled?: boolean;
 }) {
   return (
     <button type="button" className={styles.primaryButton} onClick={onClick} disabled={disabled}>
       <span>{label}</span>
-      <span>{currency.format(price)} once</span>
     </button>
   );
 }

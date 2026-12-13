@@ -15,7 +15,6 @@ import {
   offerPaths,
   pathHeroes,
   toolJourney,
-  toolPriceLabel,
 } from "../lib/offers.ts";
 import { workspaceTools } from "../lib/toolWorkspace.ts";
 
@@ -89,28 +88,17 @@ test("the Agent path is first and selected by default", () => {
 });
 
 test("Genesis Tools carry one-time prices and units", () => {
+  /* The retired tools carry a unit descriptor but no price: the legacy
+     per-use prices have been removed from code. */
   assert.deepEqual(
-    genesisTools.map((tool) => [tool.name, toolPriceLabel(tool.price)]),
-    [
-      ["Deal Architect", "$49 / analysis"],
-      ["Deal Packager", "$99 / package"],
-      ["Capital Advisor", "$79 / capital plan"],
-    ],
+    genesisTools.map((tool) => tool.price.unit),
+    ["analysis", "package", "capital plan"],
   );
+  assert.ok(genesisTools.every((tool) => !("display" in tool.price) && !("amountUsd" in tool.price)));
   assert.deepEqual(
-    genesisTools.map((tool) => tool.price.amountUsd),
-    [
-      [49, 49],
-      [99, 99],
-      [79, 79],
-    ],
+    workspaceTools.map((tool) => tool.id),
+    genesisTools.map((tool) => tool.id),
   );
-  assert.deepEqual(
-    workspaceTools.map((tool) => [tool.id, tool.price]),
-    genesisTools.map((tool) => [tool.id, tool.price.amountUsd[0]]),
-    "catalog and purchase placeholders must match the public offer prices",
-  );
-  assert.ok(genesisTools.every((tool) => tool.price.cadence === "per-use"));
   assert.deepEqual(
     genesisTools.map((tool) => tool.job),
     ["Evaluate", "Present", "Finance"],
@@ -131,7 +119,7 @@ test("Genesis Managed AI carries the reviewed monthly plans in ascending order",
     [
       "Genesis assists the operator.",
       "Genesis connects and assists the team.",
-      "Genesis helps orchestrate the operation.",
+      "Genesis answers, follows up, schedules, and reports across teams.",
     ],
   );
 });
@@ -156,16 +144,6 @@ test("undefined plan entitlements stay null until a plan matrix is approved", ()
     assert.equal(plan.includedUsage, null);
     assert.equal(plan.implementationLevel, null);
     assert.equal(plan.supportLevel, null);
-  }
-});
-
-test("no self-service tool is priced into managed-plan territory", () => {
-  const lowestManaged = Math.min(...managedPlans.map((plan) => plan.monthlyPriceUsd));
-  for (const tool of genesisTools) {
-    assert.ok(
-      tool.price.amountUsd[1] < lowestManaged,
-      `${tool.name} must stay a tool-scale price`,
-    );
   }
 });
 

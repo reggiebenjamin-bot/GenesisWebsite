@@ -61,7 +61,7 @@ export function ManagedComparison({
                 </span>
                 <span className="text-[0.9rem] text-muted-dark">per month</span>
               </p>
-              <span className="mt-2 block text-[0.85rem] text-muted-dark">{plan.setupLine}</span>
+              <span className="mt-2 block text-[0.85rem] font-medium text-ink/75">{plan.setupLine}</span>
             </div>
 
             <div>
@@ -72,7 +72,7 @@ export function ManagedComparison({
             </div>
 
             <Detail label="Users" value={plan.userLimit} note={<UserLimitNote plan={plan} className="text-muted-dark" />} />
-            <Detail label="Deployment" value={plan.scope} />
+            <Detail label="What it covers" value={plan.scope} />
             <Detail label="Automation" value={plan.automationLevel} />
 
             {checkout ? (
@@ -83,7 +83,7 @@ export function ManagedComparison({
               >
                 <input type="hidden" name="plan" value={plan.id} />
                 <SubmitButton variant="outline" className="w-full">
-                  Start {plan.name}
+                  Start Level {plan.step}
                 </SubmitButton>
               </form>
             ) : null}

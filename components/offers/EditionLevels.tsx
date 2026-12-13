@@ -45,7 +45,7 @@ export function EditionLevels({ edition }: { edition: EditionKey }) {
             </span>
             <span className="text-[0.9rem] text-muted-dark">per month</span>
           </p>
-          <span className="mt-2 block text-[0.85rem] text-muted-dark">{plan.setupLine}</span>
+          <span className="mt-2 block text-[0.85rem] font-medium text-ink/75">{plan.setupLine}</span>
 
           <div className="mt-6 border-t border-line-light pt-4">
             <p className="font-display text-[0.75rem] tracking-[0.16em] text-muted-dark uppercase">
@@ -69,12 +69,17 @@ export function EditionLevels({ edition }: { edition: EditionKey }) {
             ))}
           </ul>
 
-          <form action="/api/managed/checkout" method="POST" className="mt-auto flex items-end pt-8">
+          <form action="/api/managed/checkout" method="POST" className="mt-auto flex flex-col gap-2 pt-8">
             <input type="hidden" name="plan" value={plan.id} />
             <input type="hidden" name="edition" value={edition} />
             <SubmitButton variant="outline" className="w-full">
               Start Level {plan.step}
             </SubmitButton>
+            {/* The immediate commitment, next to the button: the first month and
+                the one time setup fee are charged together at checkout. */}
+            <p className="text-center text-[0.8rem] leading-snug text-muted-dark">
+              Checkout charges your first month and the one time setup fee together.
+            </p>
           </form>
         </Card>
       ))}

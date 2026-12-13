@@ -16,6 +16,8 @@ export const aiEmployeesHero = {
     "Hawk leads operations. Susan runs marketing. Darius works sales and prospecting. Ava covers the front desk and scheduling.",
   teamAction: "Meet the team",
   pricingAction: "See pricing",
+  /** The free business check is the primary hero action, ahead of the in-page jumps. */
+  checkAction: "Get your free business check",
 } as const;
 
 export const aiEmployeesTeam = {
@@ -43,7 +45,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Hawk watches the pipeline each day. New leads get a next step, stalled work comes back into view, and handoffs between marketing, sales, and the front desk stay visible.",
     outcomes:
-      "The pipeline keeps moving. Every lead has an owner for the next action, and quiet work is visible before the day ends.",
+      "Each lead is given an owner and a next action, and work that has gone quiet is surfaced for the team to pick up, so less of it drops out of view.",
   },
   {
     id: "susan",
@@ -52,7 +54,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Susan prepares the marketing work for the day. She drafts messages from facts you approve, lines up follow up, and keeps a record of what was sent and who replied.",
     outcomes:
-      "Outreach goes out on a steady rhythm. Messages stay tied to the facts you supply, and the team can see which ones drew a reply.",
+      "Marketing work is prepared on a steady rhythm. Messages stay tied to the facts you supply, and the team can see which ones drew a reply.",
   },
   {
     id: "darius",
@@ -61,7 +63,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Darius works the prospect list you provide. He drafts first contact and follow up, logs replies, and marks the people who are ready for a person to call.",
     outcomes:
-      "Prospecting continues every day. Conversations are prepared before someone on the team steps in, and contacted people stay in the pipeline.",
+      "Prospecting work is prepared each day. First contact and follow up are drafted for a person to approve, and contacted people are kept in the pipeline for a later touch.",
   },
   {
     id: "ava",
@@ -70,7 +72,7 @@ export const aiEmployeePersonas: readonly AiEmployeePersona[] = [
     dailyWork:
       "Ava covers the front desk. She answers common questions from approved information, offers open times, confirms appointments, and routes anything that needs a person.",
     outcomes:
-      "The desk stays covered through the workday. Appointments are booked, moved, and reminded, and callers reach the right person.",
+      "Common questions are answered from the information you approve, open times are offered for appointments, and anything that needs a person is routed to the right place on your team.",
   },
 ];
 
@@ -94,28 +96,21 @@ export type CheckoutPlanId = "single" | "duo" | "fleet";
 export type AiEmployeePlan = {
   id: CheckoutPlanId;
   name: string;
-  priceDisplay: string;
-  monthlyPriceUsd: number;
-  cadence: string;
-  /** One-time setup fee, charged once at checkout with the first month. */
-  setupUsd: number;
-  setupDisplay: string;
-  setupLine: string;
   summary: string;
   detail: string;
   action: string;
 };
 
+/*
+ * Retired plans. The legacy monthly and setup prices have been removed; only
+ * the id and name stay so the Stripe webhook, purchase alerts and the welcome
+ * page can still resolve an existing subscriber's plan by id. New buyers check
+ * out at the Genesis Managed AI levels on /pricing.
+ */
 export const aiEmployeePlans: readonly AiEmployeePlan[] = [
   {
     id: "single",
     name: "Single",
-    priceDisplay: "$697",
-    monthlyPriceUsd: 697,
-    cadence: "a month",
-    setupUsd: 500,
-    setupDisplay: "$500",
-    setupLine: "plus $500 setup",
     summary: "One AI employee of your choice, working your pipeline every day.",
     detail: "Choose Hawk, Susan, Darius, or Ava.",
     action: "Choose Single",
@@ -123,12 +118,6 @@ export const aiEmployeePlans: readonly AiEmployeePlan[] = [
   {
     id: "duo",
     name: "Duo",
-    priceDisplay: "$1,497",
-    monthlyPriceUsd: 1497,
-    cadence: "a month",
-    setupUsd: 1000,
-    setupDisplay: "$1,000",
-    setupLine: "plus $1,000 setup",
     summary: "Two AI employees of your choice, working your pipeline every day.",
     detail: "Pair any two, including Ava.",
     action: "Choose Duo",
@@ -136,12 +125,6 @@ export const aiEmployeePlans: readonly AiEmployeePlan[] = [
   {
     id: "fleet",
     name: "Full Fleet",
-    priceDisplay: "$2,997",
-    monthlyPriceUsd: 2997,
-    cadence: "a month",
-    setupUsd: 2000,
-    setupDisplay: "$2,000",
-    setupLine: "plus $2,000 setup",
     summary: "Hawk, Susan, and Darius, working the pipeline together every day.",
     detail: "The lead, the marketing employee, and the sales employee.",
     action: "Choose Full Fleet",
@@ -149,23 +132,14 @@ export const aiEmployeePlans: readonly AiEmployeePlan[] = [
 ];
 
 /*
- * Price fields stay for webhook and historical resolution only. Public pages
- * must not show them. Done For You is offered on /enterprise with no price:
- * "Done For You, scoped on a call".
+ * Done For You is offered on /enterprise with no price: "Done For You, scoped
+ * on a call". The legacy setup and monthly amounts have been removed from code.
  */
 export const aiEmployeesEnterprise = {
   eyebrow: "Enterprise",
   name: "Done For You",
   /** Public title. No price. */
   publicTitle: "Done For You, scoped on a call",
-  /** Kept for webhooks and tests. Never render on marketing pages. */
-  priceLine: "$15,000 setup plus $2,500 a month.",
-  setupDisplay: "$15,000",
-  setupUsd: 15000,
-  setupUnit: "setup",
-  monthlyDisplay: "$2,500",
-  monthlyPriceUsd: 2500,
-  cadence: "a month",
   summary: "Genesis sets the employees up inside the operation and keeps them running.",
   formTitle: "Tell us about the operation.",
   nameLabel: "Name",

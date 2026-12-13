@@ -86,15 +86,9 @@ function statusFetch(body: { ready: boolean; login_url?: string }, calls: string
   };
 }
 
-test("public prices stay the published catalogs", () => {
-  assert.deepEqual(
-    genesisTools.map((tool) => [tool.id, tool.price.display, tool.price.amountUsd[0]]),
-    [
-      ["deal-architect", "$49", 49],
-      ["deal-packager", "$99", 99],
-      ["capital-advisor", "$79", 79],
-    ],
-  );
+test("the Levels are the one published catalog and tool prices are gone", () => {
+  /* The retired Genesis Tools carry no price. */
+  assert.ok(genesisTools.every((tool) => !("display" in tool.price) && !("amountUsd" in tool.price)));
   assert.deepEqual(
     managedPlans.map((plan) => [plan.id, plan.monthlyPriceUsd]),
     [
@@ -103,10 +97,8 @@ test("public prices stay the published catalogs", () => {
       ["managed-4500", 4500],
     ],
   );
-  assert.deepEqual(
-    aiEmployeePlans.map((plan) => plan.monthlyPriceUsd),
-    [697, 1497, 2997],
-  );
+  /* The retired AI Employees plans keep their ids but no monthly price. */
+  assert.ok(aiEmployeePlans.every((plan) => !("monthlyPriceUsd" in plan)));
   assert.equal(workspaceDisclaimer, "Genesis is software. We do not lend, place or arrange funding.");
 });
 

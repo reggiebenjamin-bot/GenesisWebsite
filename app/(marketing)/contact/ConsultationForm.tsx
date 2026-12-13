@@ -4,10 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SubmitButton } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Section";
 import { contact } from "@/lib/content";
+import {
+  LEAD_CONFIRMED_EVENT,
+  installLeadRetry,
+  retryPendingLeads,
+  submitLead,
+} from "@/lib/leadClient";
 import { MINISTRY_OPERATION_TYPE, ministryContact } from "@/lib/ministryPage";
 import { managedPlans } from "@/lib/offers";
 
-type FormStatus = "idle" | "submitting" | "success" | "error";
+/* "pending" means the submission is saved on this device and still being sent;
+   it is never shown as success until the server confirms capture. */
+type FormStatus = "idle" | "submitting" | "success" | "pending";
 
 /** Who the form is speaking to: a business (the default) or a church, from a Ministry link. */
 export type ConsultationAudience = "business" | "church";
@@ -23,6 +31,10 @@ const control =
 export function ConsultationForm({
   initialPlan = "",
   initialNote = "",
+  initialName = "",
+  initialEmail = "",
+  initialPhone = "",
+  initialCompany = "",
   audience = "business",
   websiteCheck = false,
   interest = "",
@@ -30,6 +42,12 @@ export function ConsultationForm({
   initialPlan?: string;
   /** A starting note for the notes field, from a known topic link. */
   initialNote?: string;
+  /** Contact details carried in from another step (e.g. the business check), so
+      the visitor does not retype what they just gave. */
+  initialName?: string;
+  initialEmail?: string;
+  initialPhone?: string;
+  initialCompany?: string;
   /**
    * "church" when the visitor came from a Genesis Ministry link: church
    * labels and roles, the operation type sent as Church, and no plan select,
@@ -57,11 +75,20 @@ export function ConsultationForm({
   );
 
   const [status, setStatus] = useState<FormStatus>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  /* Whether the pending submission durably saved to this device. When false it
+     is held only in memory for this session, so the pending copy says so. */
+  const [persisted, setPersisted] = useState(true);
+  const [retrying, setRetrying] = useState(false);
   const [fallbackHref, setFallbackHref] = useState(`mailto:${contact.email}`);
   const context = useRef<Record<string, string>>({});
   const submittedRef = useRef(false);
   const successRef = useRef<HTMLDivElement>(null);
+  /* The last submitted payload, kept in memory so a manual retry can resend it
+     immediately, even when localStorage is unavailable and nothing was saved. */
+  const payloadRef = useRef<Record<string, unknown> | null>(null);
+  /* One stable id for this submission, so a safe retry after a transport
+     failure carries the same key and the server cannot double create. */
+  const [submissionId] = useState(() => crypto.randomUUID());
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -78,8 +105,23 @@ export function ConsultationForm({
   }, []);
 
   useEffect(() => {
-    if (status === "success") successRef.current?.focus();
+    if (status === "success" || status === "pending") successRef.current?.focus();
   }, [status]);
+
+  /* Keep retrying any submission saved on this device, on load and whenever the
+     browser comes back online. If this submission is confirmed in the
+     background, flip the honest pending state to success. */
+  useEffect(() => {
+    const cleanup = installLeadRetry();
+    const onConfirmed = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === submissionId) setStatus("success");
+    };
+    window.addEventListener(LEAD_CONFIRMED_EVENT, onConfirmed);
+    return () => {
+      cleanup();
+      window.removeEventListener(LEAD_CONFIRMED_EVENT, onConfirmed);
+    };
+  }, [submissionId]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,11 +136,13 @@ export function ConsultationForm({
     const payload: Record<string, FormDataEntryValue> = {
       ...Object.fromEntries(new FormData(form).entries()),
       ...context.current,
+      submission_id: submissionId,
     };
     /* The Website Check's address also leads the notes, so whoever reads the
        request sees it first, whatever the receiving system does with extra fields. */
     const site = typeof payload.church_website === "string" ? payload.church_website.trim() : "";
     if (site) payload.notes = `Church website: ${site}\n${payload.notes ?? ""}`.trim();
+    payloadRef.current = payload as Record<string, unknown>;
 
     /* Composed before the request so a network failure still leaves the
        visitor with a way to reach us that carries their answers. */
@@ -129,25 +173,40 @@ export function ConsultationForm({
 
     submittedRef.current = true;
     setStatus("submitting");
-    setErrorMessage("");
 
-    try {
-      const response = await fetch("/api/consultation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) throw new Error("Unable to submit.");
+    /* The submission is saved on this device first, then sent. Success is shown
+       only when the server confirms capture; otherwise the visitor sees an
+       honest pending state and automatic retries keep going. */
+    const { state, persisted: saved } = await submitLead("/api/consultation", payload as Record<string, unknown>);
+    if (state === "confirmed") {
       form.reset();
       setStatus("success");
-    } catch {
-      submittedRef.current = false;
-      setStatus("error");
-      setErrorMessage(
-        `We could not send the form. Please email ${contact.email} or call ${contact.phoneDisplay}.`,
-      );
+    } else {
+      setPersisted(saved);
+      setStatus("pending");
     }
+  }
+
+  /* A manual retry from the pending state. It forces an immediate attempt with
+     the retained payload rather than waiting on the backoff-filtered queue, so
+     "Try sending now" always sends, even in the first minute or when
+     localStorage never saved the submission. The stable id keeps it from double
+     creating, and a confirmation flips this to success. */
+  async function retryNow() {
+    if (retrying) return;
+    setRetrying(true);
+    if (payloadRef.current) {
+      const { state, persisted: saved } = await submitLead("/api/consultation", payloadRef.current);
+      if (state === "confirmed") {
+        setStatus("success");
+        setRetrying(false);
+        return;
+      }
+      setPersisted(saved);
+    }
+    /* Still not confirmed: nudge any other saved submissions along too. */
+    await retryPendingLeads();
+    setRetrying(false);
   }
 
   if (status === "success") {
@@ -177,6 +236,44 @@ export function ConsultationForm({
           </a>
           .
         </p>
+      </div>
+    );
+  }
+
+  if (status === "pending") {
+    return (
+      <div
+        ref={successRef}
+        role="status"
+        tabIndex={-1}
+        className="border border-line-light bg-paper p-[clamp(32px,4vw,56px)]"
+      >
+        <Eyebrow>{persisted ? "Saved on this device" : "Held on this screen"}</Eyebrow>
+        <h2 className="mt-4 text-[clamp(1.7rem,3vw,2.6rem)]">We have your request and are still sending it.</h2>
+        <p className="mt-5 text-muted-dark">
+          {persisted
+            ? "Your request is saved on this device, and we are still sending it to Genesis and will keep trying, including when you come back online. You do not need to fill it in again."
+            : "We have your request on this screen and are still sending it to Genesis, and will keep trying while this page is open. Saving to this device is unavailable, so please keep this page open, or send it yourself below."}{" "}
+          If you would rather not
+          wait, email{" "}
+          <a href={`mailto:${contact.email}`} className="border-b border-ink/30 text-ink">
+            {contact.email}
+          </a>{" "}
+          or call {contact.phoneDisplay}.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={retryNow}
+            disabled={retrying}
+            className="inline-flex min-h-11 items-center gap-2 border-b border-ink/40 font-bold transition-colors duration-200 hover:text-gold-dark disabled:opacity-60"
+          >
+            {retrying ? "Sending…" : "Try sending now"}
+          </button>
+          <a href={fallbackHref} className="inline-flex min-h-11 items-center border-b border-ink/30">
+            Email it to us instead
+          </a>
+        </div>
       </div>
     );
   }
@@ -220,7 +317,7 @@ export function ConsultationForm({
 
       <label className={field}>
         Full Name <span aria-hidden="true">*</span>
-        <input name="name" autoComplete="name" required className={control} />
+        <input name="name" autoComplete="name" defaultValue={initialName} required className={control} />
       </label>
 
       <div className="grid gap-5 md:grid-cols-2">
@@ -230,6 +327,7 @@ export function ConsultationForm({
             name="email"
             type="email"
             autoComplete="email"
+            defaultValue={initialEmail}
             required
             className={control}
           />
@@ -240,6 +338,7 @@ export function ConsultationForm({
             name="phone"
             type="tel"
             autoComplete="tel"
+            defaultValue={initialPhone}
             required
             className={control}
           />
@@ -252,6 +351,7 @@ export function ConsultationForm({
           <input
             name="company"
             autoComplete="organization"
+            defaultValue={initialCompany}
             required
             className={control}
           />
@@ -272,7 +372,7 @@ export function ConsultationForm({
               <>
                 <option value="Owner">Owner</option>
                 <option value="Principal">Principal</option>
-                <option value="Broker-Owner">Broker-Owner</option>
+                <option value="Loan officer">Loan officer</option>
                 <option value="Founder">Founder</option>
               </>
             )}
@@ -310,10 +410,10 @@ export function ConsultationForm({
             Operation Type <span aria-hidden="true">*</span>
             <select name="operation_type" defaultValue="" required className={control}>
               <option value="" disabled>Select</option>
-              <option value="Brokerage">Brokerage</option>
-              <option value="Private Lending">Financing</option>
-              <option value="Acquisitions / Builder">Acquisitions / builder</option>
               <option value="Service business / trades">Service business / trades</option>
+              <option value="Real estate office">Real estate office</option>
+              <option value="Private Lending">Funding office</option>
+              <option value="Acquisitions / Builder">Acquisitions / builder</option>
               <option value="Other Property-Driven">Other property-driven</option>
               <option value="Other">Other</option>
             </select>
@@ -364,18 +464,6 @@ export function ConsultationForm({
         aria-hidden="true"
         className="absolute left-[-9999px] h-px w-px opacity-0"
       />
-
-      {status === "error" ? (
-        <div
-          role="alert"
-          className="border border-gold-dark/40 bg-gold-light/12 p-5 text-[0.92rem]"
-        >
-          <p>{errorMessage}</p>
-          <a href={fallbackHref} className="mt-2 inline-block border-b border-ink/30">
-            Open email fallback
-          </a>
-        </div>
-      ) : null}
 
       <SubmitButton
         type="submit"

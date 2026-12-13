@@ -17,7 +17,7 @@ import {
   miniPlanKeys,
 } from "../lib/commerce/plan-contract.ts";
 import {
-  infrastructureCatalog,
+  retiredInfrastructureCatalog,
   isMiniCatalogPublishable,
   miniCatalog,
   miniPaidPlans,
@@ -38,7 +38,7 @@ test("Mini remains an explicitly provisional catalog", () => {
   );
   assert.deepEqual(
     miniCatalog.plans.map((plan) => plan.priceCentsMonthly),
-    [null, 2_000, 10_000, 20_000],
+    [null, null, null, null],
   );
 });
 
@@ -93,29 +93,26 @@ test("every Mini plan uses canonical limits and known entitlements", () => {
   }
 });
 
-test("Infrastructure exposes only the approved three custom-build paths", () => {
+test("the earlier custom-build catalog is retired, with no public prices", () => {
+  assert.equal(retiredInfrastructureCatalog.publicationState, "retired");
   assert.deepEqual(
-    infrastructureCatalog.plans.map((plan) => plan.slug),
+    retiredInfrastructureCatalog.plans.map((plan) => plan.slug),
     ["foundation", "growth", "custom-infrastructure"],
   );
   assert.deepEqual(
-    infrastructureCatalog.plans.map((plan) => plan.ctaLabel),
+    retiredInfrastructureCatalog.plans.map((plan) => plan.ctaLabel),
     ["Discuss Foundation", "Discuss Growth", "Book a consultation"],
   );
   assert.deepEqual(
-    infrastructureCatalog.plans.map((plan) => plan.name),
+    retiredInfrastructureCatalog.plans.map((plan) => plan.name),
     ["Foundation", "Growth", "Enterprise"],
   );
 
-  const [foundation, growth, enterprise] = infrastructureCatalog.plans;
-  assert.equal(foundation.price.kind, "starting_at");
-  assert.equal(growth.price.kind, "starting_at");
-  assert.equal(enterprise.price.kind, "scoped");
-  assert.ok("display" in foundation.price);
-  assert.ok("display" in growth.price);
-  assert.equal(foundation.price.display, "$1,500");
-  assert.equal(growth.price.display, "$5,000");
-  assert.equal("display" in enterprise.price, false);
+  /* No retired plan carries a visible price; every one is scoped. */
+  for (const plan of retiredInfrastructureCatalog.plans) {
+    assert.equal(plan.price.kind, "scoped");
+    assert.equal("display" in plan.price, false);
+  }
 });
 
 test("technical provisioning cannot skip required state transitions", () => {

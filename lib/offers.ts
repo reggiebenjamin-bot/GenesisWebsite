@@ -120,14 +120,14 @@ export function offerPathHomeHref(path: OfferPathId): `/#${OfferPathId}` {
 }
 
 export const genesisPositioning = {
-  category: "AI Infrastructure for Growing Businesses",
+  category: "AI for growing businesses",
   /** The core belief, and the Custom Infrastructure hero's headline. */
-  belief: "Your business should get smarter as it grows.",
+  belief: "Texas service businesses lose work in the gap between the call and the follow up.",
   summary:
-    "Genesis helps operators and real estate teams deploy AI powered infrastructure across communication, sales, deal flow, knowledge, workflow, and execution.",
+    "Genesis is your AI team. It answers the phone, follows up on leads, books the work, and keeps the office moving for service businesses, real estate teams and funding offices.",
   /** The brand in one sentence: the footer, and the organization record. */
   brandDescription:
-    "Genesis builds AI infrastructure for operators and real estate professionals by connecting business systems, workflows, communication, deal flow, data, automation, and operational intelligence.",
+    "Genesis is your AI team. It answers the phone, follows up on leads, books the work, and keeps the office moving for service businesses, real estate teams and funding offices.",
   domains: [
     "Communication",
     "Sales",
@@ -143,9 +143,9 @@ export const genesisThesis = {
   eyebrow: "The Genesis thesis",
   headline: "Growth should create leverage, not more operational drag.",
   body: [
-    "Most real estate businesses do not have a shortage of software. They have work scattered between CRMs, inboxes, documents, spreadsheets, follow-up systems, employees, and processes that still depend on someone remembering what happens next.",
+    "Most service businesses do not have a shortage of software. They have work scattered between calls, texts, inboxes, CRMs, documents, spreadsheets, follow-up systems, employees, and processes that still depend on someone remembering what happens next.",
     "Genesis is built around a different idea: as the business grows, the operation should become more connected, more informed, and more capable of carrying repeatable work.",
-    "That means turning communication, sales activity, deal flow, business knowledge, workflows, and execution into infrastructure the business can keep using and improving.",
+    "That means turning communication, sales activity, deal flow, business knowledge, workflows, and execution into a connected system the business can keep using and improving.",
   ],
   closing: "The goal is not more AI inside the business. The goal is a better-operating business.",
 } as const;
@@ -166,10 +166,10 @@ export const pathHeroes: Readonly<
   },
   "custom-infrastructure": {
     eyebrow: genesisPositioning.category,
-    title: "Your business should get smarter",
-    accent: "as it grows.",
+    title: "Texas service businesses lose work in the gap",
+    accent: "between the call and the follow up.",
     summary:
-      "Genesis maps how work moves through your business, connects the systems, data, communication, and workflows behind it, and builds managed infrastructure so more volume does not automatically mean more manual coordination.",
+      "Genesis is a team of AI employees that answers the phone, follows up on quotes, confirms the visit, and keeps the job moving. New outreach waits for your approval, and routine replies follow the rules you set.",
   },
 };
 
@@ -178,16 +178,14 @@ export const pathHeroes: Readonly<
 export type ToolId = "deal-architect" | "deal-packager" | "capital-advisor";
 export type ToolJob = "Evaluate" | "Present" | "Finance";
 
+/*
+ * The one-time Genesis Tools are retired: /tools and /tools/* redirect to
+ * /pricing. Their legacy per-use prices have been removed from code; only the
+ * unit descriptor stays for the copy that still reads "per analysis".
+ */
 export type ToolPrice = {
-  /** The one-time amount shown throughout the public product pages. */
-  display: string;
-  /** What one price buys. */
+  /** What one run produces, e.g. "analysis". No price. */
   unit: "analysis" | "package" | "capital plan";
-  /** The unit spelled out where the tools page does, e.g. "full analysis". */
-  detail?: string;
-  cadence: "per-use" | "monthly";
-  /** Whole US dollars, [low, high]. Equal unless the mandate states a range. */
-  amountUsd: readonly [number, number];
 };
 
 export type GenesisTool = {
@@ -272,13 +270,7 @@ export const genesisTools: readonly GenesisTool[] = [
       "Help a real estate professional understand an opportunity before deciding how to pursue it.",
     primaryUsers:
       "Investors, wholesalers, agents, acquisition professionals, and operators evaluating a transaction.",
-    price: {
-      display: "$49",
-      unit: "analysis",
-      detail: "full analysis",
-      cadence: "per-use",
-      amountUsd: [49, 49],
-    },
+    price: { unit: "analysis" },
     tagline: "Understand the deal before you pursue it.",
     body: "Bring the opportunity and your assumptions. Deal Architect organizes the transaction, calculates the financial metrics that can be calculated, identifies missing information, and helps you understand what deserves attention next.",
     keyPoints: [
@@ -331,14 +323,14 @@ export const genesisTools: readonly GenesisTool[] = [
     purpose:
       "Help a real estate professional organize deal facts, evidence, and supporting documents into a presentation-ready package.",
     primaryUsers: null,
-    price: { display: "$99", unit: "package", cadence: "per-use", amountUsd: [99, 99] },
+    price: { unit: "package" },
     tagline: "Present the deal with clarity.",
     body: "Organize the property, project, numbers, strategy, and evidence into a polished package for the audience you choose without inventing facts or implying approval.",
     keyPoints: ["Structured deal narrative", "Evidence and assumptions", "Professional shareable package"],
     hub: {
       headline: "Turn scattered deal information into a package people can review.",
       body: [
-        "Deal Packager organizes the property, project, financial story, strategy, and evidence into a clear package for lenders, partners, investors, or buyers.",
+        "Deal Packager organizes the property, project, financial story, strategy, and evidence into a clear package for funding offices, partners, investors, or buyers.",
         "It presents the information you provide. It does not invent evidence, promise approval, or make a recipient's decision.",
       ],
     },
@@ -383,14 +375,9 @@ export const genesisTools: readonly GenesisTool[] = [
     purpose:
       "Help a real estate professional review user-provided financing assumptions, understand capital readiness, and prepare a clear capital request.",
     primaryUsers: null,
-    price: {
-      display: "$79",
-      unit: "capital plan",
-      cadence: "per-use",
-      amountUsd: [79, 79],
-    },
+    price: { unit: "capital plan" },
     tagline: "Review the capital before you request it.",
-    body: "Bring the deal facts and your financing assumptions. Capital Advisor structures sources and uses, surfaces readiness gaps, and prepares a clear request without fabricating rates, terms, or lender interest.",
+    body: "Bring the deal facts and your financing assumptions. Capital Advisor structures sources and uses, surfaces readiness gaps, and prepares a clear request without fabricating rates, terms, or funding interest.",
     keyPoints: [
       "Your capital assumptions in context",
       "Readiness gaps and questions",
@@ -515,7 +502,7 @@ export const neverFabricated = [
   "Comps",
   "Property values",
   "Rates",
-  "Lender terms",
+  "Loan terms",
   "Borrower information",
   "Title information",
   "Liens",
@@ -540,43 +527,43 @@ export const managedOverview = {
   eyebrow: "Custom Infrastructure · Genesis Managed AI",
   headline: "Genesis works across the operation, not just inside one task.",
   summary:
-    "A managed Genesis deployment connects the systems and context behind the work: data, workflows, communication, CRM, automation, AI capabilities, and operational intelligence fitted around how the business actually runs.",
+    "Genesis answers calls and messages, follows up on leads, books the work, keeps the CRM current, and prepares documents, fitted around how the business actually runs.",
   capabilities: [
-    "Systems",
-    "Data",
-    "Workflows",
-    "Communication",
+    "Calls",
+    "Texts",
+    "Email",
+    "Follow up",
+    "Scheduling",
     "CRM",
-    "AI agents",
-    "Automation",
-    "Operational intelligence",
+    "Documents",
+    "Reporting",
   ],
   /** What it does: a short title each, with the sentence behind it. */
   does: [
     {
-      title: "Connect systems and context",
-      body: "Keep the information required to move work forward from becoming trapped in separate tools, inboxes, files, and people.",
+      title: "Answer and follow up",
+      body: "Answer common questions from information you approve, reply to new leads, and keep following up on quotes and documents so work does not go quiet.",
     },
     {
-      title: "Apply intelligence to real workflows",
-      body: "Use automation and AI where they can organize, interpret, communicate, generate, or move work without pretending AI should make every decision.",
+      title: "Draft, book, and schedule",
+      body: "Draft replies for a person to approve, offer open times, confirm appointments, and keep the CRM and calendar current without re entering the same details.",
     },
     {
-      title: "Keep the infrastructure operational",
-      body: "When ongoing management is included, Genesis supports, maintains, and refines the agreed system as the operation changes.",
+      title: "Keep it running",
+      body: "When ongoing management is included, Genesis maintains and adjusts the setup as the business changes, so what you rely on keeps working.",
     },
   ],
   /** The plans section on the homepage. */
   plans: {
     eyebrow: "Genesis Managed AI",
-    headline: "Three levels of operational depth.",
-    body: "The difference is not simply more features or more AI agents. Each level represents a broader implementation across the people, systems, workflows, integrations, and operational complexity Genesis is responsible for supporting.",
+    headline: "Three levels. Pick how much Genesis runs.",
+    body: "Each level covers more of the work: more people, more of your systems connected, and more of the answering, follow up, and scheduling Genesis runs for you.",
   },
   /** The Managed AI half of the pricing page. */
   pricing: {
     headline: "I want Genesis operating across my business.",
-    body: "Managed plans represent increasing depth across implementation, integrations, workflows, automation, intelligence, and operational support.",
-    closing: "A consultation confirms the appropriate implementation level for the operation.",
+    body: "Each level covers more people, more connected systems, and more of the answering, follow up, scheduling, and reporting Genesis runs for you.",
+    closing: "A consultation confirms the level that fits the operation.",
   },
   thirdPartyNote:
     "Plan prices cover Genesis. Third-party licenses and usage, including external software and infrastructure charges, are separate unless explicitly stated.",
@@ -644,19 +631,19 @@ export const managedPlans: readonly ManagedPlan[] = [
     userLimit: "1 user",
     enterpriseNote: null,
     step: "01",
-    name: "Business Recover",
+    name: "Recover",
     monthlyPriceUsd: 750,
     priceDisplay: "$750",
     setupUsd: 500,
     setupDisplay: "$500",
     setupLine: "plus $500 setup",
-    scope: "Entry managed Genesis deployment.",
+    scope: "Calls answered from approved info, missed calls texted back, and quotes followed up for one owner.",
     ladder: "Genesis assists the operator.",
-    automationLevel: "Focused workflows and individual productivity.",
-    points: ["Entry managed deployment", "Focused workflows"],
+    automationLevel: "New leads answered and quotes followed up for one inbox.",
+    points: ["Answering and follow up", "One owner per step"],
     summary:
-      "For an operator or smaller team beginning to move repeatable work into a managed Genesis environment.",
-    fit: "For operations beginning with a managed foundation and focused workflows.",
+      "For one owner putting the daily answering, missed call text back, and quote follow up on a steady footing.",
+    fit: "For one owner who wants answering, missed call text back, and follow up in one place.",
     ...undefinedEntitlements,
   },
   {
@@ -665,19 +652,19 @@ export const managedPlans: readonly ManagedPlan[] = [
     userLimit: "Up to 5 users",
     enterpriseNote: null,
     step: "02",
-    name: "Business Grow",
+    name: "Grow",
     monthlyPriceUsd: 1750,
     priceDisplay: "$1,750",
     setupUsd: 1500,
     setupDisplay: "$1,500",
     setupLine: "plus $1,500 setup",
-    scope: "More substantial AI workflow and operational deployment.",
+    scope: "Adds appointment confirmations and review requests, with follow up and handoffs tracked for up to 5 people.",
     ladder: "Genesis connects and assists the team.",
-    automationLevel: "Cross-workflow automation and team operations.",
-    points: ["Workflow and operations deployment", "Cross-workflow automation"],
+    automationLevel: "Follow up and handoffs tracked across up to 5 people and the tools they use.",
+    points: ["Follow up across the team", "A clear owner per step"],
     summary:
-      "For operations where the problem extends across multiple workflows, people, handoffs, and systems.",
-    fit: "For businesses where the work crosses multiple people, systems, and operating workflows.",
+      "For a team of up to 5 whose follow up and handoffs cross several people and the tools they already use.",
+    fit: "For a team of up to 5 that wants follow up and handoffs tracked, not left to memory.",
     ...undefinedEntitlements,
   },
   {
@@ -686,27 +673,23 @@ export const managedPlans: readonly ManagedPlan[] = [
     userLimit: "Up to 25 users",
     enterpriseNote: "More than 25 users? Genesis Enterprise",
     step: "03",
-    name: "Business Operate",
+    name: "Operate",
     monthlyPriceUsd: 4500,
     priceDisplay: "$4,500",
     setupUsd: 10000,
     setupDisplay: "$10,000",
     setupLine: "plus $10,000 setup",
-    scope: "Advanced business-wide AI infrastructure and automation.",
-    ladder: "Genesis helps orchestrate the operation.",
+    scope: "Adds scheduling and reporting across teams, with deeper connections into your systems, for up to 25 people.",
+    ladder: "Genesis answers, follows up, schedules, and reports across teams.",
     automationLevel:
-      "Business-wide orchestration, multiple agents, deeper integrations, and more sophisticated automation.",
-    points: ["Business-wide AI infrastructure", "Multi-agent orchestration"],
+      "Answering, follow up, and scheduling across teams of up to 25, with deeper system connections.",
+    points: ["Work across your teams", "Deeper system connections"],
     summary:
-      "For businesses that need Genesis operating more broadly across connected systems, workflows, teams, and AI capabilities.",
-    fit: "For organizations that need Genesis working broadly across infrastructure, workflows, integrations, and AI capabilities.",
+      "For a business of up to 25 that wants Genesis answering, following up, and scheduling across teams and connected systems.",
+    fit: "For a business running answering, follow up, and scheduling across teams of up to 25.",
     ...undefinedEntitlements,
   },
 ];
-
-export function toolPriceLabel(price: ToolPrice) {
-  return `${price.display} / ${price.unit}`;
-}
 
 export function isManagedPlanId(value: string): value is ManagedPlanId {
   return managedPlans.some((plan) => plan.id === value);

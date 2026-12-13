@@ -3,51 +3,27 @@ import { Card, ClosingBand, Points, SectionIntro, Sheet } from "@/components/ui/
 import { Button } from "@/components/ui/Button";
 import { ConsultationButton } from "@/components/ui/ConsultationButton";
 import { Eyebrow } from "@/components/ui/Section";
-import { ProcessTimeline } from "@/components/home/ProcessTimeline";
 import {
   aiEmployeePersonas,
 } from "@/lib/aiEmployees";
-import { editions } from "@/lib/editions";
+import { editions, ministryEdition } from "@/lib/editions";
 import { FUNDING_LINE } from "@/lib/legal";
 
-const problems = [
-  { title: "Missed calls", body: "The phone rings during a job or after hours, and that caller rarely calls back." },
-  { title: "Slow follow up", body: "The first business to answer usually wins. Tomorrow morning is often too late." },
-  { title: "Scattered tools", body: "CRM, inbox, texts, spreadsheets and calendar never talk, so the next step falls through." },
-];
+/** The four editions plus Ministry, so the church edition is in the selection. */
+const editionCards = [...editions, ministryEdition];
 
-const team = aiEmployeePersonas.filter((p) => p.id !== "ava");
+const team = aiEmployeePersonas;
 
-/** Chapters one to three: the problem, why Genesis exists, and Genesis OS with its editions. */
+/** The homepage story after the demo and pricing: why Genesis exists, then
+    Genesis, your AI team, with its editions. The problem is already shown by the
+    hero and the interactive demo, so it is not re-explained here. */
 export function StoryOpening() {
   return (
     <>
-      <Sheet surface="paper" rise aria-labelledby="story-problem-title">
-        <SectionIntro
-          layout="split"
-          eyebrow="Chapter one. The problem"
-          title="Every missed call is money walking out the door."
-          titleId="story-problem-title"
-          aside={
-            <p className="max-w-[42ch] text-[0.95rem] leading-relaxed text-muted-dark">
-              Texas business owners lose money every day. By the time someone calls back, a competitor already said yes.
-            </p>
-          }
-        />
-        <ul className="grid gap-4 md:grid-cols-3">
-          {problems.map((p) => (
-            <Card as="li" key={p.title}>
-              <p className="text-[1.45rem] font-light tracking-[-0.03em]">{p.title}</p>
-              <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-dark">{p.body}</p>
-            </Card>
-          ))}
-        </ul>
-      </Sheet>
-
       <Sheet surface="ink" rise aria-labelledby="story-origin-title" className="site-section">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-end">
           <SectionIntro
-            eyebrow="Chapter two. Why Genesis exists"
+            eyebrow="Chapter one. Why Genesis exists"
             title={<>I lived this problem before I <span className="text-gold-light">built the fix.</span></>}
             titleId="story-origin-title"
             className="mb-0"
@@ -66,20 +42,20 @@ export function StoryOpening() {
       <Sheet surface="paper" rise aria-labelledby="story-os-title" className="site-section">
         <SectionIntro
           layout="split"
-          eyebrow="Chapter three. Genesis OS"
-          title="One platform. A chapter for every kind of business."
+          eyebrow="Chapter two. Your AI team, your way of working"
+          title="Genesis, your AI team. One team, configured for your kind of business."
           titleId="story-os-title"
           aside={
             <p className="max-w-[44ch] text-[0.95rem] leading-relaxed text-muted-dark">
-              Genesis OS connects your calls, inbox, CRM, calendar and pipeline, with AI employees working inside it. Choose the edition built for you.
+              The same team of AI employees works inside your calls, inbox, CRM, calendar and pipeline. Each edition below sets it up for how your kind of business runs. Choose the one built for you.
             </p>
           }
         />
         <ul className="grid gap-4 md:grid-cols-2">
-          {editions.map((e) => (
+          {editionCards.map((e) => (
             <Card as="li" key={e.name}>
               <Link href={e.href} className="group block">
-                <Eyebrow className="text-gold">Edition {e.no}</Eyebrow>
+                <Eyebrow className="text-gold-dark">Edition {e.no}</Eyebrow>
                 <p className="mt-3 text-[1.7rem] font-light tracking-[-0.035em] group-hover:text-gold-dark">{e.name}</p>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-dark">{e.body}</p>
                 <Points items={e.points} className="mt-5" />
@@ -93,21 +69,21 @@ export function StoryOpening() {
   );
 }
 
-/** Chapter four: a day with the team, from the existing persona copy. */
+/** Chapter three: a day with the team, from the existing persona copy. */
 export function StoryTeamDay() {
   return (
     <Sheet surface="paper" rise aria-labelledby="story-team-title" className="site-section">
       <SectionIntro
         layout="center"
-        eyebrow="Chapter four. Meet the team"
+        eyebrow="Chapter three. Meet the team"
         title="A day with your AI employees."
         titleId="story-team-title"
       />
-      <ul className="grid gap-4 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {team.map((p) => (
           <Card as="li" key={p.id}>
             <p className="text-[1.7rem] font-light tracking-[-0.035em]">{p.name}</p>
-            <Eyebrow className="mt-2 text-gold">{p.role}</Eyebrow>
+            <Eyebrow className="mt-2 text-gold-dark">{p.role}</Eyebrow>
             <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-dark">{p.dailyWork}</p>
           </Card>
         ))}
@@ -116,34 +92,32 @@ export function StoryTeamDay() {
   );
 }
 
-/** Chapter five: how it works (the existing timeline) and the proof standard. */
-export function StoryHowItWorks() {
-  return (
-    <Sheet surface="ink" rise aria-labelledby="story-process-title" className="site-section">
-      <ProcessTimeline titleId="story-process-title" />
-      <p className="mx-auto mt-14 max-w-[60ch] text-center text-[0.95rem] leading-relaxed text-muted-light">
-        Our proof standard: a result goes on this site only when the starting point, the change Genesis made, the source records and the client&apos;s permission are all confirmed. No invented numbers.
-      </p>
-    </Sheet>
-  );
-}
-
-/** The close. The levels and checkout sit above it, in PlanCards. */
+/** The close. The levels and checkout sit above it, in the price strip after
+    the demo. The proof
+    standard rides along here, so the home page keeps it without a separate
+    process section, which /how-it-works already carries in full. */
 export function StoryClose() {
   return (
     <ClosingBand
       eyebrow="The close"
       title="The next call is coming. Who will answer it?"
-      line="Give your business a team that never misses a lead, never forgets a follow up and never sleeps."
+      line="Give your business a team that answers the phone, follows up on leads, and keeps the work moving."
       actions={
         /* One width for both: stacked full width on phones, two equal
            columns from sm up. */
         <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-2 sm:gap-4">
-          <ConsultationButton href="/assessment" className="w-full">Assess My Business</ConsultationButton>
+          <ConsultationButton href="/check" className="w-full">Get your free business check</ConsultationButton>
           <Button href="/ai-employees" variant="ghost" className="min-h-[53px] w-full">Meet the team</Button>
         </div>
       }
-      footnote={<p>{FUNDING_LINE}</p>}
+      footnote={
+        <>
+          <p>
+            Our proof standard: a result goes on this site only when the starting point, the change Genesis made, the source records and the client&apos;s permission are all confirmed. No invented numbers.
+          </p>
+          <p className="mt-2">{FUNDING_LINE}</p>
+        </>
+      }
     />
   );
 }

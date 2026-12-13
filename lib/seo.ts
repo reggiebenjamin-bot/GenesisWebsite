@@ -1,6 +1,6 @@
 import { aiEmployeesHero } from "./aiEmployees.ts";
 import { defaultDescription, defaultTitle } from "./defaultMeta.ts";
-import { genesisTools, managedPlans, type ToolId } from "./offers.ts";
+import { managedPlans, type ToolId } from "./offers.ts";
 import { blogPosts } from "./blog.ts";
 import { siteUrl } from "./site.ts";
 import { texasLandings } from "./texasPages.ts";
@@ -52,28 +52,22 @@ const socialImage = (name: string, alt: string): SeoImage => ({
 
 const planPrices = managedPlans.map((plan) => plan.priceDisplay).join(", ");
 
-function toolPricePhrase(id: ToolId): string {
-  const tool = genesisTools.find((candidate) => candidate.id === id);
-  if (!tool) throw new Error(`No Genesis Tool price for ${id}`);
-  return `${tool.price.display} per ${tool.price.unit}`;
-}
-
 /** Per-tool search copy: the job each tool owns, in the words people search with. */
 export const toolSeo: Readonly<Record<ToolId, { title: string; description: string }>> = {
   "deal-architect": {
     title: "Deal Architect: Real Estate Deal Analysis",
     description:
-      `Evaluate a real estate opportunity with deterministic calculations, risk flags, missing-information review, and next questions. ${toolPricePhrase("deal-architect")}.`,
+      "Evaluate a real estate opportunity with deterministic calculations, risk flags, missing-information review, and the next questions that deserve attention.",
   },
   "deal-packager": {
     title: "Deal Packager: Real Estate Deal Packages",
     description:
-      `Turn real estate deal facts, evidence, numbers, and strategy into a professional package for the audience you choose. ${toolPricePhrase("deal-packager")}.`,
+      "Turn real estate deal facts, evidence, numbers, and strategy into a professional package for the audience you choose, without inventing facts.",
   },
   "capital-advisor": {
     title: "Capital Advisor: Real Estate Capital Plans",
     description:
-      `Review user-provided financing assumptions and capital readiness, then prepare a clear real estate capital request. ${toolPricePhrase("capital-advisor")}.`,
+      "Review user-provided financing assumptions and capital readiness, then prepare a clear real estate capital request without quoting live rates.",
   },
 };
 
@@ -83,38 +77,37 @@ export const seoPages: readonly SeoPage[] = [
     title: { absolute: defaultTitle },
     description: defaultDescription,
     label: "Home",
-    image: socialImage("home", "Genesis AI — AI infrastructure for growing businesses"),
+    image: socialImage("home", "Genesis AI, the AI team for growing businesses"),
     lastModified: "2026-11-15",
     changeFrequency: "weekly",
     priority: 1,
   },
   {
     path: "/solutions",
-    title: "Managed AI Infrastructure for Real Estate",
+    title: "Genesis Managed AI for Your Business",
     description:
-      "Genesis Managed AI connects systems, data, workflows, communication, CRM, AI agents and automation into managed AI infrastructure for real estate businesses.",
+      "Genesis Managed AI connects your systems, data, workflows, communication, CRM, AI agents and automation so your business runs with less manual coordination as it grows.",
     label: "Genesis Managed AI",
-    image: socialImage("solutions", "Genesis Managed AI — managed AI infrastructure for real estate businesses"),
+    image: socialImage("solutions", "Genesis Managed AI, connected and managed for your business"),
     lastModified: REBUILD,
     changeFrequency: "monthly",
     priority: 0.9,
   },
   {
-    path: "/assessment",
-    title: "Business AI Assessment",
+    path: "/check",
+    title: "Free Business Check",
     description:
-      "Assess where disconnected systems, manual coordination, and workflow gaps are creating operational drag in your real estate business.",
-    label: "Business Assessment",
-    parent: "/solutions",
+      "A free business check from Genesis. Answer a few questions and see where calls, leads, and follow up are falling through, with a plain plan to fix it.",
+    label: "Free Business Check",
     image: null,
-    lastModified: SEO_PASS,
+    lastModified: "2026-12-12",
     changeFrequency: "monthly",
     priority: 0.8,
   },
   {
     path: "/pricing",
     title: "Pricing: Managed AI Plans",
-    description: `Genesis Managed AI plans for real estate businesses are ${planPrices} per month.`,
+    description: `Genesis Managed AI plans for growing businesses are ${planPrices} per month. Service businesses first, with real estate and funding office editions.`,
     label: "Pricing",
     image: socialImage("pricing", "Genesis AI pricing: Managed AI plans"),
     lastModified: "2026-11-15",
@@ -151,16 +144,16 @@ export const seoPages: readonly SeoPage[] = [
     description:
       "What Genesis can verify today, and the evidence required before any client result is published: a baseline, a defined change, source records and permission.",
     label: "Results",
-    image: socialImage("results", "Genesis AI results — the standard for verified operating proof"),
+    image: socialImage("results", "Genesis AI results, the standard for verified operating proof"),
     lastModified: REBUILD,
     changeFrequency: "monthly",
     priority: 0.6,
   },
   {
     path: "/about",
-    title: { absolute: "About Genesis AI: AI Infrastructure for Real Estate" },
+    title: { absolute: "About Genesis AI: The AI Team for Business" },
     description:
-      "Genesis AI builds managed AI infrastructure for real estate professionals and supports the operation as it grows.",
+      "Genesis AI gives service businesses, real estate teams and funding offices an AI team that answers, follows up and keeps the work moving as the operation grows.",
     label: "About",
     image: socialImage("about", "About Genesis AI: the principles behind Genesis"),
     lastModified: "2026-11-15",
@@ -182,7 +175,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/lending",
     title: "Software for Lending Teams",
     description:
-      "Genesis is software for lending teams. Brokers and lender desks capture, qualify and follow up with borrower inquiries faster, so no inquiry sits waiting.",
+      "Genesis is software for lending teams. Loan officers and funding desks capture, qualify and follow up with borrower inquiries faster and keep files moving.",
     label: "Lending",
     image: null,
     lastModified: "2026-11-12",
@@ -193,7 +186,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/real-estate",
     title: "Software for Real Estate Pros",
     description:
-      "Genesis is software for real estate pros. Agents, investors and teams work every buyer and seller lead the same day and keep the deal board current.",
+      "Genesis is software for real estate pros. Agents, investors and teams work buyer and seller leads and keep the deal board current, with follow up drafted for approval.",
     label: "Real Estate Pros",
     image: null,
     lastModified: "2026-11-05",
@@ -204,7 +197,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/business",
     title: "Software for Service Businesses",
     description:
-      "Genesis is software for service businesses. Calls get answered, quotes get followed up, and appointments get confirmed so no customer waits.",
+      "Genesis is software for service businesses. Calls get answered, quotes get followed up, and appointments get confirmed, with new outreach held for your approval.",
     label: "Business",
     image: null,
     lastModified: "2026-11-05",
@@ -215,7 +208,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/capital-desk",
     title: "Capital Desk",
     description:
-      "Request a consult for Capital Desk, a back office for brokers. No checkout on this page. Genesis follows up about fit.",
+      "Capital Desk is the capital desk inside the Genesis Lending Edition: guided intake, document follow up, and file status in one view. Start with a free business check.",
     label: "Capital Desk",
     image: null,
     lastModified: "2026-11-22",
@@ -226,7 +219,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/leadscout",
     title: "Leadscout",
     description:
-      "Request a Leadscout consult or demo. Tell us about your operation and we will follow up. This page does not start checkout.",
+      "Leadscout is the lead and next step side of Genesis. Hawk shows captured leads and next steps, and Darius works your prospect list. Start with a free business check.",
     label: "Leadscout",
     image: null,
     lastModified: "2026-11-22",
@@ -281,7 +274,7 @@ export const seoPages: readonly SeoPage[] = [
     path: "/blog",
     title: "Real Estate Operations and AI Blog",
     description:
-      "Practical writing from Genesis AI on real estate operations, email deliverability, client data, and putting AI to work in brokerages and investor teams.",
+      "Practical writing from Genesis AI on real estate operations, email deliverability, client data, and putting AI to work in real estate offices and investor teams.",
     label: "Blog",
     image: null,
     lastModified: blogPosts[0]?.date ?? REBUILD,
