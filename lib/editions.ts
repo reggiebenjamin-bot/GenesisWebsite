@@ -45,7 +45,7 @@ export const editions: readonly Edition[] = [
     name: "Genesis Business",
     eyebrow: "Genesis Business",
     headline: "Software that answers the call and follows up for your business.",
-    body: "For any Texas service business: contractors, clinics, law offices, home services and agencies. Calls answered, quotes followed up, appointments confirmed.",
+    body: "For Texas service businesses like contractors, clinics, law offices, home services and agencies. Calls answered, quotes followed up, appointments confirmed.",
     points: ["Calls answered", "Quotes followed up", "Appointments confirmed"],
     ctas: [
       { label: "Get your free business check", href: "/check" },
@@ -87,8 +87,8 @@ export const editions: readonly Edition[] = [
     href: "/enterprise",
     name: "Genesis Enterprise",
     eyebrow: "Genesis Enterprise",
-    headline: "Software that connects your operation across every location.",
-    body: "For multi location operations. Your systems connected, custom workflows, access controls and a managed build that keeps running.",
+    headline: "Software that connects a multi location operation.",
+    body: "For operations that run in more than one location. Your systems connected, custom workflows, access controls and a managed build that keeps running.",
     points: ["Custom workflows", "Systems connected", "Managed every month"],
     ctas: [
       { label: "Get your free business check", href: "/check" },

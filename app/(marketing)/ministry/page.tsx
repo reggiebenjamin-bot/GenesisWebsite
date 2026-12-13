@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   MinistryCheckAndFaq,
   MinistryClose,
+  MinistryDemo,
   MinistryHero,
   MinistryLevelsSection,
   MinistryLooks,
@@ -39,6 +40,7 @@ export default function MinistryPage() {
       <MinistryPackage />
       <MinistryLooks />
       <MinistryPlatform />
+      <MinistryDemo />
       <MinistryProtection />
       <MinistryLevelsSection />
       <MinistryProcess />

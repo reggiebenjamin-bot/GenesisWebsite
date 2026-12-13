@@ -527,43 +527,43 @@ export const managedOverview = {
   eyebrow: "Custom Infrastructure · Genesis Managed AI",
   headline: "Genesis works across the operation, not just inside one task.",
   summary:
-    "Genesis connects the systems and context behind the work: your data, workflows, calls, messages, CRM, and follow up, fitted around how the business actually runs.",
+    "Genesis answers calls and messages, follows up on leads, books the work, keeps the CRM current, and prepares documents, fitted around how the business actually runs.",
   capabilities: [
-    "Systems",
-    "Data",
-    "Workflows",
-    "Communication",
+    "Calls",
+    "Texts",
+    "Email",
+    "Follow up",
+    "Scheduling",
     "CRM",
-    "AI agents",
-    "Automation",
+    "Documents",
     "Reporting",
   ],
   /** What it does: a short title each, with the sentence behind it. */
   does: [
     {
-      title: "Connect systems and context",
-      body: "Keep the information required to move work forward from becoming trapped in separate tools, inboxes, files, and people.",
+      title: "Answer and follow up",
+      body: "Answer common questions from information you approve, reply to new leads, and keep following up on quotes and documents so work does not go quiet.",
     },
     {
-      title: "Apply intelligence to real workflows",
-      body: "Use automation and AI where they can organize, interpret, communicate, generate, or move work without pretending AI should make every decision.",
+      title: "Draft, book, and schedule",
+      body: "Draft replies for a person to approve, offer open times, confirm appointments, and keep the CRM and calendar current without re entering the same details.",
     },
     {
-      title: "Keep the infrastructure operational",
-      body: "When ongoing management is included, Genesis supports, maintains, and refines the agreed system as the operation changes.",
+      title: "Keep it running",
+      body: "When ongoing management is included, Genesis maintains and adjusts the setup as the business changes, so what you rely on keeps working.",
     },
   ],
   /** The plans section on the homepage. */
   plans: {
     eyebrow: "Genesis Managed AI",
-    headline: "Three levels of operational depth.",
-    body: "The difference is not simply more features or more AI agents. Each level represents a broader implementation across the people, systems, workflows, integrations, and operational complexity Genesis is responsible for supporting.",
+    headline: "Three levels. Pick how much Genesis runs.",
+    body: "Each level covers more of the work: more people, more of your systems connected, and more of the answering, follow up, and scheduling Genesis runs for you.",
   },
   /** The Managed AI half of the pricing page. */
   pricing: {
     headline: "I want Genesis operating across my business.",
-    body: "Managed plans represent increasing depth across implementation, integrations, workflows, automation, intelligence, and operational support.",
-    closing: "A consultation confirms the appropriate implementation level for the operation.",
+    body: "Each level covers more people, more connected systems, and more of the answering, follow up, scheduling, and reporting Genesis runs for you.",
+    closing: "A consultation confirms the level that fits the operation.",
   },
   thirdPartyNote:
     "Plan prices cover Genesis. Third-party licenses and usage, including external software and infrastructure charges, are separate unless explicitly stated.",
@@ -639,11 +639,11 @@ export const managedPlans: readonly ManagedPlan[] = [
     setupLine: "plus $500 setup",
     scope: "A focused start inside one part of the operation.",
     ladder: "Genesis assists the operator.",
-    automationLevel: "Focused workflows and individual productivity.",
-    points: ["Focused workflows", "One owner per step"],
+    automationLevel: "Answering and follow up for one owner.",
+    points: ["Answering and follow up", "One owner per step"],
     summary:
-      "For an operator or smaller team beginning to move repeatable work into a managed Genesis environment.",
-    fit: "For operations beginning with a managed foundation and focused workflows.",
+      "For an operator or small team putting the daily answering and follow up on a steady footing.",
+    fit: "For an operator starting with answering, follow up, and scheduling in one place.",
     ...undefinedEntitlements,
   },
   {
@@ -663,8 +663,8 @@ export const managedPlans: readonly ManagedPlan[] = [
     automationLevel: "Follow up and handoffs across the team.",
     points: ["Connected team workflows", "Follow up that runs"],
     summary:
-      "For operations where the problem extends across multiple workflows, people, handoffs, and systems.",
-    fit: "For businesses where the work crosses multiple people, systems, and operating workflows.",
+      "For a team where answering, follow up, and handoffs cross several people and systems.",
+    fit: "For a team that wants follow up and handoffs tracked across several people and systems.",
     ...undefinedEntitlements,
   },
   {
@@ -682,11 +682,11 @@ export const managedPlans: readonly ManagedPlan[] = [
     scope: "Genesis runs work across the whole operation.",
     ladder: "Genesis runs the operation across teams.",
     automationLevel:
-      "Work across teams, more AI employees, and deeper connections to your systems.",
-    points: ["Business wide automation", "Deeper integrations"],
+      "Answering, follow up, and scheduling across teams, with deeper system connections.",
+    points: ["Work across your teams", "Deeper system connections"],
     summary:
-      "For businesses that need Genesis operating more broadly across connected systems, workflows, teams, and AI capabilities.",
-    fit: "For organizations that need Genesis working broadly across infrastructure, workflows, integrations, and AI capabilities.",
+      "For a business that wants Genesis answering, following up, and scheduling across teams and connected systems.",
+    fit: "For a business running answering, follow up, and scheduling across the whole operation.",
     ...undefinedEntitlements,
   },
 ];

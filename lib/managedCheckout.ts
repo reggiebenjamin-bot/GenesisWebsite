@@ -1,6 +1,6 @@
 import type { ManagedPlanId } from "./offers.ts";
 import { checkoutLineItems } from "./aiEmployeesCheckout.ts";
-import { crmCheckoutField } from "./crm.ts";
+import { systemsCheckoutField } from "./crm.ts";
 
 export { checkoutLineItems };
 
@@ -23,10 +23,11 @@ export function companyNameField() {
 
 /**
  * Custom fields on the managed Checkout page: the optional Company name, then
- * the required CRM question. Stripe allows three custom fields; two are used.
+ * the optional, vendor-neutral current-systems question. Stripe allows three
+ * custom fields; two are used.
  */
 export function managedCheckoutFields() {
-  return [...companyNameField(), crmCheckoutField()];
+  return [...companyNameField(), systemsCheckoutField()];
 }
 
 /**

@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { mirrorToGenesis } from "@/lib/genesis-lead";
 import { sendLeadBackupAlert } from "@/lib/leadAlert";
+import { persistLeadDurably } from "@/lib/leadStore";
 import { MINISTRY_OPERATION_TYPE, ministryContact } from "@/lib/ministryPage";
 import { managedPlans } from "@/lib/offers";
 
@@ -100,27 +102,45 @@ export async function POST(request: Request) {
       src,
     );
 
-    // If Genesis did not accept the lead, post a backup card to the Teams
-    // channel so the lead is never lost. The visitor still gets ok either way.
-    if (!mirrored) {
-      const backup = await sendLeadBackupAlert({
+    // If Genesis did not accept the lead, persist it durably, then post a
+    // Teams backup, so a valid submission is never dropped. The visitor is only
+    // told it worked once something has actually captured the lead; otherwise
+    // they see an error and can retry or email, rather than losing it behind an
+    // {ok:true}.
+    const contextLine = [
+      interest ? `Interest: ${interest}` : "",
+      plan ? `Plan: ${plan}` : "",
+      context,
+      notes ? `Notes: ${notes.slice(0, 500)}` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    let captured = mirrored;
+    if (!captured) {
+      captured = await persistLeadDurably({
+        id: randomUUID(),
         source: src,
         name: String(data.name),
         email,
         phone: String(data.phone),
         company: String(data.company),
-        context: [
-          interest ? `Interest: ${interest}` : "",
-          plan ? `Plan: ${plan}` : "",
-          context,
-          notes ? `Notes: ${notes.slice(0, 500)}` : "",
-        ]
-          .filter(Boolean)
-          .join(" "),
+        details: contextLine,
       });
-      if (!backup) {
-        console.error("Consultation lead not delivered: Genesis mirror and Teams backup both failed");
-      }
+    }
+    if (!captured) {
+      captured = await sendLeadBackupAlert({
+        source: src,
+        name: String(data.name),
+        email,
+        phone: String(data.phone),
+        company: String(data.company),
+        context: contextLine,
+      });
+    }
+    if (!captured) {
+      console.error("Consultation lead not delivered: Genesis mirror, durable store and Teams backup all failed");
+      return NextResponse.json({ error: "Unable to capture submission" }, { status: 503 });
     }
 
     return NextResponse.json({ ok: true });

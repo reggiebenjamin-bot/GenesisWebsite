@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { GenesisDemo } from "@/components/demo/GenesisDemo";
 import { ProcessTimeline } from "@/components/home/ProcessTimeline";
 import { MinistryLevels } from "@/components/offers/MinistryLevels";
 import { Card, ClosingBand, Points, SectionIntro, Sheet } from "@/components/ui/Blocks";
@@ -20,6 +21,7 @@ import {
   ministryPlatform,
   ministryProcess,
   ministryProtection,
+  ministryTeamNote,
   ministryWebsiteCheck,
 } from "@/lib/ministryPage";
 import { cn } from "@/lib/utils";
@@ -411,6 +413,27 @@ export function MinistryPlatform() {
           <span aria-hidden="true">&#8599;</span>
         </Link>
       </div>
+    </Sheet>
+  );
+}
+
+/* ── interactive demo: Hope and the team welcome a first time guest ──── */
+
+export function MinistryDemo() {
+  return (
+    <Sheet surface="paper" rise aria-labelledby="ministry-demo-title" className="site-section">
+      <SectionIntro
+        layout="center"
+        eyebrow={ministryTeamNote.eyebrow}
+        title={ministryTeamNote.title}
+        titleId="ministry-demo-title"
+        aside={
+          <p className="mx-auto max-w-[56ch] text-[0.98rem] leading-relaxed text-muted-dark">
+            {ministryTeamNote.body}
+          </p>
+        }
+      />
+      <GenesisDemo scenarioId="ministry" />
     </Sheet>
   );
 }

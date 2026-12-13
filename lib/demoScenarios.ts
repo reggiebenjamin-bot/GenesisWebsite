@@ -2,11 +2,22 @@
  * The scenario data behind the interactive Genesis demo (components/demo).
  *
  * One scenario per vertical. Each runs the same honest flow the product runs:
- * Ava answers from approved information and offers a time, Hawk sets the next
- * step and its owner, Darius drafts the first contact, a person approves what
- * goes out, and Susan lines up the follow up. Every scenario therefore carries
- * the four AI employees and the one human approval, and every scenario ends at
- * the free business check.
+ * the front desk answers a routine question from approved information and
+ * offers a time (a routine reply that follows the rules you set), Hawk sets the
+ * next step and its owner, Darius drafts the first contact as new outreach, a
+ * person approves that new outreach, and Susan lines up the marketing follow
+ * up. So the demo shows the one policy the rest of the site states: routine
+ * replies follow approved rules, new outreach waits for a person. Every
+ * scenario carries the four AI employees and the one human approval.
+ *
+ * Operational ownership (the next step and its owner) stays with Hawk, sales
+ * follow up with Darius, and Susan does the visible marketing work (nurture,
+ * check ins, review requests), so no AI employee does another's job.
+ *
+ * Interactive artifacts: where a scenario offers times, the visitor picks one
+ * and the choice flows into the later cards through the %TIME% token, which the
+ * demo component replaces with the picked time. The pre approval draft is
+ * editable. Nothing is sent; it is local state only.
  *
  * Everything here is clearly labeled sample data. No real customers, no
  * invented results, no metrics, no prices, no promises. Visitor copy avoids em
@@ -35,7 +46,7 @@ export const demoPersonas: readonly DemoPersona[] = [
 export type DemoMessage = { from: "them" | "ava"; name: string; text: string; time?: string };
 
 export type DemoArtifact =
-  /** A text thread, optionally with a set of times Ava offers. */
+  /** A text thread, optionally with a set of times Ava offers for the visitor to pick. */
   | {
       kind: "thread";
       channel: string;
@@ -97,19 +108,19 @@ export type DemoScenario = {
   /** The outcome this scenario moves toward, in one line. */
   outcome: string;
   steps: readonly DemoStep[];
-  /** The primary call to action. Always the free business check. */
+  /** The primary call to action. The free business check, or the church check on Ministry. */
   primaryCta: DemoCta;
-  /** The secondary call to action: where pricing for this vertical lives. */
+  /** The secondary call to action: where pricing or the edition for this vertical lives. */
   secondaryCta: DemoCta;
   /** Real estate Level 03 shows a live deal board; its badge marks that. */
   level03?: boolean;
 };
 
-/** The end of every demo: the free business check, then pricing. */
+/** The end of a business demo: the free business check, then pricing. */
 export const DEMO_PRIMARY_CTA: DemoCta = { label: "Get your free business check", href: "/check" };
 export const DEMO_SECONDARY_CTA: DemoCta = { label: "See pricing", href: "/pricing" };
 
-const approveNote = "Nothing sends on its own. A person on your team reads it first and approves it.";
+const approveNote = "This is new outreach, so it waits for a person. You read the draft and approve it before it goes out.";
 
 /* ── scenarios ────────────────────────────────────────────────────────── */
 
@@ -117,12 +128,12 @@ const home: DemoScenario = {
   id: "home",
   label: "Texas service business, missed call at 7 PM",
   hook: "The phone rings at 7 PM while the crew is finishing a job, and no one can pick it up.",
-  outcome: "A missed call turns into a booked visit by the morning, with a person approving every message.",
+  outcome: "A missed call turns into a booked visit by the morning, with a person approving the new outreach.",
   steps: [
     {
       actor: "ava",
       action: "Texts the missed call back",
-      caption: "Ava texts the missed caller back, answers from information you approved, and offers two times.",
+      caption: "Ava texts the missed caller back and offers two times. This is a routine reply, answered from information you approved, under the rules you set.",
       artifact: {
         kind: "thread",
         channel: "Text message",
@@ -136,7 +147,7 @@ const home: DemoScenario = {
           },
           { from: "them", name: "Sample caller", text: "Morning works.", time: "7:05 PM" },
         ],
-        offer: { label: "Times Ava offered", times: ["Tue 9:00 AM", "Tue 10:30 AM"] },
+        offer: { label: "Pick a time Ava offered", times: ["Tuesday 9:00 AM", "Tuesday 10:30 AM"] },
       },
     },
     {
@@ -145,11 +156,11 @@ const home: DemoScenario = {
       caption: "Hawk puts the lead on the board with a next step and the person who owns it.",
       artifact: {
         kind: "task",
-        title: "Confirm Tuesday 9:00 AM visit for the water heater call",
+        title: "Confirm the %TIME% visit for the water heater call",
         owner: "Marcus, lead tech",
         due: "Today",
         status: "Open",
-        checklist: ["Hold Tuesday 9:00 AM", "Confirm the address", "Send what to expect"],
+        checklist: ["Hold %TIME%", "Confirm the address", "Send what to expect"],
       },
     },
     {
@@ -160,20 +171,20 @@ const home: DemoScenario = {
         kind: "draft",
         channel: "Text message",
         to: "Sample caller",
-        body: "You are set for Tuesday at 9:00 AM. A tech will text when they are on the way. If anything changes, reply here and we will move it.",
-        note: "Draft prepared from the approved template.",
+        body: "You are set for %TIME%. A tech will text when they are on the way. If anything changes, reply here and we will move it.",
+        note: "Draft prepared from the approved template. Edit it if you like.",
       },
     },
     {
       actor: "you",
       approve: true,
       action: "A person approves it",
-      caption: "You read the draft and approve it. This is the one click the visitor makes.",
+      caption: "You read the draft and approve it before it goes to the caller.",
       artifact: {
         kind: "draft",
         channel: "Text message",
         to: "Sample caller",
-        body: "You are set for Tuesday at 9:00 AM. A tech will text when they are on the way. If anything changes, reply here and we will move it.",
+        body: "You are set for %TIME%. A tech will text when they are on the way. If anything changes, reply here and we will move it.",
         note: approveNote,
       },
     },
@@ -183,7 +194,7 @@ const home: DemoScenario = {
       caption: "Susan lines up a reminder before the visit and a review request to send after the job.",
       artifact: {
         kind: "pipeline",
-        card: { title: "Water heater visit", meta: ["Sample caller", "Tuesday 9:00 AM", "Owner: Marcus"] },
+        card: { title: "Water heater visit", meta: ["Sample caller", "%TIME%", "Owner: Marcus"] },
         stages: [
           { label: "Missed call", state: "done" },
           { label: "Texted back", state: "done" },
@@ -191,7 +202,7 @@ const home: DemoScenario = {
           { label: "Reminder set", state: "current" },
           { label: "Review request", state: "todo" },
         ],
-        next: "Reminder goes out Monday evening. A review request is lined up for after the visit.",
+        next: "A reminder goes out the evening before, and a review request is lined up for after the visit.",
       },
     },
   ],
@@ -208,7 +219,7 @@ const business: DemoScenario = {
     {
       actor: "ava",
       action: "Answers and offers a time",
-      caption: "Ava answers the question from approved information and offers a time to walk the quote.",
+      caption: "Ava answers the question from approved information and offers a time to walk the quote. This routine reply follows the rules you set.",
       artifact: {
         kind: "thread",
         channel: "Text message",
@@ -221,7 +232,7 @@ const business: DemoScenario = {
             time: "11:15 AM",
           },
         ],
-        offer: { label: "Times Ava offered", times: ["Wed 9:30 AM", "Thu 2:00 PM"] },
+        offer: { label: "Pick a time Ava offered", times: ["Wednesday 9:30 AM", "Thursday 2:00 PM"] },
       },
     },
     {
@@ -234,7 +245,7 @@ const business: DemoScenario = {
         owner: "Priya, estimator",
         due: "Tomorrow",
         status: "Open",
-        checklist: ["Confirm the Wednesday call", "Resend the quote PDF", "Note the chosen option"],
+        checklist: ["Confirm the %TIME% call", "Resend the quote PDF", "Note the chosen option"],
       },
     },
     {
@@ -246,8 +257,8 @@ const business: DemoScenario = {
         channel: "Email",
         to: "Sample customer",
         subject: "Your roof repair quote, two options",
-        body: "Thanks again for the chance to quote the roof repair. I attached both options so they are easy to compare. We have Wednesday at 9:30 AM open for a quick call if that helps.",
-        note: "Draft prepared from the approved template.",
+        body: "Thanks again for the chance to quote the roof repair. I attached both options so they are easy to compare. We have %TIME% open for a quick call if that helps.",
+        note: "Draft prepared from the approved template. Edit it if you like.",
       },
     },
     {
@@ -260,17 +271,17 @@ const business: DemoScenario = {
         channel: "Email",
         to: "Sample customer",
         subject: "Your roof repair quote, two options",
-        body: "Thanks again for the chance to quote the roof repair. I attached both options so they are easy to compare. We have Wednesday at 9:30 AM open for a quick call if that helps.",
+        body: "Thanks again for the chance to quote the roof repair. I attached both options so they are easy to compare. We have %TIME% open for a quick call if that helps.",
         note: approveNote,
       },
     },
     {
       actor: "susan",
-      action: "Confirms and lines up a review",
-      caption: "Susan confirms the appointment and lines up a Google review request for after the job.",
+      action: "Lines up the review request",
+      caption: "Susan keeps the appointment on track and lines up a Google review request for after the job.",
       artifact: {
         kind: "pipeline",
-        card: { title: "Roof repair quote", meta: ["Sample customer", "Call Wed 9:30 AM", "Owner: Priya"] },
+        card: { title: "Roof repair quote", meta: ["Sample customer", "Call %TIME%", "Owner: Priya"] },
         stages: [
           { label: "Quote sent", state: "done" },
           { label: "Followed up", state: "done" },
@@ -288,14 +299,14 @@ const business: DemoScenario = {
 const realEstate: DemoScenario = {
   id: "real-estate",
   label: "Real estate, a new seller lead",
-  hook: "A seller inquiry comes in through a portal, and the first agent to answer well usually wins the listing.",
+  hook: "A seller inquiry comes in through a portal, and the reply that is fast and useful is the one that tends to get a call back.",
   outcome: "The seller gets a guided first touch, lands in the right lane, and shows up booked on the live deal board.",
   level03: true,
   steps: [
     {
       actor: "ava",
       action: "Answers and offers a time",
-      caption: "Ava replies to the seller from approved information and offers a time to talk.",
+      caption: "Ava replies to the seller from approved information and offers a time to talk. This routine reply follows the rules you set.",
       artifact: {
         kind: "thread",
         channel: "Text message",
@@ -308,7 +319,7 @@ const realEstate: DemoScenario = {
             time: "4:49 PM",
           },
         ],
-        offer: { label: "Times Ava offered", times: ["Tue 10:00 AM", "Tue 6:00 PM"] },
+        offer: { label: "Pick a time Ava offered", times: ["Tuesday 10:00 AM", "Tuesday 6:00 PM"] },
       },
     },
     {
@@ -321,7 +332,7 @@ const realEstate: DemoScenario = {
         owner: "Dana, listing agent",
         due: "Today",
         status: "Open",
-        checklist: ["Lane: Seller", "Pull nearby recent sales", "Hold Tuesday 10:00 AM call"],
+        checklist: ["Lane: Seller", "Pull nearby recent sales", "Hold the %TIME% call"],
       },
     },
     {
@@ -333,8 +344,8 @@ const realEstate: DemoScenario = {
         channel: "Email",
         to: "Sample seller",
         subject: "Your Maple Street home",
-        body: "Thanks for reaching out about selling on Maple Street. Before our call I can gather recent sales nearby so we look at real numbers together. Tuesday at 10:00 AM is open on my side if that works.",
-        note: "Draft prepared from the approved template.",
+        body: "Thanks for reaching out about selling on Maple Street. Before our call I can gather recent sales nearby so we look at real numbers together. %TIME% is open on my side if that works.",
+        note: "Draft prepared from the approved template. Edit it if you like.",
       },
     },
     {
@@ -347,27 +358,43 @@ const realEstate: DemoScenario = {
         channel: "Email",
         to: "Sample seller",
         subject: "Your Maple Street home",
-        body: "Thanks for reaching out about selling on Maple Street. Before our call I can gather recent sales nearby so we look at real numbers together. Tuesday at 10:00 AM is open on my side if that works.",
+        body: "Thanks for reaching out about selling on Maple Street. Before our call I can gather recent sales nearby so we look at real numbers together. %TIME% is open on my side if that works.",
         note: approveNote,
       },
     },
     {
       actor: "susan",
-      action: "Books it on the deal board",
-      caption: "Susan lines up the follow up and the seller shows up booked on the live deal board.",
+      action: "Lines up the seller nurture",
+      caption: "Susan lines up a stay in touch plan for the seller, from a market update to a check in before they are ready to list.",
+      artifact: {
+        kind: "pipeline",
+        card: { title: "Maple Street seller nurture", meta: ["Owner: Dana", "Next: market update", "Source: portal"] },
+        stages: [
+          { label: "First touch sent", state: "done" },
+          { label: "Market update scheduled", state: "current" },
+          { label: "Check in before listing", state: "todo" },
+          { label: "Ready to list", state: "todo" },
+        ],
+        next: "A short stay in touch plan keeps the seller warm until they are ready to list.",
+      },
+    },
+    {
+      actor: "hawk",
+      action: "Shows the live deal board",
+      caption: "Hawk keeps the deal board current, and the seller shows up booked on it.",
       artifact: {
         kind: "board",
         lanes: [
           {
             name: "Seller lane",
             cards: [
-              { title: "Maple Street seller", tag: "Call booked Tue 10:00 AM" },
-              { title: "Oak Avenue seller", tag: "Follow up Thu" },
+              { title: "Maple Street seller", tag: "Call booked %TIME%" },
+              { title: "Oak Avenue seller", tag: "Follow up Thursday" },
             ],
           },
           {
             name: "Buyer lane",
-            cards: [{ title: "Sample buyer, first home", tag: "Showing Sat" }],
+            cards: [{ title: "Sample buyer, first home", tag: "Showing Saturday" }],
           },
         ],
         note: "The live deal board comes with Level 03. Sample data shown.",
@@ -387,7 +414,7 @@ const lending: DemoScenario = {
     {
       actor: "ava",
       action: "Takes the intake",
-      caption: "Ava answers the borrower from approved information, starts intake, and offers a time to talk.",
+      caption: "Ava answers the borrower from approved information, starts intake, and offers a time to talk. This routine reply follows the rules you set.",
       artifact: {
         kind: "thread",
         channel: "Text message",
@@ -400,20 +427,20 @@ const lending: DemoScenario = {
             time: "9:22 AM",
           },
         ],
-        offer: { label: "Times Ava offered", times: ["Today 11:00 AM", "Today 3:30 PM"] },
+        offer: { label: "Pick a time Ava offered", times: ["Today 11:00 AM", "Today 3:30 PM"] },
       },
     },
     {
       actor: "hawk",
-      action: "Sets the next step and owner",
-      caption: "Hawk opens the file with a next step and the person who owns it.",
+      action: "Opens the file in one view",
+      caption: "Hawk opens the file with a next step and the person who owns it, so its status sits in one view.",
       artifact: {
         kind: "task",
         title: "Collect intake documents for the Sample borrower file",
         owner: "Renee, processor",
         due: "Today",
         status: "Open",
-        checklist: ["Request two recent statements", "Confirm the amount", "Book the 11:00 AM call"],
+        checklist: ["Request two recent statements", "Confirm the amount", "Book the %TIME% call"],
       },
     },
     {
@@ -426,7 +453,7 @@ const lending: DemoScenario = {
         to: "Sample borrower",
         subject: "A couple of documents to get started",
         body: "Thanks for the call interest. To move forward we need two recent statements and a photo ID. You can reply with them here whenever it is convenient, and we will take it from there.",
-        note: "Draft prepared from the approved template.",
+        note: "Draft prepared from the approved template. Edit it if you like.",
       },
     },
     {
@@ -445,18 +472,18 @@ const lending: DemoScenario = {
     },
     {
       actor: "susan",
-      action: "Shows file status in one view",
-      caption: "Susan keeps the follow up moving so file status stays in one view with its owner and next step.",
+      action: "Lines up the follow up",
+      caption: "Susan lines up a steady check in so the borrower is not left waiting, and a thank you to send once the file closes.",
       artifact: {
         kind: "pipeline",
-        card: { title: "Sample borrower file", meta: ["Owner: Renee", "Next: documents", "Call 11:00 AM"] },
+        card: { title: "Sample borrower follow up", meta: ["Owner: Renee", "Next: check in", "Call %TIME%"] },
         stages: [
-          { label: "Inquiry", state: "done" },
-          { label: "Intake", state: "done" },
-          { label: "Documents requested", state: "current" },
-          { label: "Review", state: "todo" },
+          { label: "First reply sent", state: "done" },
+          { label: "Documents requested", state: "done" },
+          { label: "Check in scheduled", state: "current" },
+          { label: "Thank you at close", state: "todo" },
         ],
-        next: "Document reminders are lined up so the file keeps moving. Genesis is software and does not lend, place or arrange funding.",
+        next: "A check in is lined up this week, and a thank you goes out once the file closes. Genesis is software and does not lend, place or arrange funding.",
       },
     },
   ],
@@ -493,7 +520,7 @@ const leadscout: DemoScenario = {
         to: "Sample prospect",
         subject: "A quick hello from Sample Co",
         body: "I came across your work and thought there might be a fit with what we do. No pitch here, just wanted to open the door. If it is worth a short chat, I am glad to find a time that works for you.",
-        note: "Draft prepared from the approved template.",
+        note: "Draft prepared from the approved template. Edit it if you like.",
       },
     },
     {
@@ -513,7 +540,7 @@ const leadscout: DemoScenario = {
     {
       actor: "ava",
       action: "Answers the reply",
-      caption: "When a prospect replies, Ava answers from approved information and offers a time.",
+      caption: "When a prospect replies, Ava answers from approved information and offers a time. This routine reply follows the rules you set.",
       artifact: {
         kind: "thread",
         channel: "Email",
@@ -526,7 +553,7 @@ const leadscout: DemoScenario = {
             time: "Tue",
           },
         ],
-        offer: { label: "Times Ava offered", times: ["Thu 1:00 PM", "Fri 10:00 AM"] },
+        offer: { label: "Pick a time Ava offered", times: ["Thursday 1:00 PM", "Friday 10:00 AM"] },
       },
     },
     {
@@ -554,12 +581,12 @@ const howItWorks: DemoScenario = {
   id: "how-it-works",
   label: "One lead, end to end",
   hook: "You want to see the whole flow before you decide, not a list of features.",
-  outcome: "Watch one lead move from first contact to follow up, with a person approving what goes out.",
+  outcome: "Watch one lead move from first contact to follow up, with a person approving the new outreach.",
   steps: [
     {
       actor: "ava",
       action: "Answers and offers a time",
-      caption: "Ava answers a new lead from approved information and offers a time.",
+      caption: "Ava answers a new lead from approved information and offers a time. This routine reply follows the rules you set.",
       artifact: {
         kind: "thread",
         channel: "Text message",
@@ -572,7 +599,7 @@ const howItWorks: DemoScenario = {
             time: "2:31 PM",
           },
         ],
-        offer: { label: "Times Ava offered", times: ["Wed 9:00 AM", "Wed 1:00 PM"] },
+        offer: { label: "Pick a time Ava offered", times: ["Wednesday 9:00 AM", "Wednesday 1:00 PM"] },
       },
     },
     {
@@ -585,7 +612,7 @@ const howItWorks: DemoScenario = {
         owner: "Sam, operations",
         due: "Tomorrow",
         status: "Open",
-        checklist: ["Confirm the area", "Hold Wednesday 9:00 AM", "Prepare the first call"],
+        checklist: ["Confirm the area", "Hold %TIME%", "Prepare the first call"],
       },
     },
     {
@@ -597,8 +624,8 @@ const howItWorks: DemoScenario = {
         channel: "Email",
         to: "Sample lead",
         subject: "Thanks for reaching out",
-        body: "Thanks for reaching out through the site. We do work in your area and would be glad to take a look. Wednesday at 9:00 AM is open if that suits you, and we can adjust from there.",
-        note: "Draft prepared from the approved template.",
+        body: "Thanks for reaching out through the site. We do work in your area and would be glad to take a look. %TIME% is open if that suits you, and we can adjust from there.",
+        note: "Draft prepared from the approved template. Edit it if you like.",
       },
     },
     {
@@ -611,7 +638,7 @@ const howItWorks: DemoScenario = {
         channel: "Email",
         to: "Sample lead",
         subject: "Thanks for reaching out",
-        body: "Thanks for reaching out through the site. We do work in your area and would be glad to take a look. Wednesday at 9:00 AM is open if that suits you, and we can adjust from there.",
+        body: "Thanks for reaching out through the site. We do work in your area and would be glad to take a look. %TIME% is open if that suits you, and we can adjust from there.",
         note: approveNote,
       },
     },
@@ -621,7 +648,7 @@ const howItWorks: DemoScenario = {
       caption: "Susan lines up the follow up so the lead does not go quiet while the team is busy.",
       artifact: {
         kind: "pipeline",
-        card: { title: "New website lead", meta: ["Owner: Sam", "Call Wed 9:00 AM", "Source: website"] },
+        card: { title: "New website lead", meta: ["Owner: Sam", "Call %TIME%", "Source: website"] },
         stages: [
           { label: "New lead", state: "done" },
           { label: "Answered", state: "done" },
@@ -645,7 +672,7 @@ const capitalDesk: DemoScenario = {
     {
       actor: "ava",
       action: "Takes the inquiry",
-      caption: "Ava answers the inquiry from approved information, starts intake, and offers a time to talk.",
+      caption: "Ava answers the inquiry from approved information, starts intake, and offers a time to talk. This routine reply follows the rules you set.",
       artifact: {
         kind: "thread",
         channel: "Text message",
@@ -658,20 +685,20 @@ const capitalDesk: DemoScenario = {
             time: "10:05 AM",
           },
         ],
-        offer: { label: "Times Ava offered", times: ["Today 11:30 AM", "Today 2:00 PM"] },
+        offer: { label: "Pick a time Ava offered", times: ["Today 11:30 AM", "Today 2:00 PM"] },
       },
     },
     {
       actor: "hawk",
-      action: "Opens the file and sets the owner",
-      caption: "Hawk opens the deal file with a next step and the person who owns it.",
+      action: "Opens the file in one view",
+      caption: "Hawk opens the deal file with a next step and the person who owns it, so its status sits in one view.",
       artifact: {
         kind: "task",
         title: "Open the Sample deal file and gather intake documents",
         owner: "Renee, processor",
         due: "Today",
         status: "Open",
-        checklist: ["Confirm the amount and use", "Request two recent statements", "Book the 11:30 AM call"],
+        checklist: ["Confirm the amount and use", "Request two recent statements", "Book the %TIME% call"],
       },
     },
     {
@@ -684,7 +711,7 @@ const capitalDesk: DemoScenario = {
         to: "Sample inquiry",
         subject: "A couple of documents to open your file",
         body: "Thanks for the call. To start the review we need two recent statements and a photo ID. You can reply with them here whenever it is convenient, and we will take it from there.",
-        note: "Draft prepared from the approved template.",
+        note: "Draft prepared from the approved template. Edit it if you like.",
       },
     },
     {
@@ -703,24 +730,109 @@ const capitalDesk: DemoScenario = {
     },
     {
       actor: "susan",
-      action: "Shows the file in one view",
-      caption: "Susan keeps the review moving so the file stays in one view with its owner and next step.",
+      action: "Lines up the follow up",
+      caption: "Susan lines up a steady check in so the file does not go quiet, and a thank you once it closes.",
       artifact: {
         kind: "pipeline",
-        card: { title: "Sample deal file", meta: ["Owner: Renee", "Next: document review", "Call 11:30 AM"] },
+        card: { title: "Sample deal follow up", meta: ["Owner: Renee", "Next: check in", "Call %TIME%"] },
         stages: [
-          { label: "Inquiry", state: "done" },
-          { label: "Intake", state: "done" },
-          { label: "Documents requested", state: "current" },
-          { label: "Review", state: "todo" },
-          { label: "Decision with a person", state: "todo" },
+          { label: "First reply sent", state: "done" },
+          { label: "Documents requested", state: "done" },
+          { label: "Check in scheduled", state: "current" },
+          { label: "Thank you at close", state: "todo" },
         ],
-        next: "Document reminders are lined up so the file keeps moving. Genesis is software and does not lend, place or arrange funding.",
+        next: "A check in is lined up this week, and a thank you goes out once the file closes. Genesis is software and does not lend, place or arrange funding.",
       },
     },
   ],
   primaryCta: DEMO_PRIMARY_CTA,
   secondaryCta: { label: "See the Lending Edition", href: "/lending" },
+};
+
+const ministry: DemoScenario = {
+  id: "ministry",
+  label: "Church, a first time guest on Sunday",
+  hook: "A first time guest fills in a card on your website on Sunday, and by Monday the week fills up before anyone reaches out.",
+  outcome: "The guest gets a warm welcome, lands with the right person on your team, and a follow up is lined up, with a person approving the note.",
+  steps: [
+    {
+      actor: "ava",
+      action: "Welcomes the guest",
+      caption: "Hope greets guests on your website; here the front desk replies from the facts your church approved and offers a time to connect. This routine reply follows the rules you set.",
+      artifact: {
+        kind: "thread",
+        channel: "Text message",
+        messages: [
+          { from: "them", name: "Sample guest", text: "Visited on Sunday with my kids and loved it. How do we get connected?", time: "Sun 12:10 PM" },
+          {
+            from: "ava",
+            name: "Ava",
+            text: "So glad you came to Sample Church. We would love to help you and your kids find your way around. Would a short chat this week or after the service on Sunday be easier?",
+            time: "Sun 12:11 PM",
+          },
+        ],
+        offer: { label: "Pick a time offered", times: ["Wednesday 6:30 PM", "Sunday 9:00 AM"] },
+      },
+    },
+    {
+      actor: "hawk",
+      action: "Sets the next step and owner",
+      caption: "Hawk puts the guest on the welcome list with a next step and the person who owns it.",
+      artifact: {
+        kind: "task",
+        title: "Welcome the first time guest from Sunday",
+        owner: "Pastor Lee, connections",
+        due: "Today",
+        status: "Open",
+        checklist: ["Lane: First time guest", "Hold %TIME%", "Invite to the next step"],
+      },
+    },
+    {
+      actor: "darius",
+      action: "Drafts the welcome note",
+      caption: "Darius drafts the welcome note, in your church's voice, ready for a person to read.",
+      artifact: {
+        kind: "draft",
+        channel: "Email",
+        to: "Sample guest",
+        subject: "So glad you visited",
+        body: "Thank you for visiting Sample Church on Sunday. We would love to help you and your kids get connected and answer any questions. %TIME% works on our side if you would like a short chat.",
+        note: "Draft prepared from the approved template. Edit it if you like.",
+      },
+    },
+    {
+      actor: "you",
+      approve: true,
+      action: "A person approves it",
+      caption: "You read the welcome note and approve it before it reaches the guest.",
+      artifact: {
+        kind: "draft",
+        channel: "Email",
+        to: "Sample guest",
+        subject: "So glad you visited",
+        body: "Thank you for visiting Sample Church on Sunday. We would love to help you and your kids get connected and answer any questions. %TIME% works on our side if you would like a short chat.",
+        note: approveNote,
+      },
+    },
+    {
+      actor: "susan",
+      action: "Lines up the follow up",
+      caption: "Susan lines up a gentle check in and an invite to the next newcomers gathering.",
+      artifact: {
+        kind: "pipeline",
+        card: { title: "Sample guest welcome", meta: ["Owner: Pastor Lee", "Source: website card", "First time guest"] },
+        stages: [
+          { label: "Visited Sunday", state: "done" },
+          { label: "Welcomed", state: "done" },
+          { label: "Invited to connect", state: "current" },
+          { label: "Newcomers gathering", state: "todo" },
+        ],
+        next: "A gentle check in is lined up, and an invite to the next newcomers gathering goes out after that.",
+      },
+    },
+  ],
+  primaryCta: { label: "Get your free church check", href: "/contact?topic=church-website-check" },
+  secondaryCta: { label: "See Genesis Ministry", href: "/ministry" },
 };
 
 export const demoScenarios: readonly DemoScenario[] = [
@@ -731,6 +843,7 @@ export const demoScenarios: readonly DemoScenario[] = [
   capitalDesk,
   leadscout,
   howItWorks,
+  ministry,
 ];
 
 export type DemoScenarioId = (typeof demoScenarios)[number]["id"];
@@ -745,4 +858,14 @@ export function demoScenario(id: string): DemoScenario {
 export function scenarioPersonas(scenario: DemoScenario): readonly DemoPersonaId[] {
   const present = new Set(scenario.steps.map((step) => step.actor).filter((actor): actor is DemoPersonaId => actor !== "you"));
   return demoPersonas.map((persona) => persona.id).filter((id) => present.has(id));
+}
+
+/** The first set of times a scenario offers, used as the default picked time. */
+export function scenarioDefaultTime(scenario: DemoScenario): string | null {
+  for (const step of scenario.steps) {
+    if (step.artifact.kind === "thread" && step.artifact.offer?.times.length) {
+      return step.artifact.offer.times[0];
+    }
+  }
+  return null;
 }

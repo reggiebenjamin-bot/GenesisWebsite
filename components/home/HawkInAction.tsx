@@ -4,9 +4,9 @@ import { HawkInActionPlayer } from "@/components/home/HawkInActionPlayer";
 import { FUNDING_LINE } from "@/lib/legal";
 
 const beats = [
-  { label: "Draft", body: "Genesis drafts the reply. Nothing sends on its own." },
+  { label: "Draft", body: "Genesis drafts new outreach. A draft never goes out on its own." },
   { label: "Read", body: "You read it first, and change what is wrong." },
-  { label: "Send", body: "Then you send it. Yourself." },
+  { label: "Send", body: "Then you approve it, and it sends in your name." },
 ];
 
 /**

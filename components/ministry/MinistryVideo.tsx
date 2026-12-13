@@ -88,7 +88,10 @@ function Still({
   eager,
   alt,
 }: Pick<Shared, "poster" | "posterPhone" | "placeholder" | "sizes" | "eager"> & { alt: string }) {
-  if (!poster) {
+  /* If the still fails to load, fall back to the drawn placeholder rather than
+     leaving a blank dark panel, which is what a broken image reads as on a phone. */
+  const [failed, setFailed] = useState(false);
+  if (!poster || failed) {
     return (
       <div aria-hidden="true" className="absolute inset-0">
         {placeholder}
@@ -111,7 +114,7 @@ function Still({
     return (
       <picture>
         <source media={PHONE} srcSet={phoneSrcSet} sizes="100vw" />
-        <img {...props} alt={alt} className="object-cover" />
+        <img {...props} alt={alt} className="object-cover" onError={() => setFailed(true)} />
       </picture>
     );
   }
@@ -124,6 +127,7 @@ function Still({
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
       className="object-cover"
+      onError={() => setFailed(true)}
     />
   );
 }

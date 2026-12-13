@@ -113,6 +113,18 @@ export const ministryHero = {
   filmNote: "Sample church and sample people shown.",
 } as const;
 
+/**
+ * How Hope relates to the Genesis team, so Ministry does not read as a separate
+ * product. The church edition runs on the same four AI employees as the rest of
+ * Genesis: Hope is the front desk online, and behind it the team lines up the
+ * welcome and the care for a person to approve.
+ */
+export const ministryTeamNote = {
+  eyebrow: "The same Genesis team",
+  title: "Hope is your front desk online.",
+  body: "Genesis Ministry runs on the same team of AI employees as the rest of Genesis. Hope greets guests on your website and answers from the facts you approve. Behind it, the team sets the next step, drafts the welcome and lines up the care, and a person on your staff approves every note before it goes out.",
+} as const;
+
 export type MinistryPackageItem = {
   no: string;
   title: string;

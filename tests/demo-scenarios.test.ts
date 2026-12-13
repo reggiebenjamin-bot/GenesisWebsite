@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   DEMO_PRIMARY_CTA,
   demoPersonas,
   demoScenario,
   demoScenarios,
+  scenarioDefaultTime,
   scenarioPersonas,
 } from "../lib/demoScenarios.ts";
 
-/* The verticals every page mounts a demo for. */
+/* The verticals every page mounts a demo for, including the church edition. */
 const REQUIRED_IDS = [
   "home",
   "business",
@@ -17,7 +19,14 @@ const REQUIRED_IDS = [
   "capital-desk",
   "leadscout",
   "how-it-works",
+  "ministry",
 ];
+
+/** Where each scenario's primary call to action leads. Ministry ends at the
+    free church check; every other scenario ends at the free business check. */
+const PRIMARY_CTA_BY_ID: Record<string, string> = {
+  ministry: "/contact?topic=church-website-check",
+};
 
 const ALL_PERSONAS = demoPersonas.map((persona) => persona.id);
 
@@ -38,7 +47,7 @@ test("there is a demo scenario for every page that mounts one", () => {
   }
 });
 
-test("every scenario runs all four AI employees and ends at the free business check", () => {
+test("every scenario runs all four AI employees", () => {
   for (const scenario of demoScenarios) {
     const present = scenarioPersonas(scenario);
     assert.deepEqual(
@@ -46,8 +55,15 @@ test("every scenario runs all four AI employees and ends at the free business ch
       [...ALL_PERSONAS].sort(),
       `${scenario.id} is missing an AI employee`,
     );
-    assert.equal(scenario.primaryCta.href, DEMO_PRIMARY_CTA.href, `${scenario.id} primary CTA`);
-    assert.equal(scenario.primaryCta.href, "/check", `${scenario.id} must end at /check`);
+  }
+});
+
+test("each scenario ends at its free check: business at /check, Ministry at the church check", () => {
+  for (const scenario of demoScenarios) {
+    const expected = PRIMARY_CTA_BY_ID[scenario.id] ?? DEMO_PRIMARY_CTA.href;
+    assert.equal(scenario.primaryCta.href, expected, `${scenario.id} primary CTA`);
+    assert.ok(scenario.primaryCta.label.length > 0, `${scenario.id} primary CTA label`);
+    assert.ok(scenario.secondaryCta.href.startsWith("/"), `${scenario.id} secondary CTA is internal`);
   }
 });
 
@@ -78,6 +94,69 @@ test("scenario copy avoids em and en dashes", () => {
   }
 });
 
+test("a scenario that uses the time token also offers a time to fill it", () => {
+  for (const scenario of demoScenarios) {
+    const usesToken = strings(scenario).some((text) => text.includes("%TIME%"));
+    if (!usesToken) continue;
+    assert.ok(
+      scenarioDefaultTime(scenario),
+      `${scenario.id} uses %TIME% but offers no time to pick`,
+    );
+  }
+  /* The token never leaks into a label, hook or outcome the visitor reads directly. */
+  for (const scenario of demoScenarios) {
+    assert.ok(!scenario.label.includes("%TIME%"));
+    assert.ok(!scenario.hook.includes("%TIME%"));
+    assert.ok(!scenario.outcome.includes("%TIME%"));
+  }
+});
+
+test("the meta instruction to the reader is gone from every scenario", () => {
+  for (const scenario of demoScenarios) {
+    for (const text of strings(scenario)) {
+      assert.doesNotMatch(text, /one click the visitor makes/i, `${scenario.id}: ${text}`);
+    }
+  }
+});
+
 test("demoScenario throws for an unknown id", () => {
   assert.throws(() => demoScenario("not-a-scenario"));
+});
+
+/*
+ * The demo's accessible interaction cannot be driven by a browser under
+ * node --test, so this asserts the component ships the affordances the review
+ * asked for: a readable, scrollable persona rail; selectable times; an editable
+ * draft; keyboard progression; pause on hover and focus; reduced motion; a live
+ * region; and a reading dwell longer than the old 3.6 seconds.
+ */
+test("the demo component ships the accessible interactive affordances", () => {
+  const source = readFileSync(new URL("../components/demo/GenesisDemo.tsx", import.meta.url), "utf8");
+
+  const dwell = source.match(/STEP_MS\s*=\s*(\d+)/);
+  assert.ok(dwell, "STEP_MS is defined");
+  assert.ok(Number(dwell![1]) > 3600, "autoplay allows more reading time than 3.6 seconds");
+
+  /* Persona rail: readable minimum width and horizontal scroll, not shrinking columns. */
+  assert.match(source, /overflow-x-auto/);
+  assert.match(source, /min-w-\[8\.5rem\]/);
+
+  /* Selectable time that flows into later cards. */
+  assert.match(source, /onPickTime/);
+  assert.match(source, /aria-pressed/);
+
+  /* Editable draft. */
+  assert.match(source, /textarea/);
+  assert.match(source, /onEditDraft/);
+
+  /* Keyboard progression and pause on hover and focus. */
+  assert.match(source, /ArrowRight/);
+  assert.match(source, /ArrowLeft/);
+  assert.match(source, /onMouseEnter/);
+  assert.match(source, /onFocusCapture/);
+
+  /* Reduced motion, a live region, and focus restored when approval removes its button. */
+  assert.match(source, /useReducedMotion/);
+  assert.match(source, /aria-live="polite"/);
+  assert.match(source, /restoreFocus/);
 });

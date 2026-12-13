@@ -1,20 +1,30 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { assessmentAnswerLines, assessmentQuestions } from "@/lib/assessment";
-import { NEEDS_GHL_TAG, crmAnswer, crmChoice, needsGhl } from "@/lib/crm";
 import { mirrorToGenesis } from "@/lib/genesis-lead";
 import { sendLeadBackupAlert } from "@/lib/leadAlert";
+import { persistLeadDurably } from "@/lib/leadStore";
 
 /*
- * The assessment's answers, forwarded only to its dedicated lead destination.
- * Every answer is sent as its own field so the operation
- * behind it can be queried later — which problems show up together, and for
- * whom — rather than arriving as one block of text nobody can group by.
+ * The assessment's answers, forwarded to its dedicated lead destination and
+ * mirrored to the Genesis speed to lead alert. Every answer is sent as its own
+ * field so the operation behind it can be queried later (which problems show
+ * up together, and for whom) rather than arriving as one block of text nobody
+ * can group by.
+ *
+ * A valid submission is never dropped silently: if the intake and the Genesis
+ * mirror both fail, the complete assessment is persisted to the durable lead
+ * store, then a Teams backup is posted. Only if none of those capture the lead
+ * does the visitor see an error, so they can retry or email instead of losing
+ * what they typed behind an {ok:true}.
  */
 
 const WEBHOOK_URL = process.env.GENESIS_ASSESSMENT_WEBHOOK_URL;
 /* The shared secret the intake endpoint checks, sent as a header. */
 const INTAKE_SECRET = process.env.GENESIS_INTAKE_SECRET;
+/* The intake webhook is a backup path; the Genesis mirror already succeeded by
+   the time we reach it, so it must never hold the visitor open indefinitely. */
+const WEBHOOK_TIMEOUT_MS = 4000;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -57,14 +67,6 @@ export async function POST(request: Request) {
         continue;
       }
 
-      /* The CRM answer arrives as a label from the form, or as a key (ghl,
-         other, none) from another client. Both normalise to the label. */
-      if (question.id === "crm") {
-        const label = crmAnswer(Array.isArray(raw) ? raw[0] : raw);
-        if (label) answers.crm = label;
-        continue;
-      }
-
       const permitted = allowed.get(question.id);
       const values = (Array.isArray(raw) ? raw : [raw])
         .map(asString)
@@ -72,17 +74,28 @@ export async function POST(request: Request) {
       if (values.length) answers[question.id] = values.join(", ");
     }
 
-    /* The CRM answer, stored as a key too, and the Needs GHL tag for a lead
-       who uses another CRM or none. */
-    const crm = crmChoice(answers.crm);
-    const tagged = needsGhl(crm);
+    /* One idempotency key for the whole submission, reused by the intake
+       webhook and the durable store so a client retry cannot double create. */
+    const assessmentId = randomUUID();
+    const name = `${firstName} ${lastName}`;
+    /* The complete assessment as readable lines, not just contact details, so
+       the durable copy is the whole thing. */
+    const detailLines = [
+      "Assessment completed.",
+      asString(data.assessment_result_categories)
+        ? `Results: ${asString(data.assessment_result_categories)}`
+        : "",
+      data.consultation_requested ? "Asked for a consultation." : "",
+      ...assessmentAnswerLines(answers),
+    ].filter(Boolean);
+    const details = detailLines.join("\n");
 
     /* Local review should exercise the complete form without sending a real
        lead. When no dedicated intake destination is configured, production
        does not fail closed: the Genesis lead mirror is the delivery path, with
-       a Teams backup if that does not confirm. */
+       a durable store and a Teams backup if that does not confirm. */
     if (!WEBHOOK_URL && process.env.NODE_ENV !== "production") {
-      return NextResponse.json({ ok: true, preview: true, crm, needsGhl: tagged });
+      return NextResponse.json({ ok: true, preview: true });
     }
 
     /* Obvious test identities (example.com) are stored and alerted by the
@@ -91,44 +104,32 @@ export async function POST(request: Request) {
     if (!/@example\.(com|org|net)$/i.test(email)) {
       mirrored = await mirrorToGenesis(
         {
-          name: `${firstName} ${lastName}`,
+          name,
           phone: asString(data.phone),
           email,
           company: asString(data.company),
-          message: [
-            "Assessment completed.",
-            asString(data.assessment_result_categories)
-              ? `Results: ${asString(data.assessment_result_categories)}`
-              : "",
-            data.consultation_requested ? "Asked for a consultation." : "",
-            ...assessmentAnswerLines(answers),
-          ]
-            .filter(Boolean)
-            .join("\n"),
+          message: details,
           want: "other",
         },
         "geai.us:assessment",
       );
     }
 
-    /* The dedicated intake endpoint, when it is configured. Without it, the
-       Genesis mirror above is the only primary delivery. */
+    /* The dedicated intake endpoint, when it is configured. Its fetch is
+       bounded so a stalled webhook never holds the visitor open. */
     let delivered = false;
     if (WEBHOOK_URL) {
       const outbound: Record<string, string> = {};
       Object.entries({
-        assessment_id: randomUUID(),
+        assessment_id: assessmentId,
         ...answers,
         first_name: firstName,
         last_name: lastName,
-        name: `${firstName} ${lastName}`,
+        name,
         email,
         phone: asString(data.phone),
         company: asString(data.company),
         assessment_result_categories: asString(data.assessment_result_categories),
-        crm_choice: crm,
-        needs_ghl: tagged ? "true" : "",
-        tags: tagged ? NEEDS_GHL_TAG : "",
         assessment_completed: "true",
         consultation_requested: data.consultation_requested ? "true" : "false",
         source: "Genesis Infrastructure Assessment",
@@ -155,6 +156,7 @@ export async function POST(request: Request) {
           },
           body: JSON.stringify(outbound),
           cache: "no-store",
+          signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
         });
         delivered = webhookResponse.ok;
         if (!delivered) console.error("assessment intake failed", webhookResponse.status);
@@ -163,20 +165,35 @@ export async function POST(request: Request) {
       }
     }
 
-    // The visitor never sees a delivery error. If neither the intake nor the
-    // Genesis lead mirror took the lead, post a backup card to Teams.
-    if (!delivered && !mirrored) {
-      const backup = await sendLeadBackupAlert({
+    /* If neither the intake nor the Genesis mirror took the lead, persist the
+       complete assessment durably, then post a Teams backup. The visitor is
+       only told it worked once something has actually captured the lead. */
+    let captured = delivered || mirrored;
+    if (!captured) {
+      captured = await persistLeadDurably({
+        id: assessmentId,
         source: "geai.us:check",
-        name: firstName + " " + lastName,
+        name,
+        email,
+        phone: asString(data.phone),
+        company: asString(data.company),
+        details,
+      });
+    }
+    if (!captured) {
+      captured = await sendLeadBackupAlert({
+        source: "geai.us:check",
+        name,
         email,
         phone: asString(data.phone),
         company: asString(data.company),
         context: asString(data.assessment_result_categories),
       });
-      if (!backup) {
-        console.error("Business check lead not delivered: intake, Genesis mirror and Teams backup all failed");
-      }
+    }
+
+    if (!captured) {
+      console.error("Business check lead not delivered: intake, Genesis mirror, durable store and Teams backup all failed");
+      return NextResponse.json({ error: "Unable to capture submission" }, { status: 503 });
     }
 
     return NextResponse.json({ ok: true });

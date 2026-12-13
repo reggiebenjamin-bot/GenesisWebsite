@@ -9,12 +9,14 @@
  * no measurement behind a questionnaire that would justify a number.
  */
 
-import { CRM_QUESTION, crmOptions } from "./crm.ts";
+import { SYSTEMS_QUESTION, systemsOptions } from "./crm.ts";
 
 export type Choice = { value: string; label: string };
 
 export type Question =
-  | { id: string; kind: "single"; label: string; help?: string; options: readonly Choice[] }
+  /* A single-choice question blocks the step until it is answered, unless it
+     is marked optional: nonessential discovery should never be a wall. */
+  | { id: string; kind: "single"; label: string; help?: string; optional?: boolean; options: readonly Choice[] }
   | { id: string; kind: "multi"; label: string; help?: string; options: readonly Choice[] }
   | { id: string; kind: "text"; label: string; help?: string; placeholder?: string };
 
@@ -82,6 +84,7 @@ export const assessmentSteps: readonly Step[] = [
       {
         id: "lead_response",
         kind: "single",
+        optional: true,
         label:
           "When a new lead or opportunity arrives, how consistently does the next action happen automatically or through a defined process?",
         options: choices(
@@ -119,14 +122,17 @@ export const assessmentSteps: readonly Step[] = [
         ),
       },
       {
-        id: "crm",
+        id: "systems",
         kind: "single",
-        label: CRM_QUESTION,
-        options: choices(...crmOptions.map((option) => option.label)),
+        optional: true,
+        label: SYSTEMS_QUESTION,
+        help: "Optional. Genesis reviews your current setup on the call and keeps what works.",
+        options: choices(...systemsOptions.map((option) => option.label)),
       },
       {
         id: "manual_transfer_frequency",
         kind: "single",
+        optional: true,
         label: "How often does someone manually move information between these systems?",
         options: choices("Rarely", "Occasionally", "Every day", "Constantly"),
       },
@@ -172,6 +178,7 @@ export const assessmentSteps: readonly Step[] = [
       {
         id: "document_storage",
         kind: "single",
+        optional: true,
         label: "Where are deal or client documents primarily stored?",
         options: choices(
           "One organized system",
@@ -186,6 +193,7 @@ export const assessmentSteps: readonly Step[] = [
       {
         id: "handoff_quality",
         kind: "single",
+        optional: true,
         label: "When a deal changes hands, does the next person usually have the context they need?",
         options: choices(
           "Yes, consistently",
@@ -227,16 +235,10 @@ export const assessmentSteps: readonly Step[] = [
         label: "If volume increased significantly next month, what would break first?",
         placeholder: "The part of the operation you would worry about…",
       },
-    ],
-  },
-  {
-    id: "outcomes",
-    heading: "What would you most like the operation to do better?",
-    questions: [
       {
         id: "desired_outcomes",
         kind: "multi",
-        label: "Choose as many as apply.",
+        label: "What would you most like the operation to do better?",
         options: choices(
           "Respond to leads consistently",
           "Automate follow-up",
@@ -414,8 +416,8 @@ export const assessmentCopy = {
   eyebrow: "Free Business Check",
   headline: "See where your calls and leads are falling through.",
   summary: [
-    "Answer a few questions about how leads, deals, communication, documents, and handoffs move through your business.",
-    "Genesis will identify where your operation may be relying too heavily on manual coordination, disconnected systems, or people remembering what happens next.",
+    "Answer a few quick questions about how leads, deals, communication, documents, and handoffs move through your business. Most are optional.",
+    "You get a plain written snapshot of where calls and leads look like they slip, and the Level that fits. We ask for your contact details only at the end, and there is no account to create.",
   ],
   cta: "Get your free business check",
   note: "No purchase required.",

@@ -7,14 +7,17 @@ import { ProcessTimeline } from "@/components/home/ProcessTimeline";
 import {
   aiEmployeePersonas,
 } from "@/lib/aiEmployees";
-import { editions } from "@/lib/editions";
+import { editions, ministryEdition } from "@/lib/editions";
 import { FUNDING_LINE } from "@/lib/legal";
 
 const problems = [
-  { title: "Missed calls", body: "The phone rings during a job or after hours, and that caller rarely calls back." },
-  { title: "Slow follow up", body: "The first business to answer usually wins. Tomorrow morning is often too late." },
-  { title: "Scattered tools", body: "CRM, inbox, texts, spreadsheets and calendar never talk, so the next step falls through." },
+  { title: "Missed calls", body: "The phone rings during a job or after hours, and the caller often tries the next name on the list." },
+  { title: "Slow follow up", body: "When a reply waits until the next morning, the lead has often already moved on." },
+  { title: "Scattered tools", body: "When your CRM, inbox, texts, spreadsheets and calendar are not connected, the next step can fall through." },
 ];
+
+/** The four editions plus Ministry, so the church edition is in the selection. */
+const editionCards = [...editions, ministryEdition];
 
 const team = aiEmployeePersonas;
 
@@ -76,10 +79,10 @@ export function StoryOpening() {
           }
         />
         <ul className="grid gap-4 md:grid-cols-2">
-          {editions.map((e) => (
+          {editionCards.map((e) => (
             <Card as="li" key={e.name}>
               <Link href={e.href} className="group block">
-                <Eyebrow className="text-gold">Edition {e.no}</Eyebrow>
+                <Eyebrow className="text-gold-dark">Edition {e.no}</Eyebrow>
                 <p className="mt-3 text-[1.7rem] font-light tracking-[-0.035em] group-hover:text-gold-dark">{e.name}</p>
                 <p className="mt-3 text-[0.95rem] leading-relaxed text-muted-dark">{e.body}</p>
                 <Points items={e.points} className="mt-5" />
@@ -107,7 +110,7 @@ export function StoryTeamDay() {
         {team.map((p) => (
           <Card as="li" key={p.id}>
             <p className="text-[1.7rem] font-light tracking-[-0.035em]">{p.name}</p>
-            <Eyebrow className="mt-2 text-gold">{p.role}</Eyebrow>
+            <Eyebrow className="mt-2 text-gold-dark">{p.role}</Eyebrow>
             <p className="mt-4 text-[0.95rem] leading-relaxed text-muted-dark">{p.dailyWork}</p>
           </Card>
         ))}

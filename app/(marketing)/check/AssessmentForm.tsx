@@ -113,6 +113,9 @@ function QuestionBlock({
           <span className="ml-2 text-[0.82rem] text-muted-dark">Choose all that apply</span>
         ) : null}
       </legend>
+      {question.help ? (
+        <p className="-mt-1.5 text-[0.82rem] leading-snug text-muted-dark">{question.help}</p>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {question.options.map((option) => (
           <Chip
@@ -140,9 +143,11 @@ function QuestionBlock({
   );
 }
 
-/** Single-choice questions must be answered before the step can advance. */
+/** Required single-choice questions must be answered before the step can advance. */
 const stepAnswered = (step: Step, answers: Answers) =>
-  step.questions.every((question) => question.kind !== "single" || answers[question.id]);
+  step.questions.every(
+    (question) => question.kind !== "single" || question.optional || answers[question.id],
+  );
 
 export function AssessmentForm() {
   const [index, setIndex] = useState(0);

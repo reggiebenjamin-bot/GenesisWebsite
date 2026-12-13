@@ -75,23 +75,21 @@ test("send never throws and reports failures", async () => {
   assert.match(sent, /cs_test_123/);
 });
 
-test("a CRM answer of another CRM or none tags the sale Needs GHL on the card", () => {
-  const withCrm = (value: string) => ({
+test("the buyer's current systems answer shows on the card, with no provisioning tag", () => {
+  const withSystems = (value: string) => ({
     ...session,
     metadata: { plan: "managed-750", kind: "managed" },
     custom_fields: [
       { key: "company", type: "text", text: { value: "Proof Homes" } },
-      { key: "crm", type: "dropdown", dropdown: { value } },
+      { key: "systems", type: "dropdown", dropdown: { value } },
     ],
   });
-  const other = alertFromSession(withCrm("other"));
-  assert.equal(other.crm, "Another CRM");
-  assert.equal(other.needsGhl, true);
-  assert.match(JSON.stringify(purchaseAlertCard(other)), /Needs GHL/);
-  assert.equal(alertFromSession(withCrm("none")).needsGhl, true);
+  const spreadsheets = alertFromSession(withSystems("spreadsheets"));
+  assert.equal(spreadsheets.systems, "Spreadsheets or email");
+  const card = JSON.stringify(purchaseAlertCard(spreadsheets));
+  assert.match(card, /Current systems/);
+  assert.match(card, /Spreadsheets or email/);
+  assert.doesNotMatch(card, /Needs GHL|GoHighLevel/i);
 
-  const ghl = alertFromSession(withCrm("ghl"));
-  assert.equal(ghl.crm, "GoHighLevel");
-  assert.equal(ghl.needsGhl, false);
-  assert.doesNotMatch(JSON.stringify(purchaseAlertCard(ghl)), /Needs GHL/);
+  assert.equal(alertFromSession(withSystems("crm")).systems, "A CRM");
 });
