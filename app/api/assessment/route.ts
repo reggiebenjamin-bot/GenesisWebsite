@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { assessmentAnswerLines, assessmentQuestions } from "@/lib/assessment";
 import { NEEDS_GHL_TAG, crmAnswer, crmChoice, needsGhl } from "@/lib/crm";
 import { mirrorToGenesis } from "@/lib/genesis-lead";
+import { sendLeadBackupAlert } from "@/lib/leadAlert";
 
 /*
  * The assessment's answers, forwarded only to its dedicated lead destination.
@@ -91,8 +92,9 @@ export async function POST(request: Request) {
 
     /* Obvious test identities (example.com) are stored and alerted by the
        intake endpoint but are not mirrored as a Genesis lead. */
+    let mirrored = true;
     if (!/@example\.(com|org|net)$/i.test(email)) {
-      await mirrorToGenesis(
+      mirrored = await mirrorToGenesis(
         {
           name: `${firstName} ${lastName}`,
           phone: asString(data.phone),
@@ -145,18 +147,37 @@ export async function POST(request: Request) {
       if (value) outbound[key] = value;
     });
 
-    const webhookResponse = await fetch(WEBHOOK_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(INTAKE_SECRET ? { "X-Genesis-Intake-Secret": INTAKE_SECRET } : {}),
-      },
-      body: JSON.stringify(outbound),
-      cache: "no-store",
-    });
+    let delivered = false;
+    try {
+      const webhookResponse = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(INTAKE_SECRET ? { "X-Genesis-Intake-Secret": INTAKE_SECRET } : {}),
+        },
+        body: JSON.stringify(outbound),
+        cache: "no-store",
+      });
+      delivered = webhookResponse.ok;
+      if (!delivered) console.error("assessment intake failed", webhookResponse.status);
+    } catch {
+      console.error("assessment intake failed");
+    }
 
-    if (!webhookResponse.ok) {
-      return NextResponse.json({ error: "Webhook rejected submission" }, { status: 502 });
+    // The visitor never sees a delivery error. If neither the intake nor the
+    // Genesis lead mirror took the lead, post a backup card to Teams.
+    if (!delivered && !mirrored) {
+      const backup = await sendLeadBackupAlert({
+        source: "geai.us:check",
+        name: firstName + " " + lastName,
+        email,
+        phone: asString(data.phone),
+        company: asString(data.company),
+        context: asString(data.assessment_result_categories),
+      });
+      if (!backup) {
+        console.error("Business check lead not delivered: intake, Genesis mirror and Teams backup all failed");
+      }
     }
 
     return NextResponse.json({ ok: true });
