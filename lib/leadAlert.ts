@@ -67,6 +67,7 @@ export async function sendLeadBackupAlert(
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(leadAlertCard(alert)),
+      signal: AbortSignal.timeout(4000),
     });
     if (!response.ok) {
       console.error("Lead backup alert failed", response.status);
